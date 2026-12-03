@@ -21,8 +21,6 @@ pub struct UserMapping {
     pub new_sport: u16, // big-endian
 }
 
-pub const XFRM_USER_MAPPING_LEN: usize = 64;
-
 #[derive(
     Debug,
     PartialEq,

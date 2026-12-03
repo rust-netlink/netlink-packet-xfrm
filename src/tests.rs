@@ -10,7 +10,6 @@ use netlink_packet_core::{NetlinkHeader, NetlinkMessage, NetlinkPayload, *};
 use netlink_sys::{Socket, SocketAddr};
 
 use crate::{
-    constants::*,
     policy::{FlushMessage, ModifyMessage, SpdInfoAttrs::*},
     state::SadInfoAttrs::*,
     Address, AsyncEventId, EncapTmpl, GetAsyncEventMessage, Id, Lifetime,
@@ -19,8 +18,14 @@ use crate::{
     UserPolicyInfo, UserPolicyType, UserReport, UserSaId, UserTemplate,
     XfrmAttrs,
     XfrmAttrs::*,
-    XfrmMessage,
+    XfrmMessage, XFRM_MODE_TUNNEL, XFRM_POLICY_ALLOW, XFRM_POLICY_LOCALOK,
+    XFRM_POLICY_OUT, XFRM_POLICY_TYPE_SUB, XFRM_SHARE_ANY,
 };
+
+const AF_INET: u16 = libc::AF_INET as u16;
+const AF_INET6: u16 = libc::AF_INET6 as u16;
+const IPPROTO_TCP: u8 = libc::IPPROTO_TCP as u8;
+const IPPROTO_ESP: u8 = libc::IPPROTO_ESP as u8;
 
 #[test]
 fn parse_xfrm_pol_1() {

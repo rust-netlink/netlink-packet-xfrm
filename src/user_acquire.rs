@@ -24,8 +24,6 @@ pub struct UserAcquire {
     pub seq: u32,
 }
 
-pub const XFRM_USER_ACQUIRE_LEN: usize = 280;
-
 #[derive(
     Debug,
     PartialEq,

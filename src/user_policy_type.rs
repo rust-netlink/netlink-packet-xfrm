@@ -11,8 +11,6 @@ pub struct UserPolicyType {
     pub reserved2: u8,
 }
 
-pub const XFRM_USER_POLICY_TYPE_LEN: usize = 6;
-
 #[derive(
     Debug,
     PartialEq,
@@ -32,6 +30,10 @@ pub struct UserPolicyTypeBuffer {
     reserved2: u8,
     padding2: [u8; 1],
 }
+
+pub const XFRM_POLICY_TYPE_MAIN: u8 = 0;
+pub const XFRM_POLICY_TYPE_SUB: u8 = 1;
+pub const XFRM_POLICY_TYPE_ANY: u8 = 255;
 
 impl UserPolicyType {
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {

@@ -46,9 +46,44 @@ use netlink_packet_core::{
 };
 pub use user_template::*;
 
-use crate::{
-    constants::*, Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo,
-};
+use crate::{Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo};
+
+const XFRMA_UNSPEC: u16 = 0;
+const XFRMA_ALG_AUTH: u16 = 1;
+const XFRMA_ALG_CRYPT: u16 = 2;
+const XFRMA_ALG_COMP: u16 = 3;
+const XFRMA_ENCAP: u16 = 4;
+const XFRMA_TMPL: u16 = 5;
+const XFRMA_SA: u16 = 6;
+const XFRMA_POLICY: u16 = 7;
+const XFRMA_SEC_CTX: u16 = 8;
+const XFRMA_LTIME_VAL: u16 = 9;
+const XFRMA_REPLAY_VAL: u16 = 10;
+const XFRMA_REPLAY_THRESH: u16 = 11;
+const XFRMA_ETIMER_THRESH: u16 = 12;
+const XFRMA_SRCADDR: u16 = 13;
+const XFRMA_COADDR: u16 = 14;
+const XFRMA_LASTUSED: u16 = 15;
+const XFRMA_POLICY_TYPE: u16 = 16;
+const XFRMA_MIGRATE: u16 = 17;
+const XFRMA_ALG_AEAD: u16 = 18;
+const XFRMA_KMADDRESS: u16 = 19;
+const XFRMA_ALG_AUTH_TRUNC: u16 = 20;
+const XFRMA_MARK: u16 = 21;
+const XFRMA_TFCPAD: u16 = 22;
+const XFRMA_REPLAY_ESN_VAL: u16 = 23;
+const XFRMA_SA_EXTRA_FLAGS: u16 = 24;
+const XFRMA_PROTO: u16 = 25;
+const XFRMA_ADDRESS_FILTER: u16 = 26;
+const XFRMA_PAD: u16 = 27;
+const XFRMA_OFFLOAD_DEV: u16 = 28;
+const XFRMA_SET_MARK: u16 = 29;
+const XFRMA_SET_MARK_MASK: u16 = 30;
+const XFRMA_IF_ID: u16 = 31;
+const XFRMA_MTIMER_THRESH: u16 = 32;
+
+pub const XFRM_SA_XFLAG_DONT_ENCAP_DSCP: u32 = 1;
+pub const XFRM_SA_XFLAG_OSEQ_MAY_WRAP: u32 = 2;
 
 pub(crate) struct VecXfrmAttrs(pub(crate) Vec<XfrmAttrs>);
 

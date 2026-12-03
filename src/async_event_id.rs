@@ -19,8 +19,6 @@ pub struct AsyncEventId {
     pub reqid: u32,
 }
 
-pub const XFRM_ASYNC_EVENT_ID_LEN: usize = 48;
-
 #[derive(
     Debug,
     PartialEq,
@@ -39,6 +37,15 @@ pub struct AsyncEventIdBuffer {
     flags: u32,
     reqid: u32,
 }
+
+pub const XFRM_AE_UNSPEC: u32 = 0;
+pub const XFRM_AE_RTHR: u32 = 1;
+pub const XFRM_AE_RVAL: u32 = 2;
+pub const XFRM_AE_LVAL: u32 = 4;
+pub const XFRM_AE_ETHR: u32 = 8;
+pub const XFRM_AE_CR: u32 = 16;
+pub const XFRM_AE_CE: u32 = 32;
+pub const XFRM_AE_CU: u32 = 64;
 
 impl AsyncEventId {
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {

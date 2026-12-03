@@ -11,7 +11,7 @@ pub struct Stats {
     pub integrity_failed: u32,
 }
 
-pub const XFRM_STATS_LEN: usize = 12;
+pub(crate) const XFRM_STATS_LEN: usize = 12;
 
 #[derive(
     Debug,

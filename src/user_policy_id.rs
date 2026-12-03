@@ -15,8 +15,6 @@ pub struct UserPolicyId {
     pub direction: u8,
 }
 
-pub const XFRM_USER_POLICY_ID_LEN: usize = 64;
-
 #[derive(
     Debug,
     PartialEq,

@@ -14,8 +14,6 @@ pub struct UserPolicyExpire {
     pub hard: u8,
 }
 
-pub const XFRM_USER_POLICY_EXPIRE_LEN: usize = 176;
-
 #[derive(
     Debug,
     PartialEq,

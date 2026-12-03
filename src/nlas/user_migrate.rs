@@ -22,8 +22,6 @@ pub struct UserMigrate {
     pub new_family: u16,
 }
 
-pub const XFRM_USER_MIGRATE_LEN: usize = 76;
-
 #[derive(
     Debug,
     PartialEq,

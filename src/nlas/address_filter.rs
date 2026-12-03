@@ -7,10 +7,10 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{
-    constants::{AF_INET, AF_INET6},
-    Address, AddressBuffer, XFRM_ADDRESS_LEN,
-};
+use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
+
+const AF_INET: u16 = libc::AF_INET as u16;
+const AF_INET6: u16 = libc::AF_INET6 as u16;
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 pub struct AddressFilter {
     pub saddr: Address,
@@ -19,8 +19,6 @@ pub struct AddressFilter {
     pub splen: u8,
     pub dplen: u8,
 }
-
-pub const XFRM_ADDRESS_FILTER_LEN: usize = 36;
 
 #[derive(
     Debug,

@@ -11,8 +11,6 @@ pub struct UserPolicyDefault {
     pub output: u8,
 }
 
-pub const XFRM_USER_POLICY_DEFAULT_LEN: usize = 3;
-
 #[derive(
     Debug,
     PartialEq,
@@ -30,6 +28,10 @@ pub struct UserPolicyDefaultBuffer {
     forward: u8,
     output: u8,
 }
+
+pub const XFRM_USERPOLICY_UNSPEC: u8 = 0;
+pub const XFRM_USERPOLICY_BLOCK: u8 = 1;
+pub const XFRM_USERPOLICY_ACCEPT: u8 = 2;
 
 impl UserPolicyDefault {
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {

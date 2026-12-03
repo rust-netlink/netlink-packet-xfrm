@@ -16,8 +16,6 @@ pub struct UserKmAddress {
     pub family: u16,
 }
 
-pub const XFRM_USER_KMADDRESS_LEN: usize = 40;
-
 #[derive(
     Debug,
     PartialEq,

@@ -14,8 +14,6 @@ pub struct SpdInfo {
     pub fwdscnt: u32,
 }
 
-pub const XFRM_SPD_INFO_LEN: usize = 24;
-
 #[derive(
     Debug,
     PartialEq,
@@ -84,8 +82,6 @@ pub struct SpdHInfo {
     pub spdhmcnt: u32,
 }
 
-pub const XFRM_SPD_HINFO_LEN: usize = 8;
-
 #[derive(
     Debug,
     PartialEq,
@@ -141,8 +137,6 @@ pub struct SpdHThresh {
     pub lbits: u8,
     pub rbits: u8,
 }
-
-pub const XFRM_SPD_HTHRESH_LEN: usize = 2;
 
 #[derive(
     Debug,

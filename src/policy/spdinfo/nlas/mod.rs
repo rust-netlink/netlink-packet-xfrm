@@ -7,7 +7,11 @@ use netlink_packet_core::{
 };
 pub use spd_info::*;
 
-use crate::constants::*;
+const XFRMA_SPD_UNSPEC: u16 = 0;
+const XFRMA_SPD_INFO: u16 = 1;
+const XFRMA_SPD_HINFO: u16 = 2;
+const XFRMA_SPD_IPV4_HTHRESH: u16 = 3;
+const XFRMA_SPD_IPV6_HTHRESH: u16 = 4;
 
 pub(crate) struct VecSpdInfoAttrs(pub(crate) Vec<SpdInfoAttrs>);
 

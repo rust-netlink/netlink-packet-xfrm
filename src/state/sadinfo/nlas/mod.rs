@@ -8,7 +8,9 @@ use netlink_packet_core::{
 };
 pub use sad_info::*;
 
-use crate::constants::*;
+const XFRMA_SAD_UNSPEC: u16 = 0;
+const XFRMA_SAD_CNT: u16 = 1;
+const XFRMA_SAD_HINFO: u16 = 2;
 
 pub(crate) struct VecSadInfoAttrs(pub(crate) Vec<SadInfoAttrs>);
 

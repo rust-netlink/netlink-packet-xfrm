@@ -7,7 +7,6 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    constants::*,
     monitor::{
         AcquireMessage, ExpireMessage, GetAsyncEventMessage, MappingMessage,
         MigrateMessage, NewAsyncEventMessage, PolicyExpireMessage,
@@ -24,6 +23,33 @@ use crate::{
         ModifyMessage as StateModifyMessage, NewSadInfoMessage,
     },
 };
+
+const XFRM_MSG_NEWSA: u16 = 0x10;
+const XFRM_MSG_DELSA: u16 = 0x11;
+const XFRM_MSG_GETSA: u16 = 0x12;
+const XFRM_MSG_NEWPOLICY: u16 = 0x13;
+const XFRM_MSG_DELPOLICY: u16 = 0x14;
+const XFRM_MSG_GETPOLICY: u16 = 0x15;
+const XFRM_MSG_ALLOCSPI: u16 = 0x16;
+const XFRM_MSG_ACQUIRE: u16 = 0x17;
+const XFRM_MSG_EXPIRE: u16 = 0x18;
+const XFRM_MSG_UPDPOLICY: u16 = 0x19;
+const XFRM_MSG_UPDSA: u16 = 0x1a;
+const XFRM_MSG_POLEXPIRE: u16 = 0x1b;
+const XFRM_MSG_FLUSHSA: u16 = 0x1c;
+const XFRM_MSG_FLUSHPOLICY: u16 = 0x1d;
+const XFRM_MSG_NEWAE: u16 = 0x1e;
+const XFRM_MSG_GETAE: u16 = 0x1f;
+const XFRM_MSG_REPORT: u16 = 0x20;
+const XFRM_MSG_MIGRATE: u16 = 0x21;
+const XFRM_MSG_NEWSADINFO: u16 = 0x22;
+const XFRM_MSG_GETSADINFO: u16 = 0x23;
+const XFRM_MSG_NEWSPDINFO: u16 = 0x24;
+const XFRM_MSG_GETSPDINFO: u16 = 0x25;
+const XFRM_MSG_MAPPING: u16 = 0x26;
+const XFRM_MSG_SETDEFAULT: u16 = 0x27;
+const XFRM_MSG_GETDEFAULT: u16 = 0x28;
+
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub enum XfrmMessage {
     AddPolicy(PolicyModifyMessage),
