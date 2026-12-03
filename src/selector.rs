@@ -57,7 +57,7 @@ pub(crate) const XFRM_SELECTOR_LEN: usize = 56;
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct SelectorBuffer {
+pub(crate) struct SelectorBuffer {
     daddr: [u8; XFRM_ADDRESS_LEN],
     saddr: [u8; XFRM_ADDRESS_LEN],
     dport: u16,

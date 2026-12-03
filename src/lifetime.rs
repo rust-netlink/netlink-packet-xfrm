@@ -36,7 +36,7 @@ pub(crate) const XFRM_LIFETIME_CONFIG_LEN: usize = 64;
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct LifetimeConfigBuffer {
+pub(crate) struct LifetimeConfigBuffer {
     soft_byte_limit: u64,
     hard_byte_limit: u64,
     soft_packet_limit: u64,
@@ -132,7 +132,7 @@ pub(crate) const XFRM_LIFETIME_LEN: usize = 32;
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct LifetimeBuffer {
+pub(crate) struct LifetimeBuffer {
     bytes: u64,
     packets: u64,
     add_time: u64,

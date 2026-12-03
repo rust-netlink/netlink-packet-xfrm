@@ -27,7 +27,7 @@ pub struct SpdInfo {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct SpdInfoBuffer {
+pub(crate) struct SpdInfoBuffer {
     incnt: u32,
     outcnt: u32,
     fwdcnt: u32,
@@ -96,7 +96,7 @@ pub struct SpdHInfo {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct SpdHInfoBuffer {
+pub(crate) struct SpdHInfoBuffer {
     spdhcnt: u32,
     spdhmcnt: u32,
 }
@@ -153,7 +153,7 @@ pub struct SpdHThresh {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct SpdHThreshBuffer {
+pub(crate) struct SpdHThreshBuffer {
     lbits: u8,
     rbits: u8,
 }

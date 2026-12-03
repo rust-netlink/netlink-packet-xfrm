@@ -26,7 +26,7 @@ pub(crate) const XFRM_STATS_LEN: usize = 12;
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct StatsBuffer {
+pub(crate) struct StatsBuffer {
     replay_window: u32,
     replay: u32,
     integrity_failed: u32,

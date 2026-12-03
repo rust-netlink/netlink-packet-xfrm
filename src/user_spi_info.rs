@@ -30,7 +30,7 @@ pub struct UserSpiInfo {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserSpiInfoBuffer {
+pub(crate) struct UserSpiInfoBuffer {
     info: [u8; XFRM_USER_SA_INFO_LEN],
     min: u32,
     max: u32,

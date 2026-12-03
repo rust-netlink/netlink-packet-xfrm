@@ -27,7 +27,7 @@ pub struct UserReport {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserReportBuffer {
+pub(crate) struct UserReportBuffer {
     proto: u8,
     padding: [u8; 3],
     selector: [u8; XFRM_SELECTOR_LEN],

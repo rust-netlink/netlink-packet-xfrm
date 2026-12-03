@@ -26,7 +26,7 @@ pub struct Alg {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct AlgBuffer {
+pub(crate) struct AlgBuffer {
     alg_name: [u8; XFRM_ALG_NAME_LEN],
     alg_key_len: u32,
 }

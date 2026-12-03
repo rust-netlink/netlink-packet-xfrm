@@ -31,7 +31,7 @@ pub struct ReplayEsn {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct ReplayEsnBuffer {
+pub(crate) struct ReplayEsnBuffer {
     bmp_len: u32,
     oseq: u32,
     seq: u32,

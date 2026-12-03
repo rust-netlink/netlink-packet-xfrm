@@ -34,7 +34,7 @@ pub struct UserMapping {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserMappingBuffer {
+pub(crate) struct UserMappingBuffer {
     id: [u8; XFRM_USER_SA_ID_LEN],
     reqid: u32,
     old_saddr: [u8; XFRM_ADDRESS_LEN],

@@ -29,7 +29,7 @@ pub struct EncapTmpl {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct EncapTmplBuffer {
+pub(crate) struct EncapTmplBuffer {
     encap_type: u16,
     encap_sport: u16,
     encap_dport: u16,

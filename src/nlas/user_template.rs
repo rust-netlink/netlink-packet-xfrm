@@ -42,7 +42,7 @@ pub(crate) const XFRM_USER_TEMPLATE_LEN: usize = 64;
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserTemplateBuffer {
+pub(crate) struct UserTemplateBuffer {
     id: [u8; XFRM_ID_LEN],
     family: u16,
     padding1: [u8; 2],

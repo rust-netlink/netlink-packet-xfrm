@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: MIT
 
-pub mod spd_info;
+mod spd_info;
 use netlink_packet_core::{
     append_bytes, DecodeError, DefaultNla, Emitable, EncodeError, ErrorContext,
     Nla, NlaBuffer, NlasIterator, Parseable,
 };
 
-pub use self::spd_info::{
-    SpdHInfo, SpdHInfoBuffer, SpdHThresh, SpdHThreshBuffer, SpdInfo,
-    SpdInfoBuffer,
-};
+pub use self::spd_info::{SpdHInfo, SpdHThresh, SpdInfo};
 
 const XFRMA_SPD_UNSPEC: u16 = 0;
 const XFRMA_SPD_INFO: u16 = 1;

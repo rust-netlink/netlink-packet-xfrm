@@ -40,7 +40,7 @@ pub(crate) const XFRM_USER_POLICY_INFO_LEN: usize = 168;
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserPolicyInfoBuffer {
+pub(crate) struct UserPolicyInfoBuffer {
     selector: [u8; XFRM_SELECTOR_LEN],
     lifetime_cfg: [u8; XFRM_LIFETIME_CONFIG_LEN],
     lifetime_cur: [u8; XFRM_LIFETIME_LEN],

@@ -33,7 +33,7 @@ pub struct AddressFilter {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct AddressFilterBuffer {
+pub(crate) struct AddressFilterBuffer {
     saddr: [u8; XFRM_ADDRESS_LEN],
     daddr: [u8; XFRM_ADDRESS_LEN],
     family: u16,

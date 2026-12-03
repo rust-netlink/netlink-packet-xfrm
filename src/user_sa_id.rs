@@ -34,7 +34,7 @@ pub(crate) const XFRM_USER_SA_ID_LEN: usize = 24;
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserSaIdBuffer {
+pub(crate) struct UserSaIdBuffer {
     daddr: [u8; XFRM_ADDRESS_LEN],
     spi: u32,
     family: u16,

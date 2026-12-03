@@ -24,7 +24,7 @@ pub struct UserPolicyType {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserPolicyTypeBuffer {
+pub(crate) struct UserPolicyTypeBuffer {
     ptype: u8,
     padding1: [u8; 1],
     reserved1: u16,
