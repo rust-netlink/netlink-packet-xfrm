@@ -117,6 +117,3 @@ pub(crate) use self::{
 
 #[cfg(test)]
 mod tests;
-#[cfg(test)]
-#[macro_use]
-extern crate lazy_static;
