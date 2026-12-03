@@ -1345,6 +1345,57 @@ fn emit_parse_xfrm_mon_8() {
     //netlink_send_recv(&buf[..]);
 }
 
+#[test]
+#[cfg(not(target_endian = "big"))]
+fn parse_emit_xfrm_pol_dump_request() {
+    let deserialized_packet =
+        NetlinkMessage::<XfrmMessage>::deserialize(&PD1_BYTES[..])
+            .expect("Failed to deserialize message");
+    println!("{deserialized_packet:?}");
+
+    let mut buf = Vec::new();
+    deserialized_packet.emit(&mut buf).unwrap();
+    assert_eq!(&buf[..], &PD1_BYTES[..]);
+
+    match deserialized_packet.into_parts().1 {
+        NetlinkPayload::InnerMessage(XfrmMessage::GetDumpPolicy(xm)) => {
+            assert!(xm.nlas.is_empty());
+        }
+        _ => {
+            panic!("unhandled NetlinkPayload variant");
+        }
+    }
+}
+
+#[test]
+#[cfg(not(target_endian = "big"))]
+fn parse_emit_xfrm_st_dump_request() {
+    let deserialized_packet =
+        NetlinkMessage::<XfrmMessage>::deserialize(&SD1_BYTES[..])
+            .expect("Failed to deserialize message");
+    println!("{deserialized_packet:?}");
+
+    let mut buf = Vec::new();
+    deserialized_packet.emit(&mut buf).unwrap();
+    assert_eq!(&buf[..], &SD1_BYTES[..]);
+
+    match deserialized_packet.into_parts().1 {
+        NetlinkPayload::InnerMessage(XfrmMessage::GetDumpSa(xm)) => {
+            match xm.nlas.as_slice() {
+                [XfrmAttrs::AddressFilter(filter)] => {
+                    assert_eq!(filter.family, 0);
+                    assert_eq!(filter.splen, 0);
+                    assert_eq!(filter.dplen, 0);
+                }
+                _ => panic!("unexpected XfrmAttrs"),
+            }
+        }
+        _ => {
+            panic!("unhandled NetlinkPayload variant");
+        }
+    }
+}
+
 // Copied from documentation, needs to be run with admin/root permissions
 fn netlink_send_recv(pkt: &[u8]) {
     // open a new socket for the NETLINK_XFRM subsystem
@@ -1360,7 +1411,7 @@ fn netlink_send_recv(pkt: &[u8]) {
     loop {
         // receive a datagram
         let (n_received, sender_addr) =
-            socket.recv_from(&mut &mut buf[..], 0).unwrap();
+            socket.recv_from(&mut buf[..], 0).unwrap();
         assert_eq!(sender_addr, kernel_addr);
         println!("received datagram {:?}", &buf[..n_received]);
         if buf[4] == 2 && buf[5] == 0 {
@@ -1379,6 +1430,13 @@ lazy_static! {
     //
     // XFRM policy examples
     //
+
+    // Policy dump request from `ip xfrm policy list`.
+    // Captured on dev with tcpdump against an nlmon interface.
+    static ref PD1_BYTES: Vec<u8> = vec![
+        0x10, 0x00, 0x00, 0x00, 0x15, 0x00, 0x01, 0x03, 0x36, 0xdc, 0x10, 0x6b,
+        0x00, 0x00, 0x00, 0x00,
+    ];
 
     // Policy Flush (0x1d)
     static ref P1_BYTES: Vec<u8> = vec![
@@ -1587,6 +1645,16 @@ lazy_static! {
     //
     // XFRM state examples
     //
+
+    // State dump request from `ip xfrm state list`.
+    // Captured on dev with tcpdump against an nlmon interface.
+    static ref SD1_BYTES: Vec<u8> = vec![
+        0x38, 0x00, 0x00, 0x00, 0x12, 0x00, 0x01, 0x03, 0x36, 0xdc, 0x10, 0x6b,
+        0x00, 0x00, 0x00, 0x00, 0x28, 0x00, 0x1a, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ];
 
     // State Add (0x10)
     // ip xfrm state add src 10.10.10.1 dst 172.16.1.1 proto esp spi 0x12345678 aead "rfc4106(gcm(aes))" 0x123456789abcdef123456789abcdef123456789a 128
