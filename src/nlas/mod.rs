@@ -1,42 +1,18 @@
 // SPDX-License-Identifier: MIT
 
 pub mod address_filter;
-pub use address_filter::*;
-
 pub mod alg;
-pub use alg::*;
-
 pub mod alg_aead;
-pub use alg_aead::*;
-
 pub mod alg_auth;
-pub use alg_auth::*;
-
 pub mod encap_tmpl;
-pub use encap_tmpl::*;
-
 pub mod mark;
-pub use mark::*;
-
 pub mod replay;
-pub use replay::*;
-
 pub mod replay_esn;
-pub use replay_esn::*;
-
 #[allow(clippy::len_without_is_empty)]
 pub mod security_ctx;
-pub use security_ctx::*;
-
 pub mod user_kmaddress;
-pub use user_kmaddress::*;
-
 pub mod user_migrate;
-pub use user_migrate::*;
-
 pub mod user_offload;
-pub use user_offload::*;
-
 pub mod user_template;
 
 use netlink_packet_core::{
@@ -44,9 +20,35 @@ use netlink_packet_core::{
     DecodeError, DefaultNla, Emitable, EncodeError, ErrorContext, Nla,
     NlaBuffer, NlasIterator, Parseable,
 };
-pub use user_template::*;
 
-use crate::{Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo};
+pub use self::{
+    address_filter::{AddressFilter, AddressFilterBuffer},
+    alg::{Alg, AlgBuffer, XFRM_ALG_NAME_LEN},
+    alg_aead::{AlgAead, AlgAeadBuffer, XFRM_ALG_AEAD_NAME_LEN},
+    alg_auth::{AlgAuth, AlgAuthBuffer, XFRM_ALG_AUTH_NAME_LEN},
+    encap_tmpl::{
+        EncapTmpl, EncapTmplBuffer, TCP_ENCAP_ESPINTCP, UDP_ENCAP_ESPINUDP,
+        UDP_ENCAP_ESPINUDP_NON_IKE,
+    },
+    mark::{Mark, MarkBuffer},
+    replay::{Replay, ReplayBuffer},
+    replay_esn::{ReplayEsn, ReplayEsnBuffer},
+    security_ctx::{
+        SecurityCtx, SecurityCtxBuffer, XFRM_SC_ALG_RESERVED,
+        XFRM_SC_ALG_SELINUX, XFRM_SC_DOI_LSM, XFRM_SC_DOI_RESERVED,
+    },
+    user_kmaddress::{UserKmAddress, UserKmAddressBuffer},
+    user_migrate::{UserMigrate, UserMigrateBuffer},
+    user_offload::{
+        UserOffloadDev, UserOffloadDevBuffer, XFRM_OFFLOAD_INBOUND,
+        XFRM_OFFLOAD_IPV6,
+    },
+    user_template::{UserTemplate, UserTemplateBuffer},
+};
+use crate::{
+    Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo,
+    XFRM_USER_TEMPLATE_LEN,
+};
 
 const XFRMA_UNSPEC: u16 = 0;
 const XFRMA_ALG_AUTH: u16 = 1;
