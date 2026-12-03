@@ -9,6 +9,7 @@ use netlink_packet_core::{
 
 use crate::policy::spdinfo::{nlas::VecSpdInfoAttrs, SpdInfoAttrs};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct NewSpdInfoMessage {
     pub flags: u32,
     pub nlas: Vec<SpdInfoAttrs>,
@@ -36,6 +37,7 @@ impl Parseable<[u8]> for NewSpdInfoMessage {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct GetSpdInfoMessage {
     pub flags: u32,
 }

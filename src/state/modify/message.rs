@@ -8,6 +8,7 @@ use netlink_packet_core::{
 
 use crate::{nlas::VecXfrmAttrs, UserSaInfo, UserSaInfoBuffer, XfrmAttrs};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct ModifyMessage {
     pub user_sa_info: UserSaInfo,
     pub nlas: Vec<XfrmAttrs>,

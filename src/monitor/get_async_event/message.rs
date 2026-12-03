@@ -8,6 +8,7 @@ use netlink_packet_core::{
 
 use crate::{AsyncEventId, AsyncEventIdBuffer};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct GetAsyncEventMessage {
     pub id: AsyncEventId,
 }

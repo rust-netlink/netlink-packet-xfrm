@@ -8,6 +8,7 @@ use netlink_packet_core::{
 
 use crate::{nlas::VecXfrmAttrs, UserReport, UserReportBuffer, XfrmAttrs};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct ReportMessage {
     pub report: UserReport,
     pub nlas: Vec<XfrmAttrs>,

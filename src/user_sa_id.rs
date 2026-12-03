@@ -12,6 +12,7 @@ use crate::{Address, XFRM_ADDRESS_LEN};
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct UserSaId {
     pub daddr: Address,
     pub spi: u32, // big-endian

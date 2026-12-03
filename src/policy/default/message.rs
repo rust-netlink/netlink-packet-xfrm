@@ -8,6 +8,7 @@ use netlink_packet_core::{
 
 use crate::{UserPolicyDefault, UserPolicyDefaultBuffer};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct DefaultMessage {
     pub user_policy: UserPolicyDefault,
 }

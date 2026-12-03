@@ -8,6 +8,7 @@ use netlink_packet_core::{
 
 use crate::{nlas::VecXfrmAttrs, UserSaId, UserSaIdBuffer, XfrmAttrs};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct DelGetMessage {
     pub user_sa_id: UserSaId,
     pub nlas: Vec<XfrmAttrs>,
@@ -36,6 +37,7 @@ impl Parseable<[u8]> for DelGetMessage {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct GetDumpMessage {
     pub nlas: Vec<XfrmAttrs>,
 }

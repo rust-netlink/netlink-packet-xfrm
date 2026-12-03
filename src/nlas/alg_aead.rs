@@ -7,6 +7,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 pub const XFRM_ALG_AEAD_NAME_LEN: usize = 64;
 
 #[derive(Debug, Clone, Eq, PartialEq)]
+#[non_exhaustive]
 pub struct AlgAead {
     pub alg_name: [u8; XFRM_ALG_AEAD_NAME_LEN],
     pub alg_key_len: u32,

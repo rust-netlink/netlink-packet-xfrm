@@ -9,6 +9,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{Selector, SelectorBuffer, XFRM_SELECTOR_LEN};
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct UserPolicyId {
     pub selector: Selector,
     pub index: u32,

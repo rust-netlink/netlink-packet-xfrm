@@ -8,6 +8,7 @@ use netlink_packet_core::{
 
 use crate::{UserExpire, UserExpireBuffer};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct ExpireMessage {
     pub expire: UserExpire,
 }

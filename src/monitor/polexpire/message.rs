@@ -10,6 +10,7 @@ use crate::{
     nlas::VecXfrmAttrs, UserPolicyExpire, UserPolicyExpireBuffer, XfrmAttrs,
 };
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct PolicyExpireMessage {
     pub expire: UserPolicyExpire,
     pub nlas: Vec<XfrmAttrs>,

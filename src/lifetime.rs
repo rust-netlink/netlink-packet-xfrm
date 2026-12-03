@@ -10,6 +10,7 @@ pub const XFRM_INF: u64 = u64::MAX;
 // Lifetime config
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
+#[non_exhaustive]
 pub struct LifetimeConfig {
     pub soft_byte_limit: u64,
     pub hard_byte_limit: u64,
@@ -109,6 +110,7 @@ impl Emitable for LifetimeConfig {
 // Lifetime curent
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct Lifetime {
     pub bytes: u64,
     pub packets: u64,

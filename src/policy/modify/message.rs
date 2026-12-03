@@ -10,6 +10,7 @@ use crate::{
     nlas::VecXfrmAttrs, UserPolicyInfo, UserPolicyInfoBuffer, XfrmAttrs,
 };
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct ModifyMessage {
     pub user_policy_info: UserPolicyInfo,
     pub nlas: Vec<XfrmAttrs>,

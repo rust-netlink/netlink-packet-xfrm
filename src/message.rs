@@ -51,6 +51,7 @@ const XFRM_MSG_SETDEFAULT: u16 = 0x27;
 const XFRM_MSG_GETDEFAULT: u16 = 0x28;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum XfrmMessage {
     AddPolicy(PolicyModifyMessage),
     DeletePolicy(PolicyDelGetMessage),

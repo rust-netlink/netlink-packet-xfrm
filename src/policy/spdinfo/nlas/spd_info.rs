@@ -5,6 +5,7 @@ use std::mem::size_of;
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct SpdInfo {
     pub incnt: u32,
     pub outcnt: u32,
@@ -77,6 +78,7 @@ impl Emitable for SpdInfo {
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct SpdHInfo {
     pub spdhcnt: u32,
     pub spdhmcnt: u32,
@@ -133,6 +135,7 @@ impl Emitable for SpdHInfo {
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct SpdHThresh {
     pub lbits: u8,
     pub rbits: u8,

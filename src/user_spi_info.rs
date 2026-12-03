@@ -11,6 +11,7 @@ use crate::{UserSaInfo, UserSaInfoBuffer, XFRM_USER_SA_INFO_LEN};
 
 const IPPROTO_COMP: u8 = libc::IPPROTO_COMP as u8;
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
+#[non_exhaustive]
 pub struct UserSpiInfo {
     pub info: UserSaInfo,
     pub min: u32,

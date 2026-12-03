@@ -27,6 +27,7 @@ pub const IPPROTO_DSTOPTS: u8 = libc::IPPROTO_DSTOPTS as u8;
 pub const IPPROTO_COMP: u8 = libc::IPPROTO_COMP as u8;
 pub const IPSEC_PROTO_ANY: u8 = u8::MAX;
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct Selector {
     pub daddr: Address,
     pub saddr: Address,
