@@ -7,10 +7,10 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{
-    constants::{AF_INET, AF_INET6},
-    Address, XFRM_ADDRESS_LEN,
-};
+use crate::{Address, XFRM_ADDRESS_LEN};
+
+const AF_INET: u16 = libc::AF_INET as u16;
+const AF_INET6: u16 = libc::AF_INET6 as u16;
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 pub struct UserSaId {
     pub daddr: Address,
@@ -19,7 +19,7 @@ pub struct UserSaId {
     pub proto: u8,
 }
 
-pub const XFRM_USER_SA_ID_LEN: usize = 24;
+pub(crate) const XFRM_USER_SA_ID_LEN: usize = 24;
 
 #[derive(
     Debug,

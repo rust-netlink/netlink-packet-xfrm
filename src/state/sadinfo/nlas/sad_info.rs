@@ -10,8 +10,6 @@ pub struct SadHInfo {
     pub sadhmcnt: u32,
 }
 
-pub const XFRM_SAD_HINFO_LEN: usize = 8;
-
 #[derive(
     Debug,
     PartialEq,

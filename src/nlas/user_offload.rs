@@ -10,8 +10,6 @@ pub struct UserOffloadDev {
     pub flags: u8,
 }
 
-pub const XFRM_USER_OFFLOAD_DEV_LEN: usize = 8;
-
 #[derive(
     Debug,
     PartialEq,
@@ -29,6 +27,9 @@ pub struct UserOffloadDevBuffer {
     flags: u8,
     padding: [u8; 3],
 }
+
+pub const XFRM_OFFLOAD_IPV6: u8 = 1;
+pub const XFRM_OFFLOAD_INBOUND: u8 = 2;
 
 impl UserOffloadDev {
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {

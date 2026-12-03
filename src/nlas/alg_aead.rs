@@ -14,8 +14,6 @@ pub struct AlgAead {
     pub alg_key: Vec<u8>,
 }
 
-pub const XFRM_ALG_AEAD_HEADER_LEN: usize = XFRM_ALG_AEAD_NAME_LEN + 4 + 4;
-
 #[derive(
     Debug,
     PartialEq,

@@ -7,7 +7,7 @@ use std::{
 
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
-pub const XFRM_ADDRESS_LEN: usize = 16;
+pub(crate) const XFRM_ADDRESS_LEN: usize = 16;
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 pub struct Address {

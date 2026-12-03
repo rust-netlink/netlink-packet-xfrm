@@ -14,8 +14,6 @@ pub struct UserReport {
     pub selector: Selector,
 }
 
-pub const XFRM_USER_REPORT_LEN: usize = 60;
-
 #[derive(
     Debug,
     PartialEq,

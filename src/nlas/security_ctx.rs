@@ -5,7 +5,13 @@ use std::mem::size_of;
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::constants::*;
+const XFRMA_SEC_CTX: u16 = 8;
+const XFRM_SEC_CTX_HEADER_LEN: usize = 8;
+pub const XFRM_SC_DOI_RESERVED: u8 = 0;
+pub const XFRM_SC_DOI_LSM: u8 = 1;
+pub const XFRM_SC_ALG_RESERVED: u8 = 0;
+pub const XFRM_SC_ALG_SELINUX: u8 = 1;
+
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct SecurityCtx {
     pub len: u16,
@@ -15,8 +21,6 @@ pub struct SecurityCtx {
     pub ctx_len: u16,
     pub ctx_str: Vec<u8>,
 }
-
-pub const XFRM_SEC_CTX_HEADER_LEN: usize = 8;
 
 #[derive(
     Debug,

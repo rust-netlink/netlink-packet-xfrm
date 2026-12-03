@@ -15,7 +15,7 @@ pub struct Id {
     pub proto: u8,
 }
 
-pub const XFRM_ID_LEN: usize = 24;
+pub(crate) const XFRM_ID_LEN: usize = 24;
 
 #[derive(
     Debug,

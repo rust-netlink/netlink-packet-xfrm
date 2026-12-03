@@ -16,8 +16,6 @@ pub struct EncapTmpl {
     pub encap_oa: Address,
 }
 
-pub const XFRM_ENCAP_TMPL_LEN: usize = 24;
-
 #[derive(
     Debug,
     PartialEq,
@@ -37,6 +35,10 @@ pub struct EncapTmplBuffer {
     padding: [u8; 2],
     encap_oa: [u8; XFRM_ADDRESS_LEN],
 }
+
+pub const UDP_ENCAP_ESPINUDP_NON_IKE: u16 = 1;
+pub const UDP_ENCAP_ESPINUDP: u16 = 2;
+pub const TCP_ENCAP_ESPINTCP: u16 = 7;
 
 impl EncapTmpl {
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {

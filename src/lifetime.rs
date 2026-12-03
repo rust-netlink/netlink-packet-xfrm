@@ -5,7 +5,8 @@ use core::mem::size_of;
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::XFRM_INF;
+pub const XFRM_INF: u64 = u64::MAX;
+
 // Lifetime config
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -20,7 +21,7 @@ pub struct LifetimeConfig {
     pub hard_use_expires_seconds: u64,
 }
 
-pub const XFRM_LIFETIME_CONFIG_LEN: usize = 64;
+pub(crate) const XFRM_LIFETIME_CONFIG_LEN: usize = 64;
 
 #[derive(
     Debug,
@@ -115,7 +116,7 @@ pub struct Lifetime {
     pub use_time: u64,
 }
 
-pub const XFRM_LIFETIME_LEN: usize = 32;
+pub(crate) const XFRM_LIFETIME_LEN: usize = 32;
 
 #[derive(
     Debug,

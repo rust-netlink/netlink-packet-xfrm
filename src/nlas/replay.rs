@@ -11,8 +11,6 @@ pub struct Replay {
     pub bitmap: u32,
 }
 
-pub const XFRM_REPLAY_LEN: usize = 12;
-
 #[derive(
     Debug,
     PartialEq,

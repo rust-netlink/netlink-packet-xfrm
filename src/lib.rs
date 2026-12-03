@@ -6,9 +6,6 @@ pub use address::*;
 pub mod async_event_id;
 pub use async_event_id::*;
 
-pub mod constants;
-pub use constants::*;
-
 pub mod id;
 pub use id::*;
 

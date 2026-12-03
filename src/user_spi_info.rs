@@ -7,18 +7,15 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{
-    constants::IPPROTO_COMP, UserSaInfo, UserSaInfoBuffer,
-    XFRM_USER_SA_INFO_LEN,
-};
+use crate::{UserSaInfo, UserSaInfoBuffer, XFRM_USER_SA_INFO_LEN};
+
+const IPPROTO_COMP: u8 = libc::IPPROTO_COMP as u8;
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub struct UserSpiInfo {
     pub info: UserSaInfo,
     pub min: u32,
     pub max: u32,
 }
-
-pub const XFRM_USER_SPI_INFO_LEN: usize = 232;
 
 #[derive(
     Debug,

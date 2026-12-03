@@ -10,8 +10,6 @@ pub struct Mark {
     pub mask: u32,
 }
 
-pub const XFRM_MARK_LEN: usize = 8;
-
 #[derive(
     Debug,
     PartialEq,

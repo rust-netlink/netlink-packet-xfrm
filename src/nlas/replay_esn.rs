@@ -6,7 +6,6 @@ use netlink_packet_core::{
     append_bytes, append_u32, parse_u32, DecodeError, Emitable, EncodeError,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
-pub const XFRM_REPLAY_ESN_LEN: usize = 24;
 
 #[derive(Debug, Clone, Eq, PartialEq, Default)]
 pub struct ReplayEsn {

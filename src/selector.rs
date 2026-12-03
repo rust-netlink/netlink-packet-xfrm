@@ -7,10 +7,25 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{
-    constants::{AF_INET, AF_INET6},
-    Address, XFRM_ADDRESS_LEN,
-};
+use crate::{Address, XFRM_ADDRESS_LEN};
+
+const AF_INET: u16 = libc::AF_INET as u16;
+const AF_INET6: u16 = libc::AF_INET6 as u16;
+
+pub const IPPROTO_ICMP: u8 = libc::IPPROTO_ICMP as u8;
+pub const IPPROTO_TCP: u8 = libc::IPPROTO_TCP as u8;
+pub const IPPROTO_UDP: u8 = libc::IPPROTO_UDP as u8;
+pub const IPPROTO_DCCP: u8 = libc::IPPROTO_DCCP as u8;
+pub const IPPROTO_GRE: u8 = libc::IPPROTO_GRE as u8;
+pub const IPPROTO_ICMPV6: u8 = libc::IPPROTO_ICMPV6 as u8;
+pub const IPPROTO_SCTP: u8 = libc::IPPROTO_SCTP as u8;
+pub const IPPROTO_MH: u8 = libc::IPPROTO_MH as u8;
+pub const IPPROTO_ROUTING: u8 = libc::IPPROTO_ROUTING as u8;
+pub const IPPROTO_ESP: u8 = libc::IPPROTO_ESP as u8;
+pub const IPPROTO_AH: u8 = libc::IPPROTO_AH as u8;
+pub const IPPROTO_DSTOPTS: u8 = libc::IPPROTO_DSTOPTS as u8;
+pub const IPPROTO_COMP: u8 = libc::IPPROTO_COMP as u8;
+pub const IPSEC_PROTO_ANY: u8 = u8::MAX;
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 pub struct Selector {
     pub daddr: Address,
@@ -27,7 +42,7 @@ pub struct Selector {
     pub user: u32,    // "__kernel_uid32_t" in iproute2
 }
 
-pub const XFRM_SELECTOR_LEN: usize = 56;
+pub(crate) const XFRM_SELECTOR_LEN: usize = 56;
 
 #[derive(
     Debug,

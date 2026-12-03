@@ -13,8 +13,6 @@ pub struct Alg {
     pub alg_key: Vec<u8>,
 }
 
-pub const XFRM_ALG_HEADER_LEN: usize = XFRM_ALG_NAME_LEN + 4;
-
 #[derive(
     Debug,
     PartialEq,

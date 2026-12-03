@@ -14,8 +14,6 @@ pub struct UserExpire {
     pub hard: u8,
 }
 
-pub const XFRM_USER_EXPIRE_LEN: usize = 232;
-
 #[derive(
     Debug,
     PartialEq,

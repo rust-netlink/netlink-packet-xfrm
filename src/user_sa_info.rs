@@ -8,12 +8,29 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    constants::{AF_INET, AF_INET6},
     Address, AddressBuffer, Id, IdBuffer, Lifetime, LifetimeBuffer,
     LifetimeConfig, LifetimeConfigBuffer, Selector, SelectorBuffer, Stats,
     StatsBuffer, XFRM_ADDRESS_LEN, XFRM_ID_LEN, XFRM_LIFETIME_CONFIG_LEN,
     XFRM_LIFETIME_LEN, XFRM_SELECTOR_LEN, XFRM_STATS_LEN,
 };
+
+const AF_INET: u16 = libc::AF_INET as u16;
+const AF_INET6: u16 = libc::AF_INET6 as u16;
+
+pub const XFRM_MODE_TRANSPORT: u8 = 0;
+pub const XFRM_MODE_TUNNEL: u8 = 1;
+pub const XFRM_MODE_ROUTEOPTIMIZATION: u8 = 2;
+pub const XFRM_MODE_IN_TRIGGER: u8 = 3;
+pub const XFRM_MODE_BEET: u8 = 4;
+
+pub const XFRM_STATE_NOECN: u8 = 1;
+pub const XFRM_STATE_DECAP_DSCP: u8 = 2;
+pub const XFRM_STATE_NOPMTUDISC: u8 = 4;
+pub const XFRM_STATE_WILDRECV: u8 = 8;
+pub const XFRM_STATE_ICMP: u8 = 16;
+pub const XFRM_STATE_AF_UNSPEC: u8 = 32;
+pub const XFRM_STATE_ALIGN4: u8 = 64;
+pub const XFRM_STATE_ESN: u8 = 128;
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 pub struct UserSaInfo {
     pub selector: Selector,
@@ -30,7 +47,7 @@ pub struct UserSaInfo {
     pub flags: u8,
 }
 
-pub const XFRM_USER_SA_INFO_LEN: usize = 224;
+pub(crate) const XFRM_USER_SA_INFO_LEN: usize = 224;
 
 #[derive(
     Debug,
