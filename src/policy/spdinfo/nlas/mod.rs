@@ -5,7 +5,11 @@ use netlink_packet_core::{
     append_bytes, DecodeError, DefaultNla, Emitable, EncodeError, ErrorContext,
     Nla, NlaBuffer, NlasIterator, Parseable,
 };
-pub use spd_info::*;
+
+pub use self::spd_info::{
+    SpdHInfo, SpdHInfoBuffer, SpdHThresh, SpdHThreshBuffer, SpdInfo,
+    SpdInfoBuffer,
+};
 
 const XFRMA_SPD_UNSPEC: u16 = 0;
 const XFRMA_SPD_INFO: u16 = 1;
