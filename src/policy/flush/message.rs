@@ -6,6 +6,7 @@ use netlink_packet_core::{
 
 use crate::{nlas::VecXfrmAttrs, XfrmAttrs};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct FlushMessage {
     pub nlas: Vec<XfrmAttrs>,
 }

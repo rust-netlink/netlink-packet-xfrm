@@ -13,6 +13,7 @@ use crate::{
     XFRM_SELECTOR_LEN, XFRM_USER_POLICY_INFO_LEN,
 };
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct UserAcquire {
     pub id: Id,
     pub saddr: Address,

@@ -32,6 +32,7 @@ pub const XFRM_STATE_AF_UNSPEC: u8 = 32;
 pub const XFRM_STATE_ALIGN4: u8 = 64;
 pub const XFRM_STATE_ESN: u8 = 128;
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct UserSaInfo {
     pub selector: Selector,
     pub id: Id,

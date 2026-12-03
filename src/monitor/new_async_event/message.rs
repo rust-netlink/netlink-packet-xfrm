@@ -8,6 +8,7 @@ use netlink_packet_core::{
 
 use crate::{nlas::VecXfrmAttrs, AsyncEventId, AsyncEventIdBuffer, XfrmAttrs};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct NewAsyncEventMessage {
     pub id: AsyncEventId,
     pub nlas: Vec<XfrmAttrs>,

@@ -13,6 +13,7 @@ use crate::{
     XFRM_SELECTOR_LEN,
 };
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct UserPolicyInfo {
     pub selector: Selector,
     pub lifetime_cfg: LifetimeConfig,

@@ -12,6 +12,7 @@ use crate::{
     XFRM_USER_SA_ID_LEN,
 };
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct AsyncEventId {
     pub sa_id: UserSaId,
     pub saddr: Address,

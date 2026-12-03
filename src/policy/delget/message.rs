@@ -8,6 +8,7 @@ use netlink_packet_core::{
 
 use crate::{nlas::VecXfrmAttrs, UserPolicyId, UserPolicyIdBuffer, XfrmAttrs};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct DelGetMessage {
     pub user_policy_id: UserPolicyId,
     pub nlas: Vec<XfrmAttrs>,

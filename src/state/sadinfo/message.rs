@@ -9,6 +9,7 @@ use netlink_packet_core::{
 
 use crate::state::sadinfo::{nlas::VecSadInfoAttrs, SadInfoAttrs};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct NewSadInfoMessage {
     pub flags: u32,
     pub nlas: Vec<SadInfoAttrs>,
@@ -36,6 +37,7 @@ impl Parseable<[u8]> for NewSadInfoMessage {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct GetSadInfoMessage {
     pub flags: u32,
 }

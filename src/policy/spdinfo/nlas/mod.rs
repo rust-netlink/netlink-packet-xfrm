@@ -26,6 +26,7 @@ impl Parseable<[u8]> for VecSpdInfoAttrs {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum SpdInfoAttrs {
     Unspec(Vec<u8>),
     SpdInfo(spd_info::SpdInfo),

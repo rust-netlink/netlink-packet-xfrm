@@ -10,6 +10,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 pub(crate) const XFRM_ADDRESS_LEN: usize = 16;
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
 pub struct Address {
     // Xfrm netlink API simply uses a 16 byte buffer for both IPv4 & IPv6
     // addresses and unfortunately doesn't always pair it with a family type.

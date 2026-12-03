@@ -13,6 +13,7 @@ pub const XFRM_SC_ALG_RESERVED: u8 = 0;
 pub const XFRM_SC_ALG_SELINUX: u8 = 1;
 
 #[derive(Debug, Clone, Eq, PartialEq)]
+#[non_exhaustive]
 pub struct SecurityCtx {
     pub len: u16,
     pub exttype: u16,

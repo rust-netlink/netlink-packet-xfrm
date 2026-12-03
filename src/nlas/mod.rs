@@ -98,6 +98,7 @@ impl Parseable<[u8]> for VecXfrmAttrs {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum XfrmAttrs {
     AddressFilter(address_filter::AddressFilter),
     AuthenticationAlg(Alg),

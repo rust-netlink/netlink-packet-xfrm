@@ -25,6 +25,7 @@ impl Parseable<[u8]> for VecSadInfoAttrs {
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
 pub enum SadInfoAttrs {
     Unspec(Vec<u8>),
     SadCount(u32),

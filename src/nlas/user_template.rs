@@ -14,6 +14,7 @@ use crate::{
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
+#[non_exhaustive]
 pub struct UserTemplate {
     pub id: Id,
     pub family: u16,

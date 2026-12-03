@@ -2,6 +2,7 @@
 
 use netlink_packet_core::{DecodeError, Emitable, EncodeError, Parseable};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct FlushMessage {
     pub protocol: u8,
 }

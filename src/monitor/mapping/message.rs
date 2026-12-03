@@ -8,6 +8,7 @@ use netlink_packet_core::{
 
 use crate::{UserMapping, UserMappingBuffer};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct MappingMessage {
     pub map: UserMapping,
 }

@@ -8,6 +8,7 @@ use netlink_packet_core::{
 
 use crate::{nlas::VecXfrmAttrs, UserSpiInfo, UserSpiInfoBuffer, XfrmAttrs};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
 pub struct AllocSpiMessage {
     pub spi_info: UserSpiInfo,
     pub nlas: Vec<XfrmAttrs>,
