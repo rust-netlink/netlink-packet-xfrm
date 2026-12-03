@@ -37,7 +37,7 @@ pub struct UserAcquire {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserAcquireBuffer {
+pub(crate) struct UserAcquireBuffer {
     id: [u8; XFRM_ID_LEN],
     saddr: [u8; XFRM_ADDRESS_LEN],
     selector: [u8; XFRM_SELECTOR_LEN],

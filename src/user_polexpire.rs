@@ -27,7 +27,7 @@ pub struct UserPolicyExpire {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserPolicyExpireBuffer {
+pub(crate) struct UserPolicyExpireBuffer {
     pol: [u8; XFRM_USER_POLICY_INFO_LEN],
     hard: u8,
     padding: [u8; 7],

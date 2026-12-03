@@ -29,7 +29,7 @@ pub struct Address {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct AddressBuffer {
+pub(crate) struct AddressBuffer {
     addr: [u8; XFRM_ADDRESS_LEN],
 }
 

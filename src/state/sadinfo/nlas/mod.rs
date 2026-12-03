@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-pub mod sad_info;
+mod sad_info;
 
 use netlink_packet_core::{
     append_bytes, append_u32, parse_u32, DecodeError, DefaultNla, Emitable,
     EncodeError, ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
 };
 
-pub use self::sad_info::{SadHInfo, SadHInfoBuffer};
+pub use self::sad_info::SadHInfo;
 
 const XFRMA_SAD_UNSPEC: u16 = 0;
 const XFRMA_SAD_CNT: u16 = 1;

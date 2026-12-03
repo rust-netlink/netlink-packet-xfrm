@@ -23,7 +23,7 @@ pub struct UserOffloadDev {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserOffloadDevBuffer {
+pub(crate) struct UserOffloadDevBuffer {
     ifindex: i32,
     flags: u8,
     padding: [u8; 3],

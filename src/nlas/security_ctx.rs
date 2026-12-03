@@ -35,7 +35,7 @@ pub struct SecurityCtx {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct SecurityCtxBuffer {
+pub(crate) struct SecurityCtxBuffer {
     len: u16,
     exttype: u16,
     ctx_alg: u8,

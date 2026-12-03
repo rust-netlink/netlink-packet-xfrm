@@ -32,7 +32,7 @@ pub struct AsyncEventId {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct AsyncEventIdBuffer {
+pub(crate) struct AsyncEventIdBuffer {
     sa_id: [u8; XFRM_USER_SA_ID_LEN],
     saddr: [u8; XFRM_ADDRESS_LEN],
     flags: u32,

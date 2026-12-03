@@ -27,7 +27,7 @@ pub struct AlgAuth {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct AlgAuthBuffer {
+pub(crate) struct AlgAuthBuffer {
     alg_name: [u8; XFRM_ALG_AUTH_NAME_LEN],
     alg_key_len: u32,
     alg_trunc_len: u32,

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 
 mod message;
-pub mod nlas;
+mod nlas;
 
 pub use self::{
     message::{GetSpdInfoMessage, NewSpdInfoMessage},
-    nlas::SpdInfoAttrs,
+    nlas::{SpdHInfo, SpdHThresh, SpdInfo, SpdInfoAttrs},
 };

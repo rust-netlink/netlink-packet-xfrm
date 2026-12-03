@@ -24,7 +24,7 @@ pub struct UserPolicyDefault {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserPolicyDefaultBuffer {
+pub(crate) struct UserPolicyDefaultBuffer {
     input: u8,
     forward: u8,
     output: u8,

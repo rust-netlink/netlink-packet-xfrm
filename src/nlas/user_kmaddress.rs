@@ -29,7 +29,7 @@ pub struct UserKmAddress {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserKmAddressBuffer {
+pub(crate) struct UserKmAddressBuffer {
     local: [u8; XFRM_ADDRESS_LEN],
     remote: [u8; XFRM_ADDRESS_LEN],
     reserved: u32,

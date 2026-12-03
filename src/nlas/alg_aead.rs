@@ -27,7 +27,7 @@ pub struct AlgAead {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct AlgAeadBuffer {
+pub(crate) struct AlgAeadBuffer {
     alg_name: [u8; XFRM_ALG_AEAD_NAME_LEN],
     alg_key_len: u32,
     alg_icv_len: u32,

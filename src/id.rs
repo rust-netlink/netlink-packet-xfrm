@@ -30,7 +30,7 @@ pub(crate) const XFRM_ID_LEN: usize = 24;
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct IdBuffer {
+pub(crate) struct IdBuffer {
     daddr: [u8; XFRM_ADDRESS_LEN],
     spi: u32,
     proto: u8,

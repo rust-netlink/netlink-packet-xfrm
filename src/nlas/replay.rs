@@ -24,7 +24,7 @@ pub struct Replay {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct ReplayBuffer {
+pub(crate) struct ReplayBuffer {
     oseq: u32,
     seq: u32,
     bitmap: u32,

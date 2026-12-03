@@ -23,7 +23,7 @@ pub struct Mark {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct MarkBuffer {
+pub(crate) struct MarkBuffer {
     value: u32,
     mask: u32,
 }

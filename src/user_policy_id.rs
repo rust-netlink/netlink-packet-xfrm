@@ -28,7 +28,7 @@ pub struct UserPolicyId {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserPolicyIdBuffer {
+pub(crate) struct UserPolicyIdBuffer {
     selector: [u8; XFRM_SELECTOR_LEN],
     index: u32,
     direction: u8,

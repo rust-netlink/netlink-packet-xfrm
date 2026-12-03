@@ -23,7 +23,7 @@ pub struct SadHInfo {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct SadHInfoBuffer {
+pub(crate) struct SadHInfoBuffer {
     sadhcnt: u32,
     sadhmcnt: u32,
 }

@@ -1,51 +1,37 @@
 // SPDX-License-Identifier: MIT
 
-pub mod address;
-pub mod async_event_id;
-pub mod id;
-pub mod lifetime;
+mod address;
+mod async_event_id;
+mod id;
+mod lifetime;
 mod message;
 pub mod monitor;
-pub mod nlas;
+mod nlas;
 pub mod policy;
-pub mod selector;
+mod selector;
 pub mod state;
-pub mod stats;
-pub mod user_acquire;
-pub mod user_expire;
-pub mod user_mapping;
-pub mod user_polexpire;
-pub mod user_policy_default;
-pub mod user_policy_id;
-pub mod user_policy_info;
-pub mod user_policy_type;
-pub mod user_report;
-pub mod user_sa_id;
-pub mod user_sa_info;
-pub mod user_spi_info;
+mod stats;
+mod user_acquire;
+mod user_expire;
+mod user_mapping;
+mod user_polexpire;
+mod user_policy_default;
+mod user_policy_id;
+mod user_policy_info;
+mod user_policy_type;
+mod user_report;
+mod user_sa_id;
+mod user_sa_info;
+mod user_spi_info;
 
-pub(crate) use self::{
-    address::XFRM_ADDRESS_LEN,
-    id::XFRM_ID_LEN,
-    lifetime::{XFRM_LIFETIME_CONFIG_LEN, XFRM_LIFETIME_LEN},
-    nlas::user_template::XFRM_USER_TEMPLATE_LEN,
-    selector::XFRM_SELECTOR_LEN,
-    stats::XFRM_STATS_LEN,
-    user_policy_info::XFRM_USER_POLICY_INFO_LEN,
-    user_sa_id::XFRM_USER_SA_ID_LEN,
-    user_sa_info::XFRM_USER_SA_INFO_LEN,
-};
 pub use self::{
-    address::{Address, AddressBuffer},
+    address::Address,
     async_event_id::{
-        AsyncEventId, AsyncEventIdBuffer, XFRM_AE_CE, XFRM_AE_CR, XFRM_AE_CU,
-        XFRM_AE_ETHR, XFRM_AE_LVAL, XFRM_AE_RTHR, XFRM_AE_RVAL, XFRM_AE_UNSPEC,
+        AsyncEventId, XFRM_AE_CE, XFRM_AE_CR, XFRM_AE_CU, XFRM_AE_ETHR,
+        XFRM_AE_LVAL, XFRM_AE_RTHR, XFRM_AE_RVAL, XFRM_AE_UNSPEC,
     },
-    id::{Id, IdBuffer},
-    lifetime::{
-        Lifetime, LifetimeBuffer, LifetimeConfig, LifetimeConfigBuffer,
-        XFRM_INF,
-    },
+    id::Id,
+    lifetime::{Lifetime, LifetimeConfig, XFRM_INF},
     message::XfrmMessage,
     monitor::{
         AcquireMessage, ExpireMessage, GetAsyncEventMessage, MappingMessage,
@@ -53,61 +39,80 @@ pub use self::{
         ReportMessage,
     },
     nlas::{
-        AddressFilter, AddressFilterBuffer, Alg, AlgAead, AlgAeadBuffer,
-        AlgAuth, AlgAuthBuffer, AlgBuffer, EncapTmpl, EncapTmplBuffer, Mark,
-        MarkBuffer, Replay, ReplayBuffer, ReplayEsn, ReplayEsnBuffer,
-        SecurityCtx, SecurityCtxBuffer, UserKmAddress, UserKmAddressBuffer,
-        UserMigrate, UserMigrateBuffer, UserOffloadDev, UserOffloadDevBuffer,
-        UserTemplate, UserTemplateBuffer, XfrmAttrs, TCP_ENCAP_ESPINTCP,
-        UDP_ENCAP_ESPINUDP, UDP_ENCAP_ESPINUDP_NON_IKE, XFRM_ALG_AEAD_NAME_LEN,
+        AddressFilter, Alg, AlgAead, AlgAuth, EncapTmpl, Mark, Replay,
+        ReplayEsn, SecurityCtx, UserKmAddress, UserMigrate, UserOffloadDev,
+        UserTemplate, XfrmAttrs, TCP_ENCAP_ESPINTCP, UDP_ENCAP_ESPINUDP,
+        UDP_ENCAP_ESPINUDP_NON_IKE, XFRM_ALG_AEAD_NAME_LEN,
         XFRM_ALG_AUTH_NAME_LEN, XFRM_ALG_NAME_LEN, XFRM_OFFLOAD_INBOUND,
         XFRM_OFFLOAD_IPV6, XFRM_SA_XFLAG_DONT_ENCAP_DSCP,
         XFRM_SA_XFLAG_OSEQ_MAY_WRAP, XFRM_SC_ALG_RESERVED, XFRM_SC_ALG_SELINUX,
         XFRM_SC_DOI_LSM, XFRM_SC_DOI_RESERVED,
     },
     policy::{
-        DefaultMessage, GetSpdInfoMessage, NewSpdInfoMessage, SpdInfoAttrs,
+        DefaultMessage, GetSpdInfoMessage, NewSpdInfoMessage, SpdHInfo,
+        SpdHThresh, SpdInfo, SpdInfoAttrs,
     },
     selector::{
-        Selector, SelectorBuffer, IPPROTO_AH, IPPROTO_COMP, IPPROTO_DCCP,
-        IPPROTO_DSTOPTS, IPPROTO_ESP, IPPROTO_GRE, IPPROTO_ICMP,
-        IPPROTO_ICMPV6, IPPROTO_MH, IPPROTO_ROUTING, IPPROTO_SCTP, IPPROTO_TCP,
-        IPPROTO_UDP, IPSEC_PROTO_ANY,
+        Selector, IPPROTO_AH, IPPROTO_COMP, IPPROTO_DCCP, IPPROTO_DSTOPTS,
+        IPPROTO_ESP, IPPROTO_GRE, IPPROTO_ICMP, IPPROTO_ICMPV6, IPPROTO_MH,
+        IPPROTO_ROUTING, IPPROTO_SCTP, IPPROTO_TCP, IPPROTO_UDP,
+        IPSEC_PROTO_ANY,
     },
     state::{
         AllocSpiMessage, GetDumpMessage, GetSadInfoMessage, NewSadInfoMessage,
-        SadInfoAttrs,
+        SadHInfo, SadInfoAttrs,
     },
-    stats::{Stats, StatsBuffer},
-    user_acquire::{UserAcquire, UserAcquireBuffer},
-    user_expire::{UserExpire, UserExpireBuffer},
-    user_mapping::{UserMapping, UserMappingBuffer},
-    user_polexpire::{UserPolicyExpire, UserPolicyExpireBuffer},
+    stats::Stats,
+    user_acquire::UserAcquire,
+    user_expire::UserExpire,
+    user_mapping::UserMapping,
+    user_polexpire::UserPolicyExpire,
     user_policy_default::{
-        UserPolicyDefault, UserPolicyDefaultBuffer, XFRM_USERPOLICY_ACCEPT,
-        XFRM_USERPOLICY_BLOCK, XFRM_USERPOLICY_UNSPEC,
+        UserPolicyDefault, XFRM_USERPOLICY_ACCEPT, XFRM_USERPOLICY_BLOCK,
+        XFRM_USERPOLICY_UNSPEC,
     },
-    user_policy_id::{UserPolicyId, UserPolicyIdBuffer},
+    user_policy_id::UserPolicyId,
     user_policy_info::{
-        UserPolicyInfo, UserPolicyInfoBuffer, XFRM_POLICY_ALLOW,
-        XFRM_POLICY_BLOCK, XFRM_POLICY_FWD, XFRM_POLICY_ICMP, XFRM_POLICY_IN,
-        XFRM_POLICY_LOCALOK, XFRM_POLICY_OUT, XFRM_SHARE_ANY,
-        XFRM_SHARE_SESSION, XFRM_SHARE_UNIQUE, XFRM_SHARE_USER,
+        UserPolicyInfo, XFRM_POLICY_ALLOW, XFRM_POLICY_BLOCK, XFRM_POLICY_FWD,
+        XFRM_POLICY_ICMP, XFRM_POLICY_IN, XFRM_POLICY_LOCALOK, XFRM_POLICY_OUT,
+        XFRM_SHARE_ANY, XFRM_SHARE_SESSION, XFRM_SHARE_UNIQUE, XFRM_SHARE_USER,
     },
     user_policy_type::{
-        UserPolicyType, UserPolicyTypeBuffer, XFRM_POLICY_TYPE_ANY,
-        XFRM_POLICY_TYPE_MAIN, XFRM_POLICY_TYPE_SUB,
+        UserPolicyType, XFRM_POLICY_TYPE_ANY, XFRM_POLICY_TYPE_MAIN,
+        XFRM_POLICY_TYPE_SUB,
     },
-    user_report::{UserReport, UserReportBuffer},
-    user_sa_id::{UserSaId, UserSaIdBuffer},
+    user_report::UserReport,
+    user_sa_id::UserSaId,
     user_sa_info::{
-        UserSaInfo, UserSaInfoBuffer, XFRM_MODE_BEET, XFRM_MODE_IN_TRIGGER,
+        UserSaInfo, XFRM_MODE_BEET, XFRM_MODE_IN_TRIGGER,
         XFRM_MODE_ROUTEOPTIMIZATION, XFRM_MODE_TRANSPORT, XFRM_MODE_TUNNEL,
         XFRM_STATE_AF_UNSPEC, XFRM_STATE_ALIGN4, XFRM_STATE_DECAP_DSCP,
         XFRM_STATE_ESN, XFRM_STATE_ICMP, XFRM_STATE_NOECN,
         XFRM_STATE_NOPMTUDISC, XFRM_STATE_WILDRECV,
     },
-    user_spi_info::{UserSpiInfo, UserSpiInfoBuffer},
+    user_spi_info::UserSpiInfo,
+};
+pub(crate) use self::{
+    address::{AddressBuffer, XFRM_ADDRESS_LEN},
+    async_event_id::AsyncEventIdBuffer,
+    id::{IdBuffer, XFRM_ID_LEN},
+    lifetime::{
+        LifetimeBuffer, LifetimeConfigBuffer, XFRM_LIFETIME_CONFIG_LEN,
+        XFRM_LIFETIME_LEN,
+    },
+    selector::{SelectorBuffer, XFRM_SELECTOR_LEN},
+    stats::{StatsBuffer, XFRM_STATS_LEN},
+    user_acquire::UserAcquireBuffer,
+    user_expire::UserExpireBuffer,
+    user_mapping::UserMappingBuffer,
+    user_polexpire::UserPolicyExpireBuffer,
+    user_policy_default::UserPolicyDefaultBuffer,
+    user_policy_id::UserPolicyIdBuffer,
+    user_policy_info::{UserPolicyInfoBuffer, XFRM_USER_POLICY_INFO_LEN},
+    user_report::UserReportBuffer,
+    user_sa_id::{UserSaIdBuffer, XFRM_USER_SA_ID_LEN},
+    user_sa_info::{UserSaInfoBuffer, XFRM_USER_SA_INFO_LEN},
+    user_spi_info::UserSpiInfoBuffer,
 };
 
 #[cfg(test)]

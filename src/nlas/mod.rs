@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: MIT
 
-pub mod address_filter;
-pub mod alg;
-pub mod alg_aead;
-pub mod alg_auth;
-pub mod encap_tmpl;
-pub mod mark;
-pub mod replay;
-pub mod replay_esn;
+mod address_filter;
+mod alg;
+mod alg_aead;
+mod alg_auth;
+mod encap_tmpl;
+mod mark;
+mod replay;
+mod replay_esn;
 #[allow(clippy::len_without_is_empty)]
-pub mod security_ctx;
-pub mod user_kmaddress;
-pub mod user_migrate;
-pub mod user_offload;
-pub mod user_template;
+mod security_ctx;
+mod user_kmaddress;
+mod user_migrate;
+mod user_offload;
+mod user_template;
 
 use netlink_packet_core::{
     append_bytes, append_u32, append_u64, parse_u32, parse_u64, parse_u8,
@@ -21,34 +21,29 @@ use netlink_packet_core::{
     NlaBuffer, NlasIterator, Parseable,
 };
 
+use self::user_template::XFRM_USER_TEMPLATE_LEN;
 pub use self::{
-    address_filter::{AddressFilter, AddressFilterBuffer},
-    alg::{Alg, AlgBuffer, XFRM_ALG_NAME_LEN},
-    alg_aead::{AlgAead, AlgAeadBuffer, XFRM_ALG_AEAD_NAME_LEN},
-    alg_auth::{AlgAuth, AlgAuthBuffer, XFRM_ALG_AUTH_NAME_LEN},
+    address_filter::AddressFilter,
+    alg::{Alg, XFRM_ALG_NAME_LEN},
+    alg_aead::{AlgAead, XFRM_ALG_AEAD_NAME_LEN},
+    alg_auth::{AlgAuth, XFRM_ALG_AUTH_NAME_LEN},
     encap_tmpl::{
-        EncapTmpl, EncapTmplBuffer, TCP_ENCAP_ESPINTCP, UDP_ENCAP_ESPINUDP,
+        EncapTmpl, TCP_ENCAP_ESPINTCP, UDP_ENCAP_ESPINUDP,
         UDP_ENCAP_ESPINUDP_NON_IKE,
     },
-    mark::{Mark, MarkBuffer},
-    replay::{Replay, ReplayBuffer},
-    replay_esn::{ReplayEsn, ReplayEsnBuffer},
+    mark::Mark,
+    replay::Replay,
+    replay_esn::ReplayEsn,
     security_ctx::{
-        SecurityCtx, SecurityCtxBuffer, XFRM_SC_ALG_RESERVED,
-        XFRM_SC_ALG_SELINUX, XFRM_SC_DOI_LSM, XFRM_SC_DOI_RESERVED,
+        SecurityCtx, XFRM_SC_ALG_RESERVED, XFRM_SC_ALG_SELINUX,
+        XFRM_SC_DOI_LSM, XFRM_SC_DOI_RESERVED,
     },
-    user_kmaddress::{UserKmAddress, UserKmAddressBuffer},
-    user_migrate::{UserMigrate, UserMigrateBuffer},
-    user_offload::{
-        UserOffloadDev, UserOffloadDevBuffer, XFRM_OFFLOAD_INBOUND,
-        XFRM_OFFLOAD_IPV6,
-    },
-    user_template::{UserTemplate, UserTemplateBuffer},
+    user_kmaddress::UserKmAddress,
+    user_migrate::UserMigrate,
+    user_offload::{UserOffloadDev, XFRM_OFFLOAD_INBOUND, XFRM_OFFLOAD_IPV6},
+    user_template::UserTemplate,
 };
-use crate::{
-    Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo,
-    XFRM_USER_TEMPLATE_LEN,
-};
+use crate::{Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo};
 
 const XFRMA_UNSPEC: u16 = 0;
 const XFRMA_ALG_AUTH: u16 = 1;

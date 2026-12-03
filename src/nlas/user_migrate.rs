@@ -35,7 +35,7 @@ pub struct UserMigrate {
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserMigrateBuffer {
+pub(crate) struct UserMigrateBuffer {
     old_daddr: [u8; XFRM_ADDRESS_LEN],
     old_saddr: [u8; XFRM_ADDRESS_LEN],
     new_daddr: [u8; XFRM_ADDRESS_LEN],

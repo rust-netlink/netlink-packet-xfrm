@@ -62,7 +62,7 @@ pub(crate) const XFRM_USER_SA_INFO_LEN: usize = 224;
     Unaligned,
 )]
 #[repr(C, packed)]
-pub struct UserSaInfoBuffer {
+pub(crate) struct UserSaInfoBuffer {
     selector: [u8; XFRM_SELECTOR_LEN],
     id: [u8; XFRM_ID_LEN],
     saddr: [u8; XFRM_ADDRESS_LEN],
