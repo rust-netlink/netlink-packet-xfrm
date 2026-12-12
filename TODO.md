@@ -2,7 +2,6 @@
 
 ## Real packet tests
 
-- Capture a real `XFRM_MSG_POLEXPIRE` event if the kernel emits one.
 - Capture real `XFRMA_IPTFS_*` attributes.
 - Capture real policy offload messages that use `XFRMA_OFFLOAD_DEV` with the
   `XFRM_OFFLOAD_PACKET` flag.
