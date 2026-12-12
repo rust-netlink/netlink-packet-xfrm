@@ -1,1 +1,34 @@
-Rust crate for xfrm netlink packet types
+# netlink-packet-xfrm
+
+Rust crate for Linux XFRM netlink packet types.
+
+The crate decodes and encodes the messages used by `ip xfrm`:
+
+* `state`: security associations (`ip xfrm state`).
+* `policy`: security policies (`ip xfrm policy`).
+* `monitor`: asynchronous acquire, expire, report, mapping and migrate
+  events.
+
+Shared XFRM attributes are represented by `XfrmAttrs`. Unknown attributes and
+unknown message types are preserved so messages can round-trip without losing
+data.
+
+Normally applications should use the [`xfrmnetlink`](https://docs.rs/xfrmnetlink)
+crate instead of using this crate directly.
+
+## Development
+
+Unit tests use real netlink packets captured from the kernel with an nlmon
+interface. To capture a new packet:
+
+```bash
+modprobe nlmon
+ip link add nl0 type nlmon
+ip link set nl0 up
+tcpdump -i nl0 -w capture.pcap
+# Run the ip xfrm command, then stop tcpdump.
+```
+
+Packets can also be captured inside a network namespace by creating the nlmon
+interface there. Use Wireshark to find the message and copy it as a hex dump.
+Tests should parse and emit the packet byte-for-byte.

@@ -1,5 +1,34 @@
 // SPDX-License-Identifier: MIT
 
+//! The `netlink-packet-xfrm` crate decodes and encodes Linux XFRM netlink
+//! messages into Rust data types.
+//!
+//! Messages are grouped by the kernel XFRM object they operate on:
+//!
+//! * [`state`]: security associations (SAs), similar to `ip xfrm state`.
+//! * [`policy`]: security policies (SPDs), similar to `ip xfrm policy`.
+//! * [`monitor`]: asynchronous events such as acquire, expire, report and
+//!   mapping notifications.
+//!
+//! XFRM attributes shared by state and policy messages are exposed as
+//! [`XfrmAttrs`]. Unknown attributes are preserved as
+//! [`XfrmAttrs::Other`], and unknown message types are preserved as
+//! [`XfrmMessage::Other`] with an [`OpaqueMessage`] so they can be emitted
+//! unchanged.
+//!
+//! # Example
+//!
+//! ```
+//! use netlink_packet_xfrm::{OpaqueMessage, XfrmMessage};
+//!
+//! let message =
+//!     XfrmMessage::Other(OpaqueMessage::new(0xffff, vec![1, 2, 3]));
+//! assert_eq!(message.message_type(), 0xffff);
+//! ```
+//!
+//! Normally applications should use the `xfrmnetlink` crate instead of
+//! using this crate directly.
+
 mod address;
 mod async_event_id;
 mod buffer;
