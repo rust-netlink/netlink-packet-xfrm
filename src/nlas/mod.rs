@@ -25,9 +25,9 @@ use netlink_packet_core::{
 use self::user_template::XFRM_USER_TEMPLATE_LEN;
 pub use self::{
     address_filter::XfrmAddressFilter,
-    alg::{XfrmAlg, XfrmAlgName, XFRM_ALG_NAME_LEN},
-    alg_aead::{XfrmAlgAead, XFRM_ALG_AEAD_NAME_LEN},
-    alg_auth::{XfrmAlgAuth, XFRM_ALG_AUTH_NAME_LEN},
+    alg::{XfrmAlg, XfrmAlgName},
+    alg_aead::XfrmAlgAead,
+    alg_auth::XfrmAlgAuth,
     encap_tmpl::{XfrmEncapTmpl, XfrmEncapType},
     mark::XfrmMark,
     replay::XfrmReplay,

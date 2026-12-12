@@ -86,8 +86,7 @@ pub use self::{
         XfrmOffloadFlags, XfrmReplay, XfrmReplayEsn, XfrmSaExtraFlags,
         XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi,
         XfrmUserKmAddress, XfrmUserMigrate, XfrmUserOffloadDev,
-        XfrmUserTemplate, XFRM_ALG_AEAD_NAME_LEN, XFRM_ALG_AUTH_NAME_LEN,
-        XFRM_ALG_NAME_LEN,
+        XfrmUserTemplate,
     },
     policy::{
         XfrmDefaultMessage, XfrmGetSpdInfoMessage, XfrmNewSpdInfoMessage,
