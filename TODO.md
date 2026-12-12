@@ -2,8 +2,6 @@
 
 ## Real packet tests
 
-- Capture a real `XFRM_MSG_MIGRATE` request. iproute2 has no command for it;
-  use strongSwan or a small raw netlink helper.
 - Capture a real `XFRM_MSG_POLEXPIRE` event if the kernel emits one.
 - Capture real `XFRMA_IPTFS_*` attributes.
 - Capture real policy offload messages that use `XFRMA_OFFLOAD_DEV` with the
