@@ -13,14 +13,14 @@ use crate::{
 /// An `XFRM_MSG_DELSA` or `XFRM_MSG_GETSA` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct DelGetMessage {
+pub struct StateDelGetMessage {
     /// Identifier of the security association.
     pub user_sa_id: UserSaId,
     /// Additional attributes.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl Emitable for DelGetMessage {
+impl Emitable for StateDelGetMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         self.user_sa_id.emit(out)?;
         self.nlas.as_slice().emit(out)?;
@@ -28,7 +28,7 @@ impl Emitable for DelGetMessage {
     }
 }
 
-impl Parseable<[u8]> for DelGetMessage {
+impl Parseable<[u8]> for StateDelGetMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserSaIdBuffer>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;

@@ -13,14 +13,14 @@ use crate::{
 /// An `XFRM_MSG_NEWPOLICY` or `XFRM_MSG_UPDPOLICY` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct ModifyMessage {
+pub struct PolicyModifyMessage {
     /// Security policy description.
     pub user_policy_info: UserPolicyInfo,
     /// Additional attributes.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl Emitable for ModifyMessage {
+impl Emitable for PolicyModifyMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         self.user_policy_info.emit(out)?;
         self.nlas.as_slice().emit(out)?;
@@ -28,7 +28,7 @@ impl Emitable for ModifyMessage {
     }
 }
 
-impl Parseable<[u8]> for ModifyMessage {
+impl Parseable<[u8]> for PolicyModifyMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserPolicyInfoBuffer>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;

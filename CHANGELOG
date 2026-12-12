@@ -1,6 +1,12 @@
 # Changelog
 ## [Unreleased]
 ### Breaking changes
+ - The `state`, `policy` and `monitor` modules are no longer public. All
+   public message types are re-exported from the crate root. The policy and
+   state variants of `DelGetMessage`, `FlushMessage` and `ModifyMessage` are
+   now named `PolicyDelGetMessage`, `PolicyFlushMessage`,
+   `PolicyModifyMessage`, `StateDelGetMessage`, `StateFlushMessage` and
+   `StateModifyMessage`.
  - `XfrmMessage::message_type()` and `OpaqueMessage::message_type()` now
    return the `XfrmMessageType` enum. Use `u16::from()` or
    `OpaqueMessage::raw_message_type()` for the numeric wire value.
@@ -9,15 +15,14 @@
    `message_type()` and `payload()`.
  - `XfrmAttribute::Pad()` now carries the raw attribute payload so non-empty PAD
    attributes round-trip.
- - `policy::DefaultMessage` now exposes parsed attributes through `nlas` and
+ - `DefaultMessage` now exposes parsed attributes through `nlas` and
    has a `new()` constructor. The NLMSG alignment padding after the
    three-byte default policy structure is no longer stored as message data.
- - `monitor::ExpireMessage`, `monitor::GetAsyncEventMessage`,
-   `state::FlushMessage`, `state::GetSadInfoMessage` and
-   `policy::GetSpdInfoMessage` now expose parsed attribute lists through
-   `nlas` instead of raw trailing bytes. Use the new `new()` constructors
-   when building these messages.
- - `monitor::MappingMessage` no longer accepts trailing bytes; the kernel
+ - `ExpireMessage`, `GetAsyncEventMessage`, `StateFlushMessage`,
+   `GetSadInfoMessage` and `GetSpdInfoMessage` now expose parsed attribute
+   lists through `nlas` instead of raw trailing bytes. Use the new `new()`
+   constructors when building these messages.
+ - `MappingMessage` no longer accepts trailing bytes; the kernel
    does not define attributes for this message.
  - `XfrmMessage::parse_with_flags()` is now the dump-aware parsing entry
    point.
