@@ -3,7 +3,8 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, append_u32, parse_u32, DecodeError, Emitable, EncodeError,
+    append_bytes, append_u32, parse_u32, DecodeError, EmitWriter, Emitable,
+    EncodeError,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -94,7 +95,7 @@ impl From<&XfrmReplayEsn> for ReplayEsnBuffer {
 }
 
 impl Emitable for XfrmReplayEsn {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let raw = ReplayEsnBuffer::from(self);
         let _header_len = size_of::<ReplayEsnBuffer>();
         append_bytes(out, raw.as_bytes());

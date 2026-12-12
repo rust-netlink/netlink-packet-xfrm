@@ -3,7 +3,7 @@
 use core::mem::size_of;
 
 use netlink_packet_core::{
-    DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
+    DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
 use crate::{split_fixed_with_padding, UserMappingBuffer, XfrmUserMapping};
@@ -23,8 +23,8 @@ impl XfrmMappingMessage {
 }
 
 impl Emitable for XfrmMappingMessage {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        self.map.emit(out)?;
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        self.map.emit_nested(out)?;
         Ok(())
     }
 }

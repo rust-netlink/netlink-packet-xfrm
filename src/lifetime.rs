@@ -2,7 +2,9 @@
 
 use core::mem::size_of;
 
-use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
+use netlink_packet_core::{
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 // Lifetime config
@@ -111,7 +113,7 @@ impl From<&XfrmLifetimeConfig> for LifetimeConfigBuffer {
 }
 
 impl Emitable for XfrmLifetimeConfig {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let raw = LifetimeConfigBuffer::from(self);
         append_bytes(out, raw.as_bytes());
         Ok(())
@@ -184,7 +186,7 @@ impl From<&XfrmLifetime> for LifetimeBuffer {
 }
 
 impl Emitable for XfrmLifetime {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let raw = LifetimeBuffer::from(self);
         append_bytes(out, raw.as_bytes());
         Ok(())

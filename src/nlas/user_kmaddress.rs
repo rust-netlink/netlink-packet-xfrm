@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -82,7 +82,7 @@ impl From<&XfrmUserKmAddress> for UserKmAddressBuffer {
 }
 
 impl Emitable for XfrmUserKmAddress {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let raw = UserKmAddressBuffer::from(self);
         append_bytes(out, raw.as_bytes());
         Ok(())

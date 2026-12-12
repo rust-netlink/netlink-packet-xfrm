@@ -3,7 +3,9 @@
 use std::mem::size_of;
 
 use bitflags::bitflags;
-use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
+use netlink_packet_core::{
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// An `XFRMA_OFFLOAD_DEV` offload device attribute.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
@@ -83,7 +85,7 @@ impl From<&XfrmUserOffloadDev> for UserOffloadDevBuffer {
 }
 
 impl Emitable for XfrmUserOffloadDev {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let raw = UserOffloadDevBuffer::from(self);
         append_bytes(out, raw.as_bytes());
         Ok(())

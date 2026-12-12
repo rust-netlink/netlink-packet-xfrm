@@ -1,7 +1,9 @@
 # netlink-packet-xfrm
 
-Rust crate for Linux XFRM netlink packet types. All public data types use
-the `Xfrm` prefix to avoid ambiguity with other netlink protocol crates.
+Rust crate for Linux XFRM netlink packet types. XFRM-specific public data
+types use the `Xfrm` prefix to avoid ambiguity with other netlink protocol
+crates. Shared types such as `IpProtocol` and `DefaultMessage` come from
+`netlink-packet-core`.
 
 The crate decodes and encodes the messages used by `ip xfrm`:
 
@@ -12,7 +14,10 @@ The crate decodes and encodes the messages used by `ip xfrm`:
 
 Shared XFRM attributes are represented by `XfrmAttribute`. Unknown
 attributes and unknown message types are preserved so messages can round-trip
-without losing data. Bytes after a message's fixed header are parsed into the
+without losing data. Unknown messages use the shared
+`netlink_packet_core::DefaultMessage` type. Protocol fields use
+`netlink_packet_core::IpProtocol`; the XFRM wildcard is exported as
+`IPSEC_PROTO_ANY`. Bytes after a message's fixed header are parsed into the
 message's attribute list. Netlink message alignment padding is treated as
 wire framing and is never exposed as message data.
 

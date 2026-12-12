@@ -3,7 +3,8 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, EncodeErrorKind,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    EncodeErrorKind,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -101,7 +102,7 @@ impl From<&XfrmAlgAead> for AlgAeadBuffer {
 }
 
 impl Emitable for XfrmAlgAead {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let expected_key_len = (self.alg_key_len as usize).div_ceil(8);
         if self.alg_key.len() != expected_key_len {
             return Err(EncodeError::new(

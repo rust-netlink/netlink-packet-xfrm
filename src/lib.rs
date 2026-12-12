@@ -3,8 +3,10 @@
 #![warn(missing_docs)]
 
 //! The `netlink-packet-xfrm` crate decodes and encodes Linux XFRM netlink
-//! messages into Rust data types. All public data types use the `Xfrm`
-//! prefix to avoid ambiguity with other netlink protocol crates.
+//! messages into Rust data types. XFRM-specific public data types use the
+//! `Xfrm` prefix to avoid ambiguity with other netlink protocol crates.
+//! Shared types such as [`IpProtocol`] and [`DefaultMessage`] are re-used
+//! from netlink-packet-core.
 //!
 //! Messages are grouped by the kernel XFRM object they operate on:
 //!
@@ -16,19 +18,19 @@
 //! XFRM attributes shared by state and policy messages are exposed as
 //! [`XfrmAttribute`]. Unknown attributes are preserved as
 //! [`XfrmAttribute::Other`], and unknown message types are preserved as
-//! [`XfrmMessage::Other`] with an [`XfrmOpaqueMessage`] so they can be emitted
-//! unchanged. Bytes after a message's fixed header are parsed into that
-//! message's attribute list. Netlink message alignment padding is treated as
-//! wire framing and is never exposed as message data. State and policy dump
-//! requests share [`XfrmGetDumpMessage`].
+//! [`XfrmMessage::Other`] with a [`DefaultMessage`] so they can be emitted
+//! unchanged. Bytes after a message's fixed header are
+//! parsed into that message's attribute list. Netlink message alignment padding
+//! is treated as wire framing and is never exposed as message data. State and
+//! policy dump requests share [`XfrmGetDumpMessage`].
 //!
 //! # Example
 //!
 //! ```
-//! use netlink_packet_xfrm::{XfrmOpaqueMessage, XfrmMessage, XfrmMessageType};
+//! use netlink_packet_xfrm::{DefaultMessage, XfrmMessage, XfrmMessageType};
 //!
 //! let message =
-//!     XfrmMessage::Other(XfrmOpaqueMessage::new(0xffff, vec![1, 2, 3]));
+//!     XfrmMessage::Other(DefaultMessage::new(0xffff, vec![1, 2, 3]));
 //! assert_eq!(message.message_type(), XfrmMessageType::Other(0xffff));
 //! ```
 //!
@@ -40,6 +42,7 @@ mod async_event_id;
 mod buffer;
 mod get_dump;
 mod id;
+mod ip;
 mod lifetime;
 mod message;
 mod message_type;
@@ -66,13 +69,16 @@ mod user_sa_id;
 mod user_sa_info;
 mod user_spi_info;
 
+pub use netlink_packet_core::DefaultMessage;
+
 pub use self::{
     address::XfrmAddress,
     async_event_id::{XfrmAsyncEventFlags, XfrmAsyncEventId},
     get_dump::XfrmGetDumpMessage,
     id::XfrmId,
+    ip::{IpProtocol, IPSEC_PROTO_ANY},
     lifetime::{XfrmLifetime, XfrmLifetimeConfig},
-    message::{XfrmMessage, XfrmOpaqueMessage},
+    message::XfrmMessage,
     message_type::XfrmMessageType,
     monitor::{
         XfrmAcquireMessage, XfrmExpireMessage, XfrmGetAsyncEventMessage,
@@ -94,12 +100,7 @@ pub use self::{
         XfrmPolicyModifyMessage, XfrmSpdHInfo, XfrmSpdHThresh, XfrmSpdInfo,
         XfrmSpdInfoAttrs,
     },
-    selector::{
-        XfrmSelector, IPPROTO_AH, IPPROTO_COMP, IPPROTO_DCCP, IPPROTO_DSTOPTS,
-        IPPROTO_ESP, IPPROTO_GRE, IPPROTO_ICMP, IPPROTO_ICMPV6, IPPROTO_MH,
-        IPPROTO_ROUTING, IPPROTO_SCTP, IPPROTO_TCP, IPPROTO_UDP,
-        IPSEC_PROTO_ANY,
-    },
+    selector::XfrmSelector,
     state::{
         XfrmAllocSpiMessage, XfrmGetSadInfoMessage, XfrmMigrateStateMessage,
         XfrmNewSadInfoMessage, XfrmSadHInfo, XfrmSadInfoAttrs,
@@ -128,6 +129,7 @@ pub(crate) use self::{
     async_event_id::AsyncEventIdBuffer,
     buffer::{append_nlmsg_padding, split_fixed_with_padding},
     id::{IdBuffer, XFRM_ID_LEN},
+    ip::{protocol_from_u8, protocol_to_u8},
     lifetime::{
         LifetimeBuffer, LifetimeConfigBuffer, XFRM_LIFETIME_CONFIG_LEN,
         XFRM_LIFETIME_LEN,

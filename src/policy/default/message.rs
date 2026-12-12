@@ -3,7 +3,7 @@
 use core::mem::size_of;
 
 use netlink_packet_core::{
-    DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
+    DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
 use crate::{
@@ -31,11 +31,11 @@ impl XfrmDefaultMessage {
 }
 
 impl Emitable for XfrmDefaultMessage {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let header_len = size_of::<UserPolicyDefaultBuffer>();
-        self.user_policy.emit(out)?;
+        self.user_policy.emit_nested(out)?;
         append_nlmsg_padding(out, header_len);
-        self.nlas.as_slice().emit(out)?;
+        self.nlas.as_slice().emit_nested(out)?;
         Ok(())
     }
 }

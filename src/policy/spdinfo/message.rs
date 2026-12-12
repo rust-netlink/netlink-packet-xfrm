@@ -3,8 +3,8 @@
 use core::mem::size_of;
 
 use netlink_packet_core::{
-    append_u32, parse_u32, DecodeError, Emitable, EncodeError, ErrorContext,
-    Parseable,
+    append_u32, parse_u32, DecodeError, EmitWriter, Emitable, EncodeError,
+    ErrorContext, Parseable,
 };
 
 use crate::{
@@ -23,9 +23,9 @@ pub struct XfrmNewSpdInfoMessage {
 }
 
 impl Emitable for XfrmNewSpdInfoMessage {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);
-        self.nlas.as_slice().emit(out)?;
+        self.nlas.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -66,9 +66,9 @@ impl XfrmGetSpdInfoMessage {
 }
 
 impl Emitable for XfrmGetSpdInfoMessage {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);
-        self.nlas.as_slice().emit(out)?;
+        self.nlas.as_slice().emit_nested(out)?;
         Ok(())
     }
 }

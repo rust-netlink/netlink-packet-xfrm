@@ -3,21 +3,37 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{XfrmAddress, XFRM_ADDRESS_LEN};
+use crate::{
+    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress, XFRM_ADDRESS_LEN,
+};
 /// An XFRM state identifier.
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmId {
     /// Destination address.
     pub daddr: XfrmAddress,
     /// Security Parameter Index in host byte order.
     pub spi: u32,
-    /// IPsec protocol, usually `IPPROTO_ESP` or `IPPROTO_AH`.
-    pub proto: u8,
+    /// IPsec protocol, usually [`IpProtocol::Esp`] or [`IpProtocol::Ah`].
+    ///
+    /// [`crate::IPSEC_PROTO_ANY`] matches AH, ESP and IPComp, while the
+    /// zero protocol matches every protocol.
+    pub proto: IpProtocol,
+}
+
+impl Default for XfrmId {
+    fn default() -> Self {
+        Self {
+            daddr: XfrmAddress::default(),
+            spi: 0,
+            // Preserve the historical wire default of zero.
+            proto: IpProtocol::from(0u8),
+        }
+    }
 }
 
 pub(crate) const XFRM_ID_LEN: usize = 24;
@@ -52,25 +68,27 @@ impl XfrmId {
         Ok(Self {
             daddr,
             spi: u32::from_be(raw.spi),
-            proto: raw.proto,
+            proto: protocol_from_u8(raw.proto),
         })
     }
 }
 
-impl From<&XfrmId> for IdBuffer {
-    fn from(value: &XfrmId) -> Self {
-        Self {
+impl TryFrom<&XfrmId> for IdBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmId) -> Result<Self, Self::Error> {
+        Ok(Self {
             daddr: value.daddr.addr,
             spi: value.spi.to_be(),
-            proto: value.proto,
+            proto: protocol_to_u8(value.proto)?,
             padding: [0; 3],
-        }
+        })
     }
 }
 
 impl Emitable for XfrmId {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = IdBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = IdBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }

@@ -3,7 +3,7 @@
 //! Shared payload for XFRM dump requests.
 
 use netlink_packet_core::{
-    DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
+    DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
 use crate::{nlas::VecXfrmAttribute, XfrmAttribute};
@@ -21,8 +21,8 @@ pub struct XfrmGetDumpMessage {
 }
 
 impl Emitable for XfrmGetDumpMessage {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        self.nlas.as_slice().emit(out)?;
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        self.nlas.as_slice().emit_nested(out)?;
         Ok(())
     }
 }

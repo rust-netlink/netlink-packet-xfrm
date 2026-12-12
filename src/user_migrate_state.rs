@@ -4,7 +4,7 @@ use std::mem::size_of;
 
 use bitflags::bitflags;
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -113,14 +113,17 @@ impl XfrmUserMigrateState {
     }
 }
 
-impl From<&XfrmUserMigrateState> for UserMigrateStateBuffer {
-    fn from(value: &XfrmUserMigrateState) -> Self {
+impl TryFrom<&XfrmUserMigrateState> for UserMigrateStateBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserMigrateState) -> Result<Self, Self::Error> {
         let mut id = [0u8; XFRM_USER_SA_ID_LEN];
-        id.copy_from_slice(UserSaIdBuffer::from(&value.id).as_bytes());
+        id.copy_from_slice(UserSaIdBuffer::try_from(&value.id)?.as_bytes());
         let mut new_sel = [0u8; XFRM_SELECTOR_LEN];
-        new_sel
-            .copy_from_slice(SelectorBuffer::from(&value.new_sel).as_bytes());
-        Self {
+        new_sel.copy_from_slice(
+            SelectorBuffer::try_from(&value.new_sel)?.as_bytes(),
+        );
+        Ok(Self {
             id,
             new_daddr: value.new_daddr.addr,
             new_saddr: value.new_saddr.addr,
@@ -131,13 +134,13 @@ impl From<&XfrmUserMigrateState> for UserMigrateStateBuffer {
             flags: value.flags.bits(),
             new_family: value.new_family,
             reserved: value.reserved,
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserMigrateState {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserMigrateStateBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserMigrateStateBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }

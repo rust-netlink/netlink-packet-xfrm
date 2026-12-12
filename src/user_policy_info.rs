@@ -4,7 +4,7 @@ use std::mem::size_of;
 
 use bitflags::bitflags;
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -301,11 +301,14 @@ impl XfrmUserPolicyInfo {
     }
 }
 
-impl From<&XfrmUserPolicyInfo> for UserPolicyInfoBuffer {
-    fn from(value: &XfrmUserPolicyInfo) -> Self {
+impl TryFrom<&XfrmUserPolicyInfo> for UserPolicyInfoBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserPolicyInfo) -> Result<Self, Self::Error> {
         let mut selector = [0u8; XFRM_SELECTOR_LEN];
-        selector
-            .copy_from_slice(SelectorBuffer::from(&value.selector).as_bytes());
+        selector.copy_from_slice(
+            SelectorBuffer::try_from(&value.selector)?.as_bytes(),
+        );
         let mut lifetime_cfg = [0u8; XFRM_LIFETIME_CONFIG_LEN];
         lifetime_cfg.copy_from_slice(
             LifetimeConfigBuffer::from(&value.lifetime_cfg).as_bytes(),
@@ -314,7 +317,7 @@ impl From<&XfrmUserPolicyInfo> for UserPolicyInfoBuffer {
         lifetime_cur.copy_from_slice(
             LifetimeBuffer::from(&value.lifetime_cur).as_bytes(),
         );
-        Self {
+        Ok(Self {
             selector,
             lifetime_cfg,
             lifetime_cur,
@@ -325,13 +328,13 @@ impl From<&XfrmUserPolicyInfo> for UserPolicyInfoBuffer {
             flags: value.flags.bits(),
             share: value.share.into(),
             padding: [0; 4],
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserPolicyInfo {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserPolicyInfoBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserPolicyInfoBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }

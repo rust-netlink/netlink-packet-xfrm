@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -77,30 +77,32 @@ impl XfrmUserMapping {
     }
 }
 
-impl From<&XfrmUserMapping> for UserMappingBuffer {
-    fn from(value: &XfrmUserMapping) -> Self {
+impl TryFrom<&XfrmUserMapping> for UserMappingBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserMapping) -> Result<Self, Self::Error> {
         let mut id = [0u8; XFRM_USER_SA_ID_LEN];
-        id.copy_from_slice(UserSaIdBuffer::from(&value.id).as_bytes());
+        id.copy_from_slice(UserSaIdBuffer::try_from(&value.id)?.as_bytes());
         let mut old_saddr = [0u8; XFRM_ADDRESS_LEN];
         old_saddr
             .copy_from_slice(AddressBuffer::from(&value.old_saddr).as_bytes());
         let mut new_saddr = [0u8; XFRM_ADDRESS_LEN];
         new_saddr
             .copy_from_slice(AddressBuffer::from(&value.new_saddr).as_bytes());
-        Self {
+        Ok(Self {
             id,
             reqid: value.reqid,
             old_saddr,
             new_saddr,
             old_sport: value.old_sport.to_be(),
             new_sport: value.new_sport.to_be(),
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserMapping {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserMappingBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserMappingBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }

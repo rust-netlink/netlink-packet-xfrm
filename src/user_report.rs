@@ -3,19 +3,32 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{SelectorBuffer, XfrmSelector, XFRM_SELECTOR_LEN};
+use crate::{
+    protocol_from_u8, protocol_to_u8, IpProtocol, SelectorBuffer, XfrmSelector,
+    XFRM_SELECTOR_LEN,
+};
 /// The fixed `xfrm_user_report` payload of a report notification.
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmUserReport {
     /// IP protocol number of the reported packet.
-    pub proto: u8,
+    pub proto: IpProtocol,
     /// Selector of the reported packet.
     pub selector: XfrmSelector,
+}
+
+impl Default for XfrmUserReport {
+    fn default() -> Self {
+        Self {
+            // Preserve the historical wire default of zero.
+            proto: IpProtocol::from(0u8),
+            selector: XfrmSelector::default(),
+        }
+    }
 }
 
 #[derive(
@@ -49,28 +62,31 @@ impl XfrmUserReport {
         let selector = XfrmSelector::parse(&raw.selector[..])
             .context("failed to parse selector")?;
         Ok(Self {
-            proto: raw.proto,
+            proto: protocol_from_u8(raw.proto),
             selector,
         })
     }
 }
 
-impl From<&XfrmUserReport> for UserReportBuffer {
-    fn from(value: &XfrmUserReport) -> Self {
+impl TryFrom<&XfrmUserReport> for UserReportBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserReport) -> Result<Self, Self::Error> {
         let mut selector = [0u8; XFRM_SELECTOR_LEN];
-        selector
-            .copy_from_slice(SelectorBuffer::from(&value.selector).as_bytes());
-        Self {
-            proto: value.proto,
+        selector.copy_from_slice(
+            SelectorBuffer::try_from(&value.selector)?.as_bytes(),
+        );
+        Ok(Self {
+            proto: protocol_to_u8(value.proto)?,
             padding: [0; 3],
             selector,
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserReport {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserReportBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserReportBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }
