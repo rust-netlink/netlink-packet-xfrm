@@ -8,22 +8,23 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-/// Maximum length of an algorithm name, including the NUL terminator.
-pub const XFRM_ALG_NAME_LEN: usize = 64;
-
 /// Name of an XFRM algorithm.
 ///
 /// The kernel stores algorithm names as NUL-terminated strings in a fixed
-/// 64-byte buffer. This type keeps the raw buffer so values decoded from the
-/// kernel can be emitted unchanged, while [`FromStr`] and the associated
-/// constructors provide a checked way to build a name from a Rust string.
+/// [`XfrmAlgName::LEN`]-byte buffer. This type keeps the raw buffer so values
+/// decoded from the kernel can be emitted unchanged, while [`FromStr`] and the
+/// associated constructors provide a checked way to build a name from a Rust
+/// string.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Hash)]
 #[non_exhaustive]
 pub struct XfrmAlgName {
-    bytes: [u8; XFRM_ALG_NAME_LEN],
+    bytes: [u8; XfrmAlgName::LEN],
 }
 
 impl XfrmAlgName {
+    /// Maximum length of an algorithm name, including the NUL terminator.
+    pub const LEN: usize = 64;
+
     /// Build an algorithm name from a string.
     ///
     /// The name must fit in the kernel's fixed-size buffer together with its
@@ -33,12 +34,12 @@ impl XfrmAlgName {
     }
 
     /// Build an algorithm name from its raw kernel representation.
-    pub const fn from_bytes(bytes: [u8; XFRM_ALG_NAME_LEN]) -> Self {
+    pub const fn from_bytes(bytes: [u8; Self::LEN]) -> Self {
         Self { bytes }
     }
 
     /// Return the raw kernel representation, including the NUL terminator.
-    pub const fn as_bytes(&self) -> &[u8; XFRM_ALG_NAME_LEN] {
+    pub const fn as_bytes(&self) -> &[u8; Self::LEN] {
         &self.bytes
     }
 
@@ -50,7 +51,7 @@ impl XfrmAlgName {
             .bytes
             .iter()
             .position(|byte| *byte == 0)
-            .unwrap_or(XFRM_ALG_NAME_LEN);
+            .unwrap_or(Self::LEN);
         std::str::from_utf8(&self.bytes[..end]).ok()
     }
 }
@@ -61,7 +62,7 @@ impl fmt::Display for XfrmAlgName {
             .bytes
             .iter()
             .position(|byte| *byte == 0)
-            .unwrap_or(XFRM_ALG_NAME_LEN);
+            .unwrap_or(XfrmAlgName::LEN);
         f.write_str(&String::from_utf8_lossy(&self.bytes[..end]))
     }
 }
@@ -82,29 +83,29 @@ impl FromStr for XfrmAlgName {
                 "algorithm name contains an interior NUL byte",
             ));
         }
-        if name.len() >= XFRM_ALG_NAME_LEN {
+        if name.len() >= Self::LEN {
             return Err(DecodeError::new(
                 DecodeErrorKind::InvalidLength,
                 format!(
                     "algorithm name is {} bytes long, maximum is {}",
                     name.len(),
-                    XFRM_ALG_NAME_LEN - 1
+                    Self::LEN - 1
                 ),
             ));
         }
-        let mut bytes = [0u8; XFRM_ALG_NAME_LEN];
+        let mut bytes = [0u8; Self::LEN];
         bytes[..name.len()].copy_from_slice(name.as_bytes());
         Ok(Self { bytes })
     }
 }
 
-impl From<[u8; XFRM_ALG_NAME_LEN]> for XfrmAlgName {
-    fn from(bytes: [u8; XFRM_ALG_NAME_LEN]) -> Self {
+impl From<[u8; XfrmAlgName::LEN]> for XfrmAlgName {
+    fn from(bytes: [u8; XfrmAlgName::LEN]) -> Self {
         Self { bytes }
     }
 }
 
-impl From<XfrmAlgName> for [u8; XFRM_ALG_NAME_LEN] {
+impl From<XfrmAlgName> for [u8; XfrmAlgName::LEN] {
     fn from(name: XfrmAlgName) -> Self {
         name.bytes
     }
@@ -138,7 +139,7 @@ pub struct XfrmAlg {
 )]
 #[repr(C, packed)]
 pub(crate) struct AlgBuffer {
-    alg_name: [u8; XFRM_ALG_NAME_LEN],
+    alg_name: [u8; XfrmAlgName::LEN],
     alg_key_len: u32,
 }
 

@@ -10,7 +10,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 use super::alg::{key_len_bits, XfrmAlgName};
 
 /// Maximum length of an AEAD algorithm name, including the NUL terminator.
-pub const XFRM_ALG_AEAD_NAME_LEN: usize = 64;
+const XFRM_ALG_AEAD_NAME_LEN: usize = 64;
 
 /// An AEAD algorithm attribute.
 ///

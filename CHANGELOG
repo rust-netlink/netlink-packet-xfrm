@@ -14,6 +14,9 @@
  - `XfrmMessage::message_type()` and `OpaqueMessage::message_type()` now
    return the `XfrmMessageType` enum. Use `u16::from()` or
    `OpaqueMessage::raw_message_type()` for the numeric wire value.
+ - `XFRM_ALG_NAME_LEN`, `XFRM_ALG_AEAD_NAME_LEN` and
+   `XFRM_ALG_AUTH_NAME_LEN` are no longer public. Use `XfrmAlgName::LEN` for
+   the fixed algorithm-name buffer size.
  - Replace `XfrmMessage::Other((u16, Vec<u8>))` with
    `XfrmMessage::Other(OpaqueMessage)`. The new type exposes
    `message_type()` and `payload()`.

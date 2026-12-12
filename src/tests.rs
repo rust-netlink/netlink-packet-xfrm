@@ -780,6 +780,7 @@ fn test_dump_request_attribute_tail_is_parsed_to_end() {
 
 #[test]
 fn test_algorithm_name_and_constructors() {
+    assert_eq!(XfrmAlgName::LEN, 64);
     let name: XfrmAlgName = "cbc(aes)".parse().unwrap();
     assert_eq!(name.to_string(), "cbc(aes)");
     assert_eq!(name.as_str(), Some("cbc(aes)"));

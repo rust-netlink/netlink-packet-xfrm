@@ -11,7 +11,7 @@ use super::alg::{key_len_bits, XfrmAlgName};
 
 /// Maximum length of a truncated authentication algorithm name, including the
 /// NUL terminator.
-pub const XFRM_ALG_AUTH_NAME_LEN: usize = 64;
+const XFRM_ALG_AUTH_NAME_LEN: usize = 64;
 
 /// A truncated authentication algorithm attribute.
 ///
