@@ -15,6 +15,7 @@ mod user_migrate;
 mod user_offload;
 mod user_template;
 
+use bitflags::bitflags;
 use netlink_packet_core::{
     append_bytes, append_u16, append_u32, append_u64, parse_u16, parse_u32,
     parse_u64, parse_u8, DecodeError, DefaultNla, Emitable, EncodeError,
@@ -40,10 +41,7 @@ pub use self::{
     },
     user_kmaddress::UserKmAddress,
     user_migrate::UserMigrate,
-    user_offload::{
-        UserOffloadDev, XFRM_OFFLOAD_INBOUND, XFRM_OFFLOAD_IPV6,
-        XFRM_OFFLOAD_PACKET,
-    },
+    user_offload::{UserOffloadDev, XfrmOffloadFlags},
     user_template::UserTemplate,
 };
 use crate::{Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo};
@@ -90,10 +88,24 @@ const XFRMA_IPTFS_INIT_DELAY: u16 = 39;
 const XFRMA_IPTFS_MAX_QSIZE: u16 = 40;
 const XFRMA_IPTFS_PKT_SIZE: u16 = 41;
 
-/// Do not copy the DSCP value into the outer IP header.
-pub const XFRM_SA_XFLAG_DONT_ENCAP_DSCP: u32 = 1;
-/// Allow the outbound sequence number to wrap.
-pub const XFRM_SA_XFLAG_OSEQ_MAY_WRAP: u32 = 2;
+const XFRM_SA_XFLAG_DONT_ENCAP_DSCP: u32 = 1;
+const XFRM_SA_XFLAG_OSEQ_MAY_WRAP: u32 = 2;
+
+bitflags! {
+    /// Extra flags describing an XFRM state.
+    ///
+    /// This corresponds to the kernel's `XFRM_SA_XFLAG_*` flags. Unknown
+    /// flags are preserved when parsing.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+    #[non_exhaustive]
+    pub struct XfrmSaExtraFlags: u32 {
+        /// Do not copy the DSCP value into the outer IP header.
+        const DontEncapDscp = XFRM_SA_XFLAG_DONT_ENCAP_DSCP;
+        /// Allow the outbound sequence number to wrap.
+        const OseqMayWrap = XFRM_SA_XFLAG_OSEQ_MAY_WRAP;
+        const _ = !0;
+    }
+}
 
 pub(crate) struct VecXfrmAttribute(pub(crate) Vec<XfrmAttribute>);
 
@@ -133,7 +145,7 @@ pub enum XfrmAttribute {
     /// `XFRMA_ETIMER_THRESH` replay event timer threshold in milliseconds.
     EventTimeThreshold(u32),
     /// `XFRMA_SA_EXTRA_FLAGS`.
-    ExtraFlags(u32),
+    ExtraFlags(XfrmSaExtraFlags),
     /// `XFRMA_IF_ID`.
     IfId(u32),
     /// `XFRMA_IPTFS_DONT_FRAG`.
@@ -214,7 +226,7 @@ impl Nla for XfrmAttribute {
             EncryptionAlg(ref v) => v.emit(out)?,
             EncryptionAlgAead(ref v) => v.emit(out)?,
             EventTimeThreshold(ref v) => append_u32(out, *v),
-            ExtraFlags(ref v) => append_u32(out, *v),
+            ExtraFlags(ref v) => append_u32(out, v.bits()),
             IfId(ref v) => append_u32(out, *v),
             IptfsDontFrag => {}
             IptfsDropTime(ref v) => append_u32(out, *v),
@@ -340,9 +352,12 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
             XFRMA_ETIMER_THRESH => EventTimeThreshold(
                 parse_u32(payload).context("invalid XFRMA_ETIMER_THRESH")?,
             ),
-            XFRMA_SA_EXTRA_FLAGS => ExtraFlags(
-                parse_u32(payload).context("invalid XFRMA_SA_EXTRA_FLAGS")?,
-            ),
+            XFRMA_SA_EXTRA_FLAGS => {
+                ExtraFlags(XfrmSaExtraFlags::from_bits_retain(
+                    parse_u32(payload)
+                        .context("invalid XFRMA_SA_EXTRA_FLAGS")?,
+                ))
+            }
             XFRMA_IF_ID => {
                 IfId(parse_u32(payload).context("invalid XFRMA_IF_ID")?)
             }

@@ -221,7 +221,7 @@ fn test_xfrm_policy_add_ipv4() {
             index: 1,
             direction: XFRM_POLICY_OUT,
             action: XFRM_POLICY_ALLOW,
-            flags: XFRM_POLICY_LOCALOK,
+            flags: XfrmPolicyFlags::LocalOk,
             share: XFRM_SHARE_ANY,
         },
         nlas: vec![
@@ -403,7 +403,7 @@ fn test_xfrm_policy_add_ipv6() {
             index: 1,
             direction: XFRM_POLICY_OUT,
             action: XFRM_POLICY_ALLOW,
-            flags: XFRM_POLICY_LOCALOK,
+            flags: XfrmPolicyFlags::LocalOk,
             share: XFRM_SHARE_ANY,
         },
         nlas: vec![
@@ -871,7 +871,7 @@ fn test_xfrm_policy_packet_offload_request() {
     assert!(msg.nlas.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::OffloadDevice(dev)
-            if dev.ifindex == 1 && dev.flags == XFRM_OFFLOAD_PACKET
+            if dev.ifindex == 1 && dev.flags == XfrmOffloadFlags::Packet
     )));
 
     let mut buf = Vec::new();

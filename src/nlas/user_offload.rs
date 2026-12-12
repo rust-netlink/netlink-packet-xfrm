@@ -2,6 +2,7 @@
 
 use std::mem::size_of;
 
+use bitflags::bitflags;
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// An `XFRMA_OFFLOAD_DEV` offload device attribute.
@@ -10,8 +11,8 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 pub struct UserOffloadDev {
     /// Interface index of the offload device.
     pub ifindex: i32,
-    /// Offload flags, a combination of the `XFRM_OFFLOAD_*` constants.
-    pub flags: u8,
+    /// Offload flags.
+    pub flags: XfrmOffloadFlags,
 }
 
 #[derive(
@@ -32,12 +33,27 @@ pub(crate) struct UserOffloadDevBuffer {
     padding: [u8; 3],
 }
 
-/// Offload IPv6 packets.
-pub const XFRM_OFFLOAD_IPV6: u8 = 1;
-/// Offload inbound packets.
-pub const XFRM_OFFLOAD_INBOUND: u8 = 2;
-/// Offload full packets.
-pub const XFRM_OFFLOAD_PACKET: u8 = 4;
+const XFRM_OFFLOAD_IPV6: u8 = 1;
+const XFRM_OFFLOAD_INBOUND: u8 = 2;
+const XFRM_OFFLOAD_PACKET: u8 = 4;
+
+bitflags! {
+    /// Flags describing an XFRM offload device.
+    ///
+    /// This corresponds to the kernel's `XFRM_OFFLOAD_*` flags. Unknown
+    /// flags are preserved when parsing.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+    #[non_exhaustive]
+    pub struct XfrmOffloadFlags: u8 {
+        /// Offload IPv6 packets.
+        const Ipv6 = XFRM_OFFLOAD_IPV6;
+        /// Offload inbound packets.
+        const Inbound = XFRM_OFFLOAD_INBOUND;
+        /// Offload full packets.
+        const Packet = XFRM_OFFLOAD_PACKET;
+        const _ = !0;
+    }
+}
 
 impl UserOffloadDev {
     /// Parse offload device parameters from their netlink payload.
@@ -51,7 +67,7 @@ impl UserOffloadDev {
             })?;
         Ok(Self {
             ifindex: raw.ifindex,
-            flags: raw.flags,
+            flags: XfrmOffloadFlags::from_bits_retain(raw.flags),
         })
     }
 }
@@ -60,7 +76,7 @@ impl From<&UserOffloadDev> for UserOffloadDevBuffer {
     fn from(value: &UserOffloadDev) -> Self {
         Self {
             ifindex: value.ifindex,
-            flags: value.flags,
+            flags: value.flags.bits(),
             padding: [0; 3],
         }
     }

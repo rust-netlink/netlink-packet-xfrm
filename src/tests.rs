@@ -9,10 +9,11 @@ use netlink_packet_core::*;
 
 use crate::{
     Address, Alg, AlgAead, AlgAuth, AlgName, EncapTmpl, Id, OpaqueMessage,
-    SecurityCtx, Selector, UserMapping, UserPolicyInfo, UserSaInfo,
-    XfrmAttribute, XfrmMessage, XfrmMessageType, XfrmMulticastGroup,
-    XFRM_MODE_TUNNEL, XFRM_POLICY_ALLOW, XFRM_POLICY_OUT, XFRM_SHARE_ANY,
-    XFRM_STATE_NOECN,
+    SecurityCtx, Selector, UserMapping, UserOffloadDev, UserPolicyInfo,
+    UserSaInfo, XfrmAttribute, XfrmMessage, XfrmMessageType,
+    XfrmMulticastGroup, XfrmOffloadFlags, XfrmPolicyFlags, XfrmSaExtraFlags,
+    XfrmStateFlags, XFRM_MODE_TUNNEL, XFRM_POLICY_ALLOW, XFRM_POLICY_OUT,
+    XFRM_SHARE_ANY,
 };
 
 pub(crate) const AF_INET: u16 = libc::AF_INET as u16;
@@ -35,6 +36,46 @@ fn test_public_xfrm_protocol_types() {
         XfrmMessageType::Other(0xffff)
     );
     assert_eq!(u16::from(XfrmMessageType::Other(0xffff)), 0xffff);
+}
+
+#[test]
+fn test_xfrm_flags_preserve_unknown_bits() {
+    let state_flags = XfrmStateFlags::NoEcn | XfrmStateFlags::Esn;
+    assert_eq!(state_flags.bits(), 0x81);
+    let mut raw = Vec::new();
+    UserSaInfo::default()
+        .with_flags(state_flags)
+        .emit(&mut raw)
+        .unwrap();
+    assert_eq!(UserSaInfo::parse(&raw).unwrap().flags, state_flags);
+
+    let policy_flags =
+        XfrmPolicyFlags::LocalOk | XfrmPolicyFlags::from_bits_retain(0x80);
+    let mut raw = Vec::new();
+    UserPolicyInfo::new(Selector::default())
+        .with_flags(policy_flags)
+        .emit(&mut raw)
+        .unwrap();
+    assert_eq!(UserPolicyInfo::parse(&raw).unwrap().flags, policy_flags);
+
+    let offload_flags =
+        XfrmOffloadFlags::Packet | XfrmOffloadFlags::from_bits_retain(0x80);
+    let mut raw = Vec::new();
+    UserOffloadDev {
+        ifindex: 1,
+        flags: offload_flags,
+    }
+    .emit(&mut raw)
+    .unwrap();
+    assert_eq!(UserOffloadDev::parse(&raw).unwrap().flags, offload_flags);
+
+    let extra_flags = XfrmSaExtraFlags::DontEncapDscp
+        | XfrmSaExtraFlags::from_bits_retain(0x8000_0000);
+    let attr = XfrmAttribute::ExtraFlags(extra_flags);
+    let mut raw = Vec::new();
+    attr.emit(&mut raw).unwrap();
+    let parsed = XfrmAttribute::parse(&NlaBuffer::new(&raw).unwrap()).unwrap();
+    assert_eq!(parsed, attr);
 }
 
 #[test]
@@ -705,7 +746,7 @@ fn test_selector_and_info_constructors() {
         .with_reqid(7)
         .with_seq(9)
         .with_replay_window(32)
-        .with_flags(XFRM_STATE_NOECN)
+        .with_flags(XfrmStateFlags::NoEcn)
         .with_selector(selector);
     assert_eq!(sa.family, AF_INET);
     assert_eq!(sa.id.spi, 0x1234);

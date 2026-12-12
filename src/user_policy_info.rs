@@ -2,6 +2,7 @@
 
 use std::mem::size_of;
 
+use bitflags::bitflags;
 use netlink_packet_core::{
     append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
 };
@@ -34,9 +35,8 @@ pub struct UserPolicyInfo {
     pub direction: u8,
     /// Policy action, either `XFRM_POLICY_ALLOW` or `XFRM_POLICY_BLOCK`.
     pub action: u8,
-    /// Policy flags, a combination of `XFRM_POLICY_LOCALOK`,
-    /// `XFRM_POLICY_ICMP` and `XFRM_POLICY_CPU_ACQUIRE`.
-    pub flags: u8,
+    /// Policy flags.
+    pub flags: XfrmPolicyFlags,
     /// Sharing mode, one of the `XFRM_SHARE_*` constants.
     pub share: u8,
 }
@@ -84,12 +84,27 @@ pub const XFRM_POLICY_ALLOW: u8 = 0;
 /// Block packets matched by the policy.
 pub const XFRM_POLICY_BLOCK: u8 = 1;
 
-/// Accept locally generated traffic.
-pub const XFRM_POLICY_LOCALOK: u8 = 1;
-/// Generate ICMP feedback for blocked packets.
-pub const XFRM_POLICY_ICMP: u8 = 2;
-/// Acquire a state in the CPU context.
-pub const XFRM_POLICY_CPU_ACQUIRE: u8 = 4;
+const XFRM_POLICY_LOCALOK: u8 = 1;
+const XFRM_POLICY_ICMP: u8 = 2;
+const XFRM_POLICY_CPU_ACQUIRE: u8 = 4;
+
+bitflags! {
+    /// Flags describing an XFRM policy.
+    ///
+    /// This corresponds to the kernel's `XFRM_POLICY_*` flags. Unknown
+    /// flags are preserved when parsing.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+    #[non_exhaustive]
+    pub struct XfrmPolicyFlags: u8 {
+        /// Accept locally generated traffic.
+        const LocalOk = XFRM_POLICY_LOCALOK;
+        /// Generate ICMP feedback for blocked packets.
+        const Icmp = XFRM_POLICY_ICMP;
+        /// Acquire a state in the CPU context.
+        const CpuAcquire = XFRM_POLICY_CPU_ACQUIRE;
+        const _ = !0;
+    }
+}
 
 /// Share one SA among all users.
 pub const XFRM_SHARE_ANY: u8 = 0;
@@ -122,7 +137,7 @@ impl UserPolicyInfo {
     }
 
     /// Set the policy flags.
-    pub fn with_flags(mut self, flags: u8) -> Self {
+    pub fn with_flags(mut self, flags: XfrmPolicyFlags) -> Self {
         self.flags = flags;
         self
     }
@@ -180,7 +195,7 @@ impl UserPolicyInfo {
             index: raw.index,
             direction: raw.direction,
             action: raw.action,
-            flags: raw.flags,
+            flags: XfrmPolicyFlags::from_bits_retain(raw.flags),
             share: raw.share,
         })
     }
@@ -207,7 +222,7 @@ impl From<&UserPolicyInfo> for UserPolicyInfoBuffer {
             index: value.index,
             direction: value.direction,
             action: value.action,
-            flags: value.flags,
+            flags: value.flags.bits(),
             share: value.share,
             padding: [0; 4],
         }
