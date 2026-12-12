@@ -1737,6 +1737,27 @@ fn test_replay_esn_rejects_partial_bitmap_word() {
 }
 
 #[test]
+fn test_unknown_message_is_preserved_as_opaque() {
+    let payload = vec![0xde, 0xad, 0xbe, 0xef];
+    let message_type = 0xffff;
+    let message =
+        XfrmMessage::parse_with_param(&payload, message_type).unwrap();
+
+    assert_eq!(message.message_type(), message_type);
+    match &message {
+        XfrmMessage::Other(other) => {
+            assert_eq!(other.message_type(), message_type);
+            assert_eq!(other.payload(), payload.as_slice());
+        }
+        _ => panic!("expected an opaque message"),
+    }
+
+    let mut out = Vec::new();
+    message.emit(&mut out).unwrap();
+    assert_eq!(out, payload);
+}
+
+#[test]
 fn test_short_message_payloads_return_errors() {
     // (message type, minimum payload length required by the kernel struct)
     let cases = [

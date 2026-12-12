@@ -33,7 +33,7 @@ pub use self::{
     },
     id::Id,
     lifetime::{Lifetime, LifetimeConfig, XFRM_INF},
-    message::XfrmMessage,
+    message::{OpaqueMessage, XfrmMessage},
     monitor::{
         AcquireMessage, ExpireMessage, GetAsyncEventMessage, MappingMessage,
         MigrateMessage, NewAsyncEventMessage, PolicyExpireMessage,
