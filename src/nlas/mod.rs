@@ -40,7 +40,10 @@ pub use self::{
     },
     user_kmaddress::UserKmAddress,
     user_migrate::UserMigrate,
-    user_offload::{UserOffloadDev, XFRM_OFFLOAD_INBOUND, XFRM_OFFLOAD_IPV6},
+    user_offload::{
+        UserOffloadDev, XFRM_OFFLOAD_INBOUND, XFRM_OFFLOAD_IPV6,
+        XFRM_OFFLOAD_PACKET,
+    },
     user_template::UserTemplate,
 };
 use crate::{Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo};
@@ -78,6 +81,9 @@ const XFRMA_SET_MARK: u16 = 29;
 const XFRMA_SET_MARK_MASK: u16 = 30;
 const XFRMA_IF_ID: u16 = 31;
 const XFRMA_MTIMER_THRESH: u16 = 32;
+const XFRMA_SA_DIR: u16 = 33;
+const XFRMA_NAT_KEEPALIVE_INTERVAL: u16 = 34;
+const XFRMA_SA_PCPU: u16 = 35;
 
 pub const XFRM_SA_XFLAG_DONT_ENCAP_DSCP: u32 = 1;
 pub const XFRM_SA_XFLAG_OSEQ_MAY_WRAP: u32 = 2;
@@ -117,6 +123,7 @@ pub enum XfrmAttrs {
     MarkMask(u32),
     MarkVal(u32),
     Migrate(UserMigrate),
+    NatKeepaliveInterval(u32),
     OffloadDevice(UserOffloadDev),
     Pad(),
     PolicyInfo(UserPolicyInfo),
@@ -125,7 +132,9 @@ pub enum XfrmAttrs {
     ReplayState(Replay), // replay window sequence number state
     ReplayStateEsn(ReplayEsn), // replay window extended sequence number state
     ReplayThreshold(u32), // kernel replay event threshold
+    SaDir(u8),
     SaInfo(UserSaInfo),
+    SaPcpu(u32),
     SecurityContext(SecurityCtx),
     SrcAddr(Address),
     Template(Vec<UserTemplate>),
@@ -159,6 +168,7 @@ impl Nla for XfrmAttrs {
             MarkMask(ref v) => append_u32(out, *v),
             MarkVal(ref v) => append_u32(out, *v),
             Migrate(ref v) => v.emit(out)?,
+            NatKeepaliveInterval(ref v) => append_u32(out, *v),
             OffloadDevice(ref v) => v.emit(out)?,
             Pad() =>
                 /* ignore */
@@ -169,7 +179,9 @@ impl Nla for XfrmAttrs {
             ReplayState(ref v) => v.emit(out)?,
             ReplayStateEsn(ref v) => v.emit(out)?,
             ReplayThreshold(ref v) => append_u32(out, *v),
+            SaDir(ref v) => out.push(*v),
             SaInfo(ref v) => v.emit(out)?,
+            SaPcpu(ref v) => append_u32(out, *v),
             SecurityContext(ref v) => v.emit(out)?,
             SrcAddr(ref v) => v.emit(out)?,
             Template(ref v) => {
@@ -208,6 +220,7 @@ impl Nla for XfrmAttrs {
             MarkMask(_) => XFRMA_SET_MARK_MASK,
             MarkVal(_) => XFRMA_SET_MARK,
             Migrate(_) => XFRMA_MIGRATE,
+            NatKeepaliveInterval(_) => XFRMA_NAT_KEEPALIVE_INTERVAL,
             OffloadDevice(_) => XFRMA_OFFLOAD_DEV,
             Pad() => XFRMA_PAD,
             PolicyInfo(_) => XFRMA_POLICY,
@@ -216,7 +229,9 @@ impl Nla for XfrmAttrs {
             ReplayState(_) => XFRMA_REPLAY_VAL,
             ReplayStateEsn(_) => XFRMA_REPLAY_ESN_VAL,
             ReplayThreshold(_) => XFRMA_REPLAY_THRESH,
+            SaDir(_) => XFRMA_SA_DIR,
             SaInfo(_) => XFRMA_SA,
+            SaPcpu(_) => XFRMA_SA_PCPU,
             SecurityContext(_) => XFRMA_SEC_CTX,
             SrcAddr(_) => XFRMA_SRCADDR,
             Template(_) => XFRMA_TMPL,
@@ -293,6 +308,10 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttrs {
             XFRMA_MIGRATE => Migrate(
                 UserMigrate::parse(payload).context("invalid XFRMA_MIGRATE")?,
             ),
+            XFRMA_NAT_KEEPALIVE_INTERVAL => NatKeepaliveInterval(
+                parse_u32(payload)
+                    .context("invalid XFRMA_NAT_KEEPALIVE_INTERVAL")?,
+            ),
             XFRMA_OFFLOAD_DEV => OffloadDevice(
                 UserOffloadDev::parse(payload)
                     .context("invalid XFRMA_OFFLOAD_DEV")?,
@@ -321,6 +340,12 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttrs {
             ),
             XFRMA_SA => {
                 SaInfo(UserSaInfo::parse(payload).context("invalid XFRMA_SA")?)
+            }
+            XFRMA_SA_DIR => {
+                SaDir(parse_u8(payload).context("invalid XFRMA_SA_DIR")?)
+            }
+            XFRMA_SA_PCPU => {
+                SaPcpu(parse_u32(payload).context("invalid XFRMA_SA_PCPU")?)
             }
             XFRMA_SEC_CTX => SecurityContext(
                 SecurityCtx::parse(payload).context("invalid XFRMA_SEC_CTX")?,

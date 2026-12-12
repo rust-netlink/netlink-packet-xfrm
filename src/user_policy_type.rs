@@ -34,6 +34,7 @@ pub(crate) struct UserPolicyTypeBuffer {
 
 pub const XFRM_POLICY_TYPE_MAIN: u8 = 0;
 pub const XFRM_POLICY_TYPE_SUB: u8 = 1;
+pub const XFRM_POLICY_TYPE_MAX: u8 = 2;
 pub const XFRM_POLICY_TYPE_ANY: u8 = 255;
 
 impl UserPolicyType {

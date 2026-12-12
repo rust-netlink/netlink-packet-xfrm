@@ -56,12 +56,15 @@ pub(crate) struct UserPolicyInfoBuffer {
 pub const XFRM_POLICY_IN: u8 = 0;
 pub const XFRM_POLICY_OUT: u8 = 1;
 pub const XFRM_POLICY_FWD: u8 = 2;
+pub const XFRM_POLICY_MASK: u8 = 3;
+pub const XFRM_POLICY_MAX: u8 = 3;
 
 pub const XFRM_POLICY_ALLOW: u8 = 0;
 pub const XFRM_POLICY_BLOCK: u8 = 1;
 
 pub const XFRM_POLICY_LOCALOK: u8 = 1;
 pub const XFRM_POLICY_ICMP: u8 = 2;
+pub const XFRM_POLICY_CPU_ACQUIRE: u8 = 4;
 
 pub const XFRM_SHARE_ANY: u8 = 0;
 pub const XFRM_SHARE_SESSION: u8 = 1;

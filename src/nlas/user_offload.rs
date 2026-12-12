@@ -31,6 +31,7 @@ pub(crate) struct UserOffloadDevBuffer {
 
 pub const XFRM_OFFLOAD_IPV6: u8 = 1;
 pub const XFRM_OFFLOAD_INBOUND: u8 = 2;
+pub const XFRM_OFFLOAD_PACKET: u8 = 4;
 
 impl UserOffloadDev {
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
