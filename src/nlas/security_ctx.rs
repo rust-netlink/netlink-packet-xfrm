@@ -65,6 +65,17 @@ impl SecurityCtx {
                     size_of::<SecurityCtxBuffer>(),
                 )
             })?;
+        let expected_len = (raw.ctx_len as usize)
+            .checked_add(size_of::<SecurityCtxBuffer>())
+            .ok_or_else(|| {
+                DecodeError::from("XFRMA_SEC_CTX length overflow")
+            })?;
+        if raw.len as usize != expected_len
+            || payload.len() != expected_len
+            || ctx_str.len() != raw.ctx_len as usize
+        {
+            return Err(DecodeError::from("invalid XFRMA_SEC_CTX length"));
+        }
         Ok(Self {
             len: raw.len,
             exttype: raw.exttype,
