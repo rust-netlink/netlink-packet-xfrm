@@ -2012,6 +2012,24 @@ fn test_algorithm_key_length_is_validated() {
 }
 
 #[test]
+fn test_pad_attribute_preserves_payload() {
+    let payload = vec![0xaa, 0xbb, 0xcc, 0xdd];
+    let nla_len = (4 + payload.len()) as u16;
+    let mut raw = vec![0u8; nla_len as usize];
+    raw[0..2].copy_from_slice(&nla_len.to_ne_bytes());
+    raw[2..4].copy_from_slice(&27u16.to_ne_bytes()); // XFRMA_PAD
+    raw[4..].copy_from_slice(&payload);
+
+    let nla = NlaBuffer::new(&raw).unwrap();
+    let attr = XfrmAttrs::parse(&nla).unwrap();
+    assert_eq!(attr, XfrmAttrs::Pad(payload));
+
+    let mut out = Vec::new();
+    attr.emit(&mut out).unwrap();
+    assert_eq!(out, raw);
+}
+
+#[test]
 fn test_nat_keepalive_interval_attribute_round_trip() {
     let value = 60u32;
     let nla_len = 8u16;
