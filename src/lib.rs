@@ -44,6 +44,7 @@ mod stats;
 mod user_acquire;
 mod user_expire;
 mod user_mapping;
+mod user_migrate_state;
 mod user_polexpire;
 mod user_policy_default;
 mod user_policy_id;
@@ -89,13 +90,14 @@ pub use self::{
         IPSEC_PROTO_ANY,
     },
     state::{
-        AllocSpiMessage, GetDumpMessage, GetSadInfoMessage, NewSadInfoMessage,
-        SadHInfo, SadInfoAttrs,
+        AllocSpiMessage, GetDumpMessage, GetSadInfoMessage,
+        MigrateStateMessage, NewSadInfoMessage, SadHInfo, SadInfoAttrs,
     },
     stats::Stats,
     user_acquire::UserAcquire,
     user_expire::UserExpire,
     user_mapping::UserMapping,
+    user_migrate_state::UserMigrateState,
     user_polexpire::UserPolicyExpire,
     user_policy_default::{
         UserPolicyDefault, XFRM_USERPOLICY_ACCEPT, XFRM_USERPOLICY_BLOCK,
@@ -139,6 +141,7 @@ pub(crate) use self::{
     user_acquire::UserAcquireBuffer,
     user_expire::UserExpireBuffer,
     user_mapping::UserMappingBuffer,
+    user_migrate_state::UserMigrateStateBuffer,
     user_polexpire::UserPolicyExpireBuffer,
     user_policy_default::UserPolicyDefaultBuffer,
     user_policy_id::UserPolicyIdBuffer,
