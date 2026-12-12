@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: MIT
+
+use std::mem::size_of;
+
+use netlink_packet_core::{
+    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+};
+use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+
+use crate::{
+    Address, Mark, Selector, SelectorBuffer, UserSaId, UserSaIdBuffer,
+    XFRM_ADDRESS_LEN, XFRM_SELECTOR_LEN, XFRM_USER_SA_ID_LEN,
+};
+
+/// Fixed-size payload of `XFRM_MSG_MIGRATE_STATE`.
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[non_exhaustive]
+pub struct UserMigrateState {
+    pub id: UserSaId,
+    pub new_daddr: Address,
+    pub new_saddr: Address,
+    pub old_mark: Mark,
+    pub new_sel: Selector,
+    pub new_reqid: u32,
+    pub flags: u32,
+    pub new_family: u16,
+    pub reserved: u16,
+}
+
+#[derive(
+    Debug,
+    PartialEq,
+    Eq,
+    Clone,
+    FromBytes,
+    IntoBytes,
+    KnownLayout,
+    Immutable,
+    Unaligned,
+)]
+#[repr(C, packed)]
+pub(crate) struct UserMigrateStateBuffer {
+    id: [u8; XFRM_USER_SA_ID_LEN],
+    new_daddr: [u8; XFRM_ADDRESS_LEN],
+    new_saddr: [u8; XFRM_ADDRESS_LEN],
+    old_mark_value: u32,
+    old_mark_mask: u32,
+    new_sel: [u8; XFRM_SELECTOR_LEN],
+    new_reqid: u32,
+    flags: u32,
+    new_family: u16,
+    reserved: u16,
+}
+
+impl UserMigrateState {
+    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+        let (raw, _) = UserMigrateStateBuffer::ref_from_prefix(payload)
+            .map_err(|_| {
+                DecodeError::buffer_too_small(
+                    payload.len(),
+                    size_of::<UserMigrateStateBuffer>(),
+                )
+            })?;
+        let id = UserSaId::parse(&raw.id[..])
+            .context("failed to parse migrate state id")?;
+        let new_daddr = Address::parse(&raw.new_daddr[..])
+            .context("failed to parse migrate state new_daddr")?;
+        let new_saddr = Address::parse(&raw.new_saddr[..])
+            .context("failed to parse migrate state new_saddr")?;
+        let new_sel = Selector::parse(&raw.new_sel[..])
+            .context("failed to parse migrate state new_sel")?;
+        Ok(Self {
+            id,
+            new_daddr,
+            new_saddr,
+            old_mark: Mark {
+                value: raw.old_mark_value,
+                mask: raw.old_mark_mask,
+            },
+            new_sel,
+            new_reqid: raw.new_reqid,
+            flags: raw.flags,
+            new_family: raw.new_family,
+            reserved: raw.reserved,
+        })
+    }
+}
+
+impl From<&UserMigrateState> for UserMigrateStateBuffer {
+    fn from(value: &UserMigrateState) -> Self {
+        let mut id = [0u8; XFRM_USER_SA_ID_LEN];
+        id.copy_from_slice(UserSaIdBuffer::from(&value.id).as_bytes());
+        let mut new_sel = [0u8; XFRM_SELECTOR_LEN];
+        new_sel
+            .copy_from_slice(SelectorBuffer::from(&value.new_sel).as_bytes());
+        Self {
+            id,
+            new_daddr: value.new_daddr.addr,
+            new_saddr: value.new_saddr.addr,
+            old_mark_value: value.old_mark.value,
+            old_mark_mask: value.old_mark.mask,
+            new_sel,
+            new_reqid: value.new_reqid,
+            flags: value.flags,
+            new_family: value.new_family,
+            reserved: value.reserved,
+        }
+    }
+}
+
+impl Emitable for UserMigrateState {
+    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+        let raw = UserMigrateStateBuffer::from(self);
+        append_bytes(out, raw.as_bytes());
+        Ok(())
+    }
+}

@@ -2161,6 +2161,82 @@ fn test_xfrm_migrate() {
 }
 
 #[test]
+fn test_xfrm_migrate_state() {
+    // XFRM_MSG_MIGRATE_STATE request carrying an xfrm_user_migrate_state
+    // payload and a new SA mark. The kernel emits the same message type to
+    // the XFRMNLGRP_MIGRATE group after a successful migration.
+    let raw: Vec<u8> = vec![
+        0xa0, 0x00, 0x00, 0x00, 0x29, 0x00, 0x05, 0x00, 0x34, 0x12, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x0a, 0x17, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00,
+        0x02, 0x00, 0x32, 0x00, 0x0a, 0x17, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x17, 0x00, 0x03,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x11, 0x00, 0x00, 0x00, 0x22, 0x00, 0x00, 0x00, 0x0a, 0x17, 0x00, 0x04,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x0a, 0x17, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x02, 0x00, 0x20, 0x20, 0x32, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x04, 0x03, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00,
+        0x02, 0x00, 0x00, 0x00, 0x0c, 0x00, 0x15, 0x00, 0x88, 0x77, 0x66, 0x55,
+        0xcc, 0xbb, 0xaa, 0x99,
+    ];
+
+    let expected = NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap();
+    assert_eq!(expected.header.length, raw.len() as u32);
+    assert_eq!(expected.header.message_type, 0x29);
+    assert_eq!(expected.header.flags, NLM_F_REQUEST | NLM_F_ACK);
+    assert_eq!(expected.header.sequence_number, 0x1234);
+
+    let NetlinkPayload::InnerMessage(XfrmMessage::MigrateState(msg)) =
+        &expected.payload
+    else {
+        panic!("expected MIGRATE_STATE");
+    };
+    assert_eq!(msg.user_migrate_state.id.spi, 0x100);
+    assert_eq!(msg.user_migrate_state.id.family, AF_INET);
+    assert_eq!(msg.user_migrate_state.id.proto, IPPROTO_ESP);
+    assert_eq!(
+        msg.user_migrate_state.id.daddr.to_ipv4(),
+        Ipv4Addr::new(10, 23, 0, 2)
+    );
+    assert_eq!(
+        msg.user_migrate_state.new_daddr.to_ipv4(),
+        Ipv4Addr::new(10, 23, 0, 4)
+    );
+    assert_eq!(
+        msg.user_migrate_state.new_saddr.to_ipv4(),
+        Ipv4Addr::new(10, 23, 0, 3)
+    );
+    assert_eq!(msg.user_migrate_state.old_mark.value, 0x11);
+    assert_eq!(msg.user_migrate_state.old_mark.mask, 0x22);
+    assert_eq!(msg.user_migrate_state.new_sel.family, AF_INET);
+    assert_eq!(
+        msg.user_migrate_state.new_sel.daddr.to_ipv4(),
+        Ipv4Addr::new(10, 23, 0, 4)
+    );
+    assert_eq!(
+        msg.user_migrate_state.new_sel.saddr.to_ipv4(),
+        Ipv4Addr::new(10, 23, 0, 3)
+    );
+    assert_eq!(msg.user_migrate_state.new_sel.prefixlen_d, 32);
+    assert_eq!(msg.user_migrate_state.new_sel.prefixlen_s, 32);
+    assert_eq!(msg.user_migrate_state.new_sel.proto, IPPROTO_ESP);
+    assert_eq!(msg.user_migrate_state.new_reqid, 0x01020304);
+    assert_eq!(msg.user_migrate_state.flags, 0);
+    assert_eq!(msg.user_migrate_state.new_family, AF_INET);
+    assert_eq!(msg.user_migrate_state.reserved, 0);
+    assert!(msg.nlas.contains(&XfrmAttrs::Mark(Mark {
+        value: 0x55667788,
+        mask: 0x99aabbcc,
+    })));
+
+    let mut buf = Vec::new();
+    expected.emit(&mut buf).unwrap();
+    assert_eq!(buf, raw);
+}
+
+#[test]
 fn test_network_byte_order_fields_are_host_order() {
     // Id.spi is a __be32 on the wire and host order in the public struct.
     let mut raw = vec![0u8; 24];

@@ -20,7 +20,8 @@ use crate::{
     state::{
         AllocSpiMessage, DelGetMessage as StateDelGetMessage,
         FlushMessage as StateFlushMessage, GetDumpMessage, GetSadInfoMessage,
-        ModifyMessage as StateModifyMessage, NewSadInfoMessage,
+        MigrateStateMessage, ModifyMessage as StateModifyMessage,
+        NewSadInfoMessage,
     },
 };
 
@@ -49,6 +50,7 @@ const XFRM_MSG_GETSPDINFO: u16 = 0x25;
 const XFRM_MSG_MAPPING: u16 = 0x26;
 const XFRM_MSG_SETDEFAULT: u16 = 0x27;
 const XFRM_MSG_GETDEFAULT: u16 = 0x28;
+const XFRM_MSG_MIGRATE_STATE: u16 = 0x29;
 
 /// An XFRM message whose type is unknown to this crate.
 ///
@@ -118,6 +120,7 @@ pub enum XfrmMessage {
     Report(ReportMessage),
     Mapping(MappingMessage),
     Migrate(MigrateMessage),
+    MigrateState(MigrateStateMessage),
     Other(OpaqueMessage),
 }
 
@@ -185,6 +188,7 @@ impl XfrmMessage {
             Report(_) => XFRM_MSG_REPORT,
             Mapping(_) => XFRM_MSG_MAPPING,
             Migrate(_) => XFRM_MSG_MIGRATE,
+            MigrateState(_) => XFRM_MSG_MIGRATE_STATE,
             Other(message) => message.message_type(),
         }
     }
@@ -287,6 +291,11 @@ impl ParseableParametrized<[u8], u16> for XfrmMessage {
                 let msg = MigrateMessage::parse(buf).context(err)?;
                 Migrate(msg)
             }
+            XFRM_MSG_MIGRATE_STATE => {
+                let err = "failed to parse XFRM_MSG_MIGRATE_STATE message";
+                let msg = MigrateStateMessage::parse(buf).context(err)?;
+                MigrateState(msg)
+            }
             XFRM_MSG_NEWSADINFO => {
                 let err = "failed to parse XFRM_MSG_NEWSADINFO message";
                 let msg = NewSadInfoMessage::parse(buf).context(err)?;
@@ -360,6 +369,7 @@ impl Emitable for XfrmMessage {
             Report(ref msg) => msg.emit(out)?,
             Mapping(ref msg) => msg.emit(out)?,
             Migrate(ref msg) => msg.emit(out)?,
+            MigrateState(ref msg) => msg.emit(out)?,
             Other(message) => message.emit(out)?,
         }
         Ok(())
