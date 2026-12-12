@@ -7,7 +7,10 @@ use netlink_packet_core::{
     Parseable,
 };
 
-use crate::state::sadinfo::{nlas::VecSadInfoAttrs, SadInfoAttrs};
+use crate::{
+    split_fixed,
+    state::sadinfo::{nlas::VecSadInfoAttrs, SadInfoAttrs},
+};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct NewSadInfoMessage {
@@ -25,11 +28,13 @@ impl Emitable for NewSadInfoMessage {
 
 impl Parseable<[u8]> for NewSadInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
-        let flags = parse_u32(&buf[..size_of::<u32>()])
+        let header_len = size_of::<u32>();
+        let (header, tail) = split_fixed(buf, header_len)?;
+        let flags = parse_u32(header)
             .context("failed to parse state new SAD info message flags")?;
         Ok(Self {
             flags,
-            nlas: VecSadInfoAttrs::parse(&buf[size_of::<u32>()..])
+            nlas: VecSadInfoAttrs::parse(tail)
                 .context("failed to parse state new SAD info message NLAs")?
                 .0,
         })
@@ -51,8 +56,10 @@ impl Emitable for GetSadInfoMessage {
 
 impl Parseable<[u8]> for GetSadInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
+        let header_len = size_of::<u32>();
+        let (header, _) = split_fixed(buf, header_len)?;
         Ok(Self {
-            flags: parse_u32(&buf[..size_of::<u32>()])
+            flags: parse_u32(header)
                 .context("failed to parse state get SAD info message flags")?,
         })
     }

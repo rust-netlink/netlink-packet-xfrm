@@ -6,7 +6,9 @@ use netlink_packet_core::{
     DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
-use crate::{nlas::VecXfrmAttrs, UserAcquire, UserAcquireBuffer, XfrmAttrs};
+use crate::{
+    nlas::VecXfrmAttrs, split_fixed, UserAcquire, UserAcquireBuffer, XfrmAttrs,
+};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct AcquireMessage {
@@ -24,12 +26,13 @@ impl Emitable for AcquireMessage {
 
 impl Parseable<[u8]> for AcquireMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
-        let acquire =
-            UserAcquire::parse(&buf[..size_of::<UserAcquireBuffer>()])
-                .context("failed to parse monitor acquire message info")?;
+        let header_len = size_of::<UserAcquireBuffer>();
+        let (header, tail) = split_fixed(buf, header_len)?;
+        let acquire = UserAcquire::parse(header)
+            .context("failed to parse monitor acquire message info")?;
         Ok(Self {
             acquire,
-            nlas: VecXfrmAttrs::parse(&buf[size_of::<UserAcquireBuffer>()..])
+            nlas: VecXfrmAttrs::parse(tail)
                 .context("failed to parse monitor acquire message NLAs")?
                 .0,
         })

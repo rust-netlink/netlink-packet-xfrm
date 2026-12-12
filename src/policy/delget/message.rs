@@ -6,7 +6,10 @@ use netlink_packet_core::{
     DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
-use crate::{nlas::VecXfrmAttrs, UserPolicyId, UserPolicyIdBuffer, XfrmAttrs};
+use crate::{
+    nlas::VecXfrmAttrs, split_fixed, UserPolicyId, UserPolicyIdBuffer,
+    XfrmAttrs,
+};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct DelGetMessage {
@@ -24,14 +27,13 @@ impl Emitable for DelGetMessage {
 
 impl Parseable<[u8]> for DelGetMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
-        let user_policy_id =
-            UserPolicyId::parse(&buf[..size_of::<UserPolicyIdBuffer>()])
-                .context(
-                    "failed to parse policy delget message user policy id",
-                )?;
+        let header_len = size_of::<UserPolicyIdBuffer>();
+        let (header, tail) = split_fixed(buf, header_len)?;
+        let user_policy_id = UserPolicyId::parse(header)
+            .context("failed to parse policy delget message user policy id")?;
         Ok(Self {
             user_policy_id,
-            nlas: VecXfrmAttrs::parse(&buf[size_of::<UserPolicyIdBuffer>()..])
+            nlas: VecXfrmAttrs::parse(tail)
                 .context("failed to parse policy delget message NLAs")?
                 .0,
         })

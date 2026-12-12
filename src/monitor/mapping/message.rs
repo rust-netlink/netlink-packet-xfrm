@@ -6,7 +6,7 @@ use netlink_packet_core::{
     DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
-use crate::{UserMapping, UserMappingBuffer};
+use crate::{split_fixed, UserMapping, UserMappingBuffer};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct MappingMessage {
@@ -22,7 +22,9 @@ impl Emitable for MappingMessage {
 
 impl Parseable<[u8]> for MappingMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
-        let map = UserMapping::parse(&buf[..size_of::<UserMappingBuffer>()])
+        let header_len = size_of::<UserMappingBuffer>();
+        let (header, _) = split_fixed(buf, header_len)?;
+        let map = UserMapping::parse(header)
             .context("failed to parse monitor mapping message info")?;
         Ok(Self { map })
     }

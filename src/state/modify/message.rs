@@ -6,7 +6,9 @@ use netlink_packet_core::{
     DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
-use crate::{nlas::VecXfrmAttrs, UserSaInfo, UserSaInfoBuffer, XfrmAttrs};
+use crate::{
+    nlas::VecXfrmAttrs, split_fixed, UserSaInfo, UserSaInfoBuffer, XfrmAttrs,
+};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct ModifyMessage {
@@ -24,12 +26,13 @@ impl Emitable for ModifyMessage {
 
 impl Parseable<[u8]> for ModifyMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
-        let user_sa_info =
-            UserSaInfo::parse(&buf[..size_of::<UserSaInfoBuffer>()])
-                .context("failed to parse state modify message user sa info")?;
+        let header_len = size_of::<UserSaInfoBuffer>();
+        let (header, tail) = split_fixed(buf, header_len)?;
+        let user_sa_info = UserSaInfo::parse(header)
+            .context("failed to parse state modify message user sa info")?;
         Ok(Self {
             user_sa_info,
-            nlas: VecXfrmAttrs::parse(&buf[size_of::<UserSaInfoBuffer>()..])
+            nlas: VecXfrmAttrs::parse(tail)
                 .context("failed to parse state modify message NLAs")?
                 .0,
         })

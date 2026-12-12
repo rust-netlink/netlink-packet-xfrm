@@ -2,6 +2,7 @@
 
 mod address;
 mod async_event_id;
+mod buffer;
 mod id;
 mod lifetime;
 mod message;
@@ -95,6 +96,7 @@ pub use self::{
 pub(crate) use self::{
     address::{AddressBuffer, XFRM_ADDRESS_LEN},
     async_event_id::AsyncEventIdBuffer,
+    buffer::split_fixed,
     id::{IdBuffer, XFRM_ID_LEN},
     lifetime::{
         LifetimeBuffer, LifetimeConfigBuffer, XFRM_LIFETIME_CONFIG_LEN,
