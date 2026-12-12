@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: MIT
 
+// These NLMSG family-header alignment helpers are currently XFRM-specific.
+// XFRM is the only netlink protocol crate here with fixed headers whose sizes
+// are not multiples of four (`xfrm_usersa_flush` is 1 byte and
+// `xfrm_userpolicy_default` is 3 bytes) that also parse attributes after those
+// headers. Keep this logic here until another protocol crate needs the same
+// behavior; move the generic `NLMSG_ALIGN` handling to
+// `netlink-packet-core` only when there is a second consumer.
 use netlink_packet_core::DecodeError;
 
 const NLMSG_ALIGNTO: usize = 4;
