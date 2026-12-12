@@ -2,7 +2,9 @@
 
 use std::mem::size_of;
 
-use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
+use netlink_packet_core::{
+    append_bytes, DecodeError, Emitable, EncodeError, EncodeErrorKind,
+};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 pub const XFRM_ALG_AEAD_NAME_LEN: usize = 64;
 
@@ -69,6 +71,13 @@ impl From<&AlgAead> for AlgAeadBuffer {
 
 impl Emitable for AlgAead {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+        let expected_key_len = (self.alg_key_len as usize).div_ceil(8);
+        if self.alg_key.len() != expected_key_len {
+            return Err(EncodeError::new(
+                EncodeErrorKind::InvalidValue,
+                "algorithm key length does not match alg_key_len",
+            ));
+        }
         let raw = AlgAeadBuffer::from(self);
         let _header_len = size_of::<AlgAeadBuffer>();
         append_bytes(out, raw.as_bytes());
