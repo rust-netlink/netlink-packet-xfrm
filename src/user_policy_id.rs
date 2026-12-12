@@ -7,7 +7,7 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Selector, SelectorBuffer, XFRM_SELECTOR_LEN};
+use crate::{Selector, SelectorBuffer, XfrmPolicyDirection, XFRM_SELECTOR_LEN};
 /// The fixed `xfrm_userpolicy_id` payload used to identify a policy.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
@@ -17,7 +17,7 @@ pub struct UserPolicyId {
     /// Policy index.
     pub index: u32,
     /// Policy direction.
-    pub direction: u8,
+    pub direction: XfrmPolicyDirection,
 }
 
 #[derive(
@@ -54,7 +54,7 @@ impl UserPolicyId {
         Ok(Self {
             selector,
             index: raw.index,
-            direction: raw.direction,
+            direction: XfrmPolicyDirection::from(raw.direction),
         })
     }
 }
@@ -67,7 +67,7 @@ impl From<&UserPolicyId> for UserPolicyIdBuffer {
         Self {
             selector,
             index: value.index,
-            direction: value.direction,
+            direction: value.direction.into(),
             padding: [0; 3],
         }
     }

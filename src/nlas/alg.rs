@@ -18,6 +18,7 @@ pub const XFRM_ALG_NAME_LEN: usize = 64;
 /// kernel can be emitted unchanged, while [`FromStr`] and the associated
 /// constructors provide a checked way to build a name from a Rust string.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Hash)]
+#[non_exhaustive]
 pub struct AlgName {
     bytes: [u8; XFRM_ALG_NAME_LEN],
 }

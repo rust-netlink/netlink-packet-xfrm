@@ -82,14 +82,14 @@ fn test_xfrm_policy_flush_with_policy_type() {
         0x1c, 0x00, 0x00, 0x00, 0x1d, 0x00, 0x05, 0x00, 0x68, 0x24, 0x66, 0x62,
         0x00, 0x00, 0x00, 0x00, 0x0a, 0x00, /* attr len */ 0x10, 0x00,
         /* attr type XFRMA_POLICY_TYPE */
-        0x01, /* XFRM_POLICY_TYPE_SUB */
+        0x01, /* XfrmPolicyType::Sub */
         0x00, 0x00, /* reserved1 */ 0x00, /* reserved2 */ 0x00, 0x00,
         0x00, 0x00, /* padding */
     ];
 
     let flush_payload = PolicyFlushMessage {
         nlas: vec![XfrmAttribute::PolicyType(UserPolicyType {
-            ptype: XFRM_POLICY_TYPE_SUB,
+            ptype: XfrmPolicyType::Sub,
             ..Default::default()
         })],
     };
@@ -152,7 +152,7 @@ fn test_xfrm_policy_add_ipv4() {
     ];
 
     let upt = UserPolicyType {
-        ptype: XFRM_POLICY_TYPE_SUB,
+        ptype: XfrmPolicyType::Sub,
         reserved1: 0,
         reserved2: 0,
     };
@@ -168,8 +168,8 @@ fn test_xfrm_policy_add_ipv4() {
         family: AF_INET,
         saddr: Address::from_ipv4(&Ipv4Addr::from_str("192.0.2.1").unwrap()),
         reqid: 1,
-        mode: XFRM_MODE_TUNNEL,
-        share: XFRM_SHARE_ANY,
+        mode: XfrmMode::Tunnel,
+        share: XfrmPolicyShare::Any,
         optional: 0,
         aalgos: 0xFFFFFFFF,
         ealgos: 0xFFFFFFFF,
@@ -219,10 +219,10 @@ fn test_xfrm_policy_add_ipv4() {
 
             priority: 100,
             index: 1,
-            direction: XFRM_POLICY_OUT,
-            action: XFRM_POLICY_ALLOW,
+            direction: XfrmPolicyDirection::Out,
+            action: XfrmPolicyAction::Allow,
             flags: XfrmPolicyFlags::LocalOk,
-            share: XFRM_SHARE_ANY,
+            share: XfrmPolicyShare::Any,
         },
         nlas: vec![
             XfrmAttribute::PolicyType(upt),
@@ -332,7 +332,7 @@ fn test_xfrm_policy_add_ipv6() {
     ];
 
     let upt = UserPolicyType {
-        ptype: XFRM_POLICY_TYPE_SUB,
+        ptype: XfrmPolicyType::Sub,
         reserved1: 0,
         reserved2: 0,
     };
@@ -350,8 +350,8 @@ fn test_xfrm_policy_add_ipv6() {
             &Ipv6Addr::from_str("fe68::192.0.2.1").unwrap(),
         ),
         reqid: 1,
-        mode: XFRM_MODE_TUNNEL,
-        share: XFRM_SHARE_ANY,
+        mode: XfrmMode::Tunnel,
+        share: XfrmPolicyShare::Any,
         optional: 0,
         aalgos: 0xFFFFFFFF,
         ealgos: 0xFFFFFFFF,
@@ -401,10 +401,10 @@ fn test_xfrm_policy_add_ipv6() {
 
             priority: 100,
             index: 1,
-            direction: XFRM_POLICY_OUT,
-            action: XFRM_POLICY_ALLOW,
+            direction: XfrmPolicyDirection::Out,
+            action: XfrmPolicyAction::Allow,
             flags: XfrmPolicyFlags::LocalOk,
-            share: XFRM_SHARE_ANY,
+            share: XfrmPolicyShare::Any,
         },
         nlas: vec![
             XfrmAttribute::PolicyType(upt),
@@ -628,9 +628,9 @@ fn test_xfrm_policy_new_spd_info() {
 #[test]
 fn test_policy_default_message_constructor() {
     let user_policy = UserPolicyDefault {
-        input: 1,
-        forward: 2,
-        output: 0,
+        input: XfrmUserPolicyDefaultAction::Block,
+        forward: XfrmUserPolicyDefaultAction::Accept,
+        output: XfrmUserPolicyDefaultAction::Unspec,
     };
     let message = DefaultMessage::new(user_policy);
     assert_eq!(message.user_policy, user_policy);
@@ -690,9 +690,9 @@ fn test_xfrm_policy_get_default_response() {
     let expected = NetlinkMessage::new(
         header,
         XfrmMessage::GetPolicyDefault(DefaultMessage::new(UserPolicyDefault {
-            input: 2,
-            forward: 2,
-            output: 1,
+            input: XfrmUserPolicyDefaultAction::Accept,
+            forward: XfrmUserPolicyDefaultAction::Accept,
+            output: XfrmUserPolicyDefaultAction::Block,
         }))
         .into(),
     );
@@ -724,9 +724,9 @@ fn test_xfrm_policy_set_default() {
     let expected = NetlinkMessage::new(
         header,
         XfrmMessage::SetPolicyDefault(DefaultMessage::new(UserPolicyDefault {
-            input: 2,
-            forward: 2,
-            output: 1,
+            input: XfrmUserPolicyDefaultAction::Accept,
+            forward: XfrmUserPolicyDefaultAction::Accept,
+            output: XfrmUserPolicyDefaultAction::Block,
         }))
         .into(),
     );
@@ -866,8 +866,8 @@ fn test_xfrm_policy_packet_offload_request() {
     );
     assert_eq!(msg.user_policy_info.selector.prefixlen_s, 24);
     assert_eq!(msg.user_policy_info.selector.prefixlen_d, 24);
-    assert_eq!(msg.user_policy_info.direction, XFRM_POLICY_OUT);
-    assert_eq!(msg.user_policy_info.action, XFRM_POLICY_ALLOW);
+    assert_eq!(msg.user_policy_info.direction, XfrmPolicyDirection::Out);
+    assert_eq!(msg.user_policy_info.action, XfrmPolicyAction::Allow);
     assert!(msg.nlas.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::OffloadDevice(dev)
@@ -935,8 +935,8 @@ fn test_xfrm_policy_expire() {
         msg.expire.pol.selector.daddr.to_ipv4(),
         Ipv4Addr::new(10, 23, 0, 2)
     );
-    assert_eq!(msg.expire.pol.direction, XFRM_POLICY_OUT);
-    assert_eq!(msg.expire.pol.action, XFRM_POLICY_ALLOW);
+    assert_eq!(msg.expire.pol.direction, XfrmPolicyDirection::Out);
+    assert_eq!(msg.expire.pol.action, XfrmPolicyAction::Allow);
     assert_eq!(msg.expire.pol.lifetime_cfg.hard_add_expires_seconds, 2);
     assert!(msg.nlas.iter().any(
         |nla| matches!(nla, XfrmAttribute::Template(templates) if templates.len() == 1)
@@ -944,7 +944,7 @@ fn test_xfrm_policy_expire() {
     assert!(msg.nlas.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::PolicyType(ptype)
-            if ptype.ptype == XFRM_POLICY_TYPE_MAIN
+            if ptype.ptype == XfrmPolicyType::Main
     )));
 
     let mut buf = Vec::new();

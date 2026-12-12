@@ -12,9 +12,8 @@ use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct EncapTmpl {
-    /// Encapsulation type, one of the `UDP_ENCAP_*` or `TCP_ENCAP_*`
-    /// constants.
-    pub encap_type: u16,
+    /// Encapsulation type.
+    pub encap_type: XfrmEncapType,
     /// Encapsulation source port in host byte order.
     pub encap_sport: u16,
     /// Encapsulation destination port in host byte order.
@@ -43,12 +42,50 @@ pub(crate) struct EncapTmplBuffer {
     encap_oa: [u8; XFRM_ADDRESS_LEN],
 }
 
-/// UDP encapsulation for ESP in UDP without IKE.
-pub const UDP_ENCAP_ESPINUDP_NON_IKE: u16 = 1;
-/// UDP encapsulation for ESP in UDP.
-pub const UDP_ENCAP_ESPINUDP: u16 = 2;
-/// TCP encapsulation for ESP in TCP.
-pub const TCP_ENCAP_ESPINTCP: u16 = 7;
+const UDP_ENCAP_ESPINUDP_NON_IKE: u16 = 1;
+const UDP_ENCAP_ESPINUDP: u16 = 2;
+const TCP_ENCAP_ESPINTCP: u16 = 7;
+
+/// Type of XFRM encapsulation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub enum XfrmEncapType {
+    /// No encapsulation type was specified.
+    #[default]
+    Unspecified,
+    /// UDP encapsulation for ESP in UDP without IKE.
+    UdpEspInUdpNonIke,
+    /// UDP encapsulation for ESP in UDP.
+    UdpEspInUdp,
+    /// TCP encapsulation for ESP in TCP.
+    TcpEspInTcp,
+    /// An encapsulation type unknown to this crate.
+    Other(u16),
+}
+
+impl From<u16> for XfrmEncapType {
+    fn from(value: u16) -> Self {
+        match value {
+            0 => Self::Unspecified,
+            UDP_ENCAP_ESPINUDP_NON_IKE => Self::UdpEspInUdpNonIke,
+            UDP_ENCAP_ESPINUDP => Self::UdpEspInUdp,
+            TCP_ENCAP_ESPINTCP => Self::TcpEspInTcp,
+            value => Self::Other(value),
+        }
+    }
+}
+
+impl From<XfrmEncapType> for u16 {
+    fn from(value: XfrmEncapType) -> Self {
+        match value {
+            XfrmEncapType::Unspecified => 0,
+            XfrmEncapType::UdpEspInUdpNonIke => UDP_ENCAP_ESPINUDP_NON_IKE,
+            XfrmEncapType::UdpEspInUdp => UDP_ENCAP_ESPINUDP,
+            XfrmEncapType::TcpEspInTcp => TCP_ENCAP_ESPINTCP,
+            XfrmEncapType::Other(value) => value,
+        }
+    }
+}
 
 impl EncapTmpl {
     /// Parse encapsulation parameters from their netlink payload.
@@ -63,7 +100,7 @@ impl EncapTmpl {
         let encap_oa = Address::parse(&raw.encap_oa[..])
             .context("failed to parse oa address")?;
         Ok(Self {
-            encap_type: raw.encap_type,
+            encap_type: XfrmEncapType::from(raw.encap_type),
             encap_sport: u16::from_be(raw.encap_sport),
             encap_dport: u16::from_be(raw.encap_dport),
             encap_oa,
@@ -77,7 +114,7 @@ impl From<&EncapTmpl> for EncapTmplBuffer {
         encap_oa
             .copy_from_slice(AddressBuffer::from(&value.encap_oa).as_bytes());
         Self {
-            encap_type: value.encap_type,
+            encap_type: value.encap_type.into(),
             encap_sport: value.encap_sport.to_be(),
             encap_dport: value.encap_dport.to_be(),
             padding: [0; 2],

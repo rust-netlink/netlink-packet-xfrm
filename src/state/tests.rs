@@ -262,7 +262,9 @@ fn test_xfrm_state_add_sa_dir_and_pcpu() {
     let expected = NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap();
     match &expected.payload {
         NetlinkPayload::InnerMessage(XfrmMessage::NewSa(msg)) => {
-            assert!(msg.nlas.contains(&XfrmAttribute::SaDir(XFRM_SA_DIR_IN)));
+            assert!(msg
+                .nlas
+                .contains(&XfrmAttribute::SaDir(XfrmSaDirection::Inbound)));
             assert!(msg.nlas.contains(&XfrmAttribute::SaPcpu(1)));
         }
         _ => panic!("expected NEWSA"),
@@ -351,7 +353,7 @@ fn test_xfrm_state_add_all_supported_attrs() {
             )));
             assert!(msg.nlas.contains(&XfrmAttribute::EncapsulationTemplate(
                 EncapTmpl {
-                    encap_type: UDP_ENCAP_ESPINUDP,
+                    encap_type: XfrmEncapType::UdpEspInUdp,
                     encap_sport: 4500,
                     encap_dport: 4500,
                     encap_oa: Address::default(),
@@ -443,12 +445,12 @@ fn test_xfrm_state_iptfs_output_attributes() {
     else {
         panic!("expected NEWSA");
     };
-    assert_eq!(msg.user_sa_info.mode, XFRM_MODE_IPTFS);
+    assert_eq!(msg.user_sa_info.mode, XfrmMode::Iptfs);
     assert_eq!(msg.user_sa_info.family, AF_INET);
     assert_eq!(msg.user_sa_info.id.proto, IPPROTO_ESP);
     assert_eq!(msg.user_sa_info.id.spi, 0x201);
     assert!(msg.nlas.iter().any(
-        |nla| matches!(nla, XfrmAttribute::SaDir(dir) if *dir == XFRM_SA_DIR_OUT)
+        |nla| matches!(nla, XfrmAttribute::SaDir(dir) if *dir == XfrmSaDirection::Outbound)
     ));
     assert!(msg.nlas.contains(&XfrmAttribute::IptfsDontFrag));
     assert!(msg.nlas.contains(&XfrmAttribute::IptfsInitDelay(1000)));
@@ -510,12 +512,12 @@ fn test_xfrm_state_iptfs_input_attributes() {
     else {
         panic!("expected NEWSA");
     };
-    assert_eq!(msg.user_sa_info.mode, XFRM_MODE_IPTFS);
+    assert_eq!(msg.user_sa_info.mode, XfrmMode::Iptfs);
     assert_eq!(msg.user_sa_info.family, AF_INET);
     assert_eq!(msg.user_sa_info.id.proto, IPPROTO_ESP);
     assert_eq!(msg.user_sa_info.id.spi, 0x200);
     assert!(msg.nlas.iter().any(
-        |nla| matches!(nla, XfrmAttribute::SaDir(dir) if *dir == XFRM_SA_DIR_IN)
+        |nla| matches!(nla, XfrmAttribute::SaDir(dir) if *dir == XfrmSaDirection::Inbound)
     ));
     assert!(msg.nlas.contains(&XfrmAttribute::IptfsDropTime(100_000)));
     assert!(msg.nlas.contains(&XfrmAttribute::IptfsReorderWindow(64)));

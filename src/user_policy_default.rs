@@ -8,13 +8,12 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserPolicyDefault {
-    /// Default action for inbound traffic, one of the `XFRM_USERPOLICY_*`
-    /// constants.
-    pub input: u8,
+    /// Default action for inbound traffic.
+    pub input: XfrmUserPolicyDefaultAction,
     /// Default action for forwarded traffic.
-    pub forward: u8,
+    pub forward: XfrmUserPolicyDefaultAction,
     /// Default action for outbound traffic.
-    pub output: u8,
+    pub output: XfrmUserPolicyDefaultAction,
 }
 
 #[derive(
@@ -35,12 +34,46 @@ pub(crate) struct UserPolicyDefaultBuffer {
     output: u8,
 }
 
-/// No default action was specified.
-pub const XFRM_USERPOLICY_UNSPEC: u8 = 0;
-/// Block traffic by default.
-pub const XFRM_USERPOLICY_BLOCK: u8 = 1;
-/// Accept traffic by default.
-pub const XFRM_USERPOLICY_ACCEPT: u8 = 2;
+const XFRM_USERPOLICY_UNSPEC: u8 = 0;
+const XFRM_USERPOLICY_BLOCK: u8 = 1;
+const XFRM_USERPOLICY_ACCEPT: u8 = 2;
+
+/// Default action for XFRM policy traffic.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub enum XfrmUserPolicyDefaultAction {
+    /// No default action was specified.
+    #[default]
+    Unspec,
+    /// Block traffic by default.
+    Block,
+    /// Accept traffic by default.
+    Accept,
+    /// An action unknown to this crate.
+    Other(u8),
+}
+
+impl From<u8> for XfrmUserPolicyDefaultAction {
+    fn from(value: u8) -> Self {
+        match value {
+            XFRM_USERPOLICY_UNSPEC => Self::Unspec,
+            XFRM_USERPOLICY_BLOCK => Self::Block,
+            XFRM_USERPOLICY_ACCEPT => Self::Accept,
+            value => Self::Other(value),
+        }
+    }
+}
+
+impl From<XfrmUserPolicyDefaultAction> for u8 {
+    fn from(value: XfrmUserPolicyDefaultAction) -> Self {
+        match value {
+            XfrmUserPolicyDefaultAction::Unspec => XFRM_USERPOLICY_UNSPEC,
+            XfrmUserPolicyDefaultAction::Block => XFRM_USERPOLICY_BLOCK,
+            XfrmUserPolicyDefaultAction::Accept => XFRM_USERPOLICY_ACCEPT,
+            XfrmUserPolicyDefaultAction::Other(value) => value,
+        }
+    }
+}
 
 impl UserPolicyDefault {
     /// Parse default policy values from their netlink payload.
@@ -53,9 +86,9 @@ impl UserPolicyDefault {
                 )
             })?;
         Ok(Self {
-            input: raw.input,
-            forward: raw.forward,
-            output: raw.output,
+            input: XfrmUserPolicyDefaultAction::from(raw.input),
+            forward: XfrmUserPolicyDefaultAction::from(raw.forward),
+            output: XfrmUserPolicyDefaultAction::from(raw.output),
         })
     }
 }
@@ -63,9 +96,9 @@ impl UserPolicyDefault {
 impl From<&UserPolicyDefault> for UserPolicyDefaultBuffer {
     fn from(value: &UserPolicyDefault) -> Self {
         Self {
-            input: value.input,
-            forward: value.forward,
-            output: value.output,
+            input: value.input.into(),
+            forward: value.forward.into(),
+            output: value.output.into(),
         }
     }
 }

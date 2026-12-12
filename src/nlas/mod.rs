@@ -28,23 +28,20 @@ pub use self::{
     alg::{Alg, AlgName, XFRM_ALG_NAME_LEN},
     alg_aead::{AlgAead, XFRM_ALG_AEAD_NAME_LEN},
     alg_auth::{AlgAuth, XFRM_ALG_AUTH_NAME_LEN},
-    encap_tmpl::{
-        EncapTmpl, TCP_ENCAP_ESPINTCP, UDP_ENCAP_ESPINUDP,
-        UDP_ENCAP_ESPINUDP_NON_IKE,
-    },
+    encap_tmpl::{EncapTmpl, XfrmEncapType},
     mark::Mark,
     replay::Replay,
     replay_esn::ReplayEsn,
-    security_ctx::{
-        SecurityCtx, XFRM_SC_ALG_RESERVED, XFRM_SC_ALG_SELINUX,
-        XFRM_SC_DOI_LSM, XFRM_SC_DOI_RESERVED,
-    },
+    security_ctx::{SecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi},
     user_kmaddress::UserKmAddress,
     user_migrate::UserMigrate,
     user_offload::{UserOffloadDev, XfrmOffloadFlags},
     user_template::UserTemplate,
 };
-use crate::{Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo};
+use crate::{
+    Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo,
+    XfrmSaDirection,
+};
 
 const XFRMA_ALG_AUTH: u16 = 1;
 const XFRMA_ALG_CRYPT: u16 = 2;
@@ -195,7 +192,7 @@ pub enum XfrmAttribute {
     /// `XFRMA_REPLAY_THRESH` kernel replay event threshold.
     ReplayThreshold(u32),
     /// `XFRMA_SA_DIR`.
-    SaDir(u8),
+    SaDir(XfrmSaDirection),
     /// `XFRMA_SA`.
     SaInfo(UserSaInfo),
     /// `XFRMA_SA_PCPU`.
@@ -251,7 +248,7 @@ impl Nla for XfrmAttribute {
             ReplayState(ref v) => v.emit(out)?,
             ReplayStateEsn(ref v) => v.emit(out)?,
             ReplayThreshold(ref v) => append_u32(out, *v),
-            SaDir(ref v) => out.push(*v),
+            SaDir(ref v) => out.push((*v).into()),
             SaInfo(ref v) => v.emit(out)?,
             SaPcpu(ref v) => append_u32(out, *v),
             SecurityContext(ref v) => v.emit(out)?,
@@ -443,9 +440,9 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
             XFRMA_SA => {
                 SaInfo(UserSaInfo::parse(payload).context("invalid XFRMA_SA")?)
             }
-            XFRMA_SA_DIR => {
-                SaDir(parse_u8(payload).context("invalid XFRMA_SA_DIR")?)
-            }
+            XFRMA_SA_DIR => SaDir(XfrmSaDirection::from(
+                parse_u8(payload).context("invalid XFRMA_SA_DIR")?,
+            )),
             XFRMA_SA_PCPU => {
                 SaPcpu(parse_u32(payload).context("invalid XFRMA_SA_PCPU")?)
             }

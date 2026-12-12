@@ -19,20 +19,61 @@ use crate::{
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
 
-/// Transport mode.
-pub const XFRM_MODE_TRANSPORT: u8 = 0;
-/// Tunnel mode.
-pub const XFRM_MODE_TUNNEL: u8 = 1;
-/// Route optimization mode.
-pub const XFRM_MODE_ROUTEOPTIMIZATION: u8 = 2;
-/// In-trigger mode.
-pub const XFRM_MODE_IN_TRIGGER: u8 = 3;
-/// BEET mode.
-pub const XFRM_MODE_BEET: u8 = 4;
-/// IP-TFS mode.
-pub const XFRM_MODE_IPTFS: u8 = 5;
-/// Maximum valid XFRM mode value plus one.
-pub const XFRM_MODE_MAX: u8 = 6;
+const XFRM_MODE_TRANSPORT: u8 = 0;
+const XFRM_MODE_TUNNEL: u8 = 1;
+const XFRM_MODE_ROUTEOPTIMIZATION: u8 = 2;
+const XFRM_MODE_IN_TRIGGER: u8 = 3;
+const XFRM_MODE_BEET: u8 = 4;
+const XFRM_MODE_IPTFS: u8 = 5;
+
+/// XFRM transform mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub enum XfrmMode {
+    /// Transport mode.
+    #[default]
+    Transport,
+    /// Tunnel mode.
+    Tunnel,
+    /// Route optimization mode.
+    RouteOptimization,
+    /// In-trigger mode.
+    InTrigger,
+    /// BEET mode.
+    Beet,
+    /// IP-TFS mode.
+    Iptfs,
+    /// A mode unknown to this crate.
+    Other(u8),
+}
+
+impl From<u8> for XfrmMode {
+    fn from(value: u8) -> Self {
+        match value {
+            XFRM_MODE_TRANSPORT => Self::Transport,
+            XFRM_MODE_TUNNEL => Self::Tunnel,
+            XFRM_MODE_ROUTEOPTIMIZATION => Self::RouteOptimization,
+            XFRM_MODE_IN_TRIGGER => Self::InTrigger,
+            XFRM_MODE_BEET => Self::Beet,
+            XFRM_MODE_IPTFS => Self::Iptfs,
+            value => Self::Other(value),
+        }
+    }
+}
+
+impl From<XfrmMode> for u8 {
+    fn from(value: XfrmMode) -> Self {
+        match value {
+            XfrmMode::Transport => XFRM_MODE_TRANSPORT,
+            XfrmMode::Tunnel => XFRM_MODE_TUNNEL,
+            XfrmMode::RouteOptimization => XFRM_MODE_ROUTEOPTIMIZATION,
+            XfrmMode::InTrigger => XFRM_MODE_IN_TRIGGER,
+            XfrmMode::Beet => XFRM_MODE_BEET,
+            XfrmMode::Iptfs => XFRM_MODE_IPTFS,
+            XfrmMode::Other(value) => value,
+        }
+    }
+}
 
 const XFRM_STATE_NOECN: u8 = 1;
 const XFRM_STATE_DECAP_DSCP: u8 = 2;
@@ -71,10 +112,40 @@ bitflags! {
     }
 }
 
-/// Inbound SA direction.
-pub const XFRM_SA_DIR_IN: u8 = 1;
-/// Outbound SA direction.
-pub const XFRM_SA_DIR_OUT: u8 = 2;
+const XFRM_SA_DIR_IN: u8 = 1;
+const XFRM_SA_DIR_OUT: u8 = 2;
+
+/// Direction of an XFRM security association.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum XfrmSaDirection {
+    /// Inbound SA direction.
+    Inbound,
+    /// Outbound SA direction.
+    Outbound,
+    /// A direction unknown to this crate.
+    Other(u8),
+}
+
+impl From<u8> for XfrmSaDirection {
+    fn from(value: u8) -> Self {
+        match value {
+            XFRM_SA_DIR_IN => Self::Inbound,
+            XFRM_SA_DIR_OUT => Self::Outbound,
+            value => Self::Other(value),
+        }
+    }
+}
+
+impl From<XfrmSaDirection> for u8 {
+    fn from(value: XfrmSaDirection) -> Self {
+        match value {
+            XfrmSaDirection::Inbound => XFRM_SA_DIR_IN,
+            XfrmSaDirection::Outbound => XFRM_SA_DIR_OUT,
+            XfrmSaDirection::Other(value) => value,
+        }
+    }
+}
 
 /// The fixed `xfrm_usersa_info` payload of state messages.
 ///
@@ -101,8 +172,8 @@ pub struct UserSaInfo {
     pub reqid: u32,
     /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
-    /// XFRM mode, one of the `XFRM_MODE_*` constants.
-    pub mode: u8,
+    /// XFRM mode.
+    pub mode: XfrmMode,
     /// Replay window size.
     pub replay_window: u8,
     /// State flags.
@@ -170,7 +241,7 @@ impl UserSaInfo {
             seq: raw.seq,
             reqid: raw.reqid,
             family: raw.family,
-            mode: raw.mode,
+            mode: XfrmMode::from(raw.mode),
             replay_window: raw.replay_window,
             flags: XfrmStateFlags::from_bits_retain(raw.flags),
         })
@@ -206,7 +277,7 @@ impl From<&UserSaInfo> for UserSaInfoBuffer {
             seq: value.seq,
             reqid: value.reqid,
             family: value.family,
-            mode: value.mode,
+            mode: value.mode.into(),
             replay_window: value.replay_window,
             flags: value.flags.bits(),
             padding: [0; 7],
@@ -261,7 +332,7 @@ impl UserSaInfo {
     }
 
     /// Set the XFRM mode.
-    pub fn with_mode(mut self, mode: u8) -> Self {
+    pub fn with_mode(mut self, mode: XfrmMode) -> Self {
         self.mode = mode;
         self
     }
