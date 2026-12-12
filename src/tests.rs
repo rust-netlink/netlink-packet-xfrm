@@ -20,11 +20,9 @@ use crate::{
     GetAsyncEventMessage, GetDumpMessage, Id, Lifetime, LifetimeConfig, Mark,
     ReplayEsn, SecurityCtx, Selector, UserMapping, UserPolicyDefault,
     UserPolicyInfo, UserPolicyType, UserSaId, UserTemplate, XfrmAttrs,
-    XfrmMessage, IPPROTO_DSTOPTS, IPPROTO_UDP, UDP_ENCAP_ESPINUDP,
-    XFRMNLGRP_MAPPING, XFRMNLGRP_MIGRATE, XFRM_MIGRATE_STATE_CLEAR_OFFLOAD,
-    XFRM_MIGRATE_STATE_KNOWN_FLAGS, XFRM_MIGRATE_STATE_UPDATE_H2H_SEL,
-    XFRM_MODE_IPTFS, XFRM_MODE_TRANSPORT, XFRM_MODE_TUNNEL,
-    XFRM_MSG_GETDEFAULT, XFRM_MSG_MIGRATE_STATE, XFRM_OFFLOAD_PACKET,
+    XfrmMessage, XfrmMessageType, XfrmMigrateStateFlags, XfrmMulticastGroup,
+    IPPROTO_DSTOPTS, IPPROTO_UDP, UDP_ENCAP_ESPINUDP, XFRM_MODE_IPTFS,
+    XFRM_MODE_TRANSPORT, XFRM_MODE_TUNNEL, XFRM_OFFLOAD_PACKET,
     XFRM_POLICY_ALLOW, XFRM_POLICY_LOCALOK, XFRM_POLICY_OUT,
     XFRM_POLICY_TYPE_MAIN, XFRM_POLICY_TYPE_SUB, XFRM_SA_DIR_IN,
     XFRM_SA_DIR_OUT, XFRM_SHARE_ANY,
@@ -2206,11 +2204,8 @@ fn test_xfrm_migrate_state() {
     assert_eq!(msg.user_migrate_state.new_reqid, 0x01020304);
     assert_eq!(
         msg.user_migrate_state.flags,
-        XFRM_MIGRATE_STATE_CLEAR_OFFLOAD | XFRM_MIGRATE_STATE_UPDATE_H2H_SEL
-    );
-    assert_eq!(
-        XFRM_MIGRATE_STATE_KNOWN_FLAGS,
-        XFRM_MIGRATE_STATE_CLEAR_OFFLOAD | XFRM_MIGRATE_STATE_UPDATE_H2H_SEL
+        XfrmMigrateStateFlags::ClearOffload
+            | XfrmMigrateStateFlags::UpdateH2hSel
     );
     assert_eq!(msg.user_migrate_state.new_family, AF_INET);
     assert_eq!(msg.user_migrate_state.reserved, 0);
@@ -2225,11 +2220,20 @@ fn test_xfrm_migrate_state() {
 }
 
 #[test]
-fn test_public_xfrm_protocol_constants() {
-    assert_eq!(XFRM_MSG_GETDEFAULT, 0x28);
-    assert_eq!(XFRM_MSG_MIGRATE_STATE, 0x29);
-    assert_eq!(XFRMNLGRP_MIGRATE, 7);
-    assert_eq!(XFRMNLGRP_MAPPING, 8);
+fn test_public_xfrm_protocol_types() {
+    assert_eq!(u16::from(XfrmMessageType::GetDefault), 0x28);
+    assert_eq!(u16::from(XfrmMessageType::MigrateState), 0x29);
+    assert_eq!(u32::from(XfrmMulticastGroup::Migrate), 7);
+    assert_eq!(u32::from(XfrmMulticastGroup::Mapping), 8);
+
+    for value in 0x10u16..=0x29 {
+        assert_eq!(u16::from(XfrmMessageType::from(value)), value);
+    }
+    assert_eq!(
+        XfrmMessageType::from(0xffff),
+        XfrmMessageType::Other(0xffff)
+    );
+    assert_eq!(u16::from(XfrmMessageType::Other(0xffff)), 0xffff);
 }
 
 #[test]
@@ -2492,10 +2496,12 @@ fn test_unknown_message_is_preserved_as_opaque() {
     let message =
         XfrmMessage::parse_with_param(&payload, message_type).unwrap();
 
-    assert_eq!(message.message_type(), message_type);
+    let expected_type = XfrmMessageType::Other(message_type);
+    assert_eq!(message.message_type(), expected_type);
     match &message {
         XfrmMessage::Other(other) => {
-            assert_eq!(other.message_type(), message_type);
+            assert_eq!(other.message_type(), expected_type);
+            assert_eq!(other.raw_message_type(), message_type);
             assert_eq!(other.payload(), payload.as_slice());
         }
         _ => panic!("expected an opaque message"),
@@ -2510,18 +2516,23 @@ fn test_unknown_message_is_preserved_as_opaque() {
 fn test_parse_with_flags_detects_dump_requests() {
     let payload = vec![];
     let dump_flags = NLM_F_REQUEST | NLM_F_DUMP;
+    let get_sa = u16::from(XfrmMessageType::GetSa);
+    let get_policy = u16::from(XfrmMessageType::GetPolicy);
 
-    let sa = XfrmMessage::parse_with_flags(&payload, 0x12, dump_flags).unwrap();
+    let sa =
+        XfrmMessage::parse_with_flags(&payload, get_sa, dump_flags).unwrap();
     assert!(matches!(sa, XfrmMessage::GetDumpSa(_)));
 
     let policy =
-        XfrmMessage::parse_with_flags(&payload, 0x15, dump_flags).unwrap();
+        XfrmMessage::parse_with_flags(&payload, get_policy, dump_flags)
+            .unwrap();
     assert!(matches!(policy, XfrmMessage::GetDumpPolicy(_)));
 
-    let sa = XfrmMessage::parse_with_flags(&payload, 0x12, NLM_F_REQUEST);
+    let sa = XfrmMessage::parse_with_flags(&payload, get_sa, NLM_F_REQUEST);
     assert!(sa.is_err());
 
-    let policy = XfrmMessage::parse_with_flags(&payload, 0x15, NLM_F_REQUEST);
+    let policy =
+        XfrmMessage::parse_with_flags(&payload, get_policy, NLM_F_REQUEST);
     assert!(policy.is_err());
 }
 

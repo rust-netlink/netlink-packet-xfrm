@@ -19,11 +19,11 @@
 //! # Example
 //!
 //! ```
-//! use netlink_packet_xfrm::{OpaqueMessage, XfrmMessage};
+//! use netlink_packet_xfrm::{OpaqueMessage, XfrmMessage, XfrmMessageType};
 //!
 //! let message =
 //!     XfrmMessage::Other(OpaqueMessage::new(0xffff, vec![1, 2, 3]));
-//! assert_eq!(message.message_type(), 0xffff);
+//! assert_eq!(message.message_type(), XfrmMessageType::Other(0xffff));
 //! ```
 //!
 //! Normally applications should use the `xfrmnetlink` crate instead of
@@ -32,11 +32,12 @@
 mod address;
 mod async_event_id;
 mod buffer;
-pub mod constants;
 mod id;
 mod lifetime;
 mod message;
+mod message_type;
 pub mod monitor;
+mod multicast_group;
 mod nlas;
 pub mod policy;
 mod selector;
@@ -62,15 +63,16 @@ pub use self::{
         AsyncEventId, XFRM_AE_CE, XFRM_AE_CR, XFRM_AE_CU, XFRM_AE_ETHR,
         XFRM_AE_LVAL, XFRM_AE_RTHR, XFRM_AE_RVAL, XFRM_AE_UNSPEC,
     },
-    constants::*,
     id::Id,
     lifetime::{Lifetime, LifetimeConfig, XFRM_INF},
     message::{OpaqueMessage, XfrmMessage},
+    message_type::XfrmMessageType,
     monitor::{
         AcquireMessage, ExpireMessage, GetAsyncEventMessage, MappingMessage,
         MigrateMessage, NewAsyncEventMessage, PolicyExpireMessage,
         ReportMessage,
     },
+    multicast_group::XfrmMulticastGroup,
     nlas::{
         AddressFilter, Alg, AlgAead, AlgAuth, EncapTmpl, Mark, Replay,
         ReplayEsn, SecurityCtx, UserKmAddress, UserMigrate, UserOffloadDev,
@@ -99,10 +101,7 @@ pub use self::{
     user_acquire::UserAcquire,
     user_expire::UserExpire,
     user_mapping::UserMapping,
-    user_migrate_state::{
-        UserMigrateState, XFRM_MIGRATE_STATE_CLEAR_OFFLOAD,
-        XFRM_MIGRATE_STATE_KNOWN_FLAGS, XFRM_MIGRATE_STATE_UPDATE_H2H_SEL,
-    },
+    user_migrate_state::{UserMigrateState, XfrmMigrateStateFlags},
     user_polexpire::UserPolicyExpire,
     user_policy_default::{
         UserPolicyDefault, XFRM_USERPOLICY_ACCEPT, XFRM_USERPOLICY_BLOCK,

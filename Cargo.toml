@@ -10,6 +10,7 @@ readme = "README.md"
 description = "netlink xfrm packet types for IPsec"
 
 [dependencies]
+bitflags = "2"
 libc= "0.2.177"
 netlink-packet-core = "1.0.0-rc2"
 zerocopy = { version = "0.8", features = ["derive"] }

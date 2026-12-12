@@ -2,6 +2,7 @@
 
 use std::mem::size_of;
 
+use bitflags::bitflags;
 use netlink_packet_core::{
     append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
 };
@@ -12,13 +13,21 @@ use crate::{
     XFRM_ADDRESS_LEN, XFRM_SELECTOR_LEN, XFRM_USER_SA_ID_LEN,
 };
 
-/// Do not inherit hardware offload from the existing SA.
-pub const XFRM_MIGRATE_STATE_CLEAR_OFFLOAD: u32 = 1;
-/// Derive the new host-to-host selector from the new addresses.
-pub const XFRM_MIGRATE_STATE_UPDATE_H2H_SEL: u32 = 2;
-/// Bitmask of all `XFRM_MIGRATE_STATE_*` flags known by this crate.
-pub const XFRM_MIGRATE_STATE_KNOWN_FLAGS: u32 =
-    XFRM_MIGRATE_STATE_CLEAR_OFFLOAD | XFRM_MIGRATE_STATE_UPDATE_H2H_SEL;
+const XFRM_MIGRATE_STATE_CLEAR_OFFLOAD: u32 = 1;
+const XFRM_MIGRATE_STATE_UPDATE_H2H_SEL: u32 = 2;
+
+bitflags! {
+    /// Flags controlling `XFRM_MSG_MIGRATE_STATE` behaviour.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+    #[non_exhaustive]
+    pub struct XfrmMigrateStateFlags: u32 {
+        /// Do not inherit hardware offload from the existing SA.
+        const ClearOffload = XFRM_MIGRATE_STATE_CLEAR_OFFLOAD;
+        /// Derive the new host-to-host selector from the new addresses.
+        const UpdateH2hSel = XFRM_MIGRATE_STATE_UPDATE_H2H_SEL;
+        const _ = !0;
+    }
+}
 
 /// Fixed-size payload of `XFRM_MSG_MIGRATE_STATE`.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
@@ -30,8 +39,8 @@ pub struct UserMigrateState {
     pub old_mark: Mark,
     pub new_sel: Selector,
     pub new_reqid: u32,
-    /// Bitmask of `XFRM_MIGRATE_STATE_*` flags.
-    pub flags: u32,
+    /// Flags controlling the migration.
+    pub flags: XfrmMigrateStateFlags,
     pub new_family: u16,
     pub reserved: u16,
 }
@@ -88,7 +97,7 @@ impl UserMigrateState {
             },
             new_sel,
             new_reqid: raw.new_reqid,
-            flags: raw.flags,
+            flags: XfrmMigrateStateFlags::from_bits_retain(raw.flags),
             new_family: raw.new_family,
             reserved: raw.reserved,
         })
@@ -110,7 +119,7 @@ impl From<&UserMigrateState> for UserMigrateStateBuffer {
             old_mark_mask: value.old_mark.mask,
             new_sel,
             new_reqid: value.new_reqid,
-            flags: value.flags,
+            flags: value.flags.bits(),
             new_family: value.new_family,
             reserved: value.reserved,
         }
