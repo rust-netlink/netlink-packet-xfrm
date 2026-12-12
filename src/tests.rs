@@ -21,9 +21,10 @@ use crate::{
     ReplayEsn, SecurityCtx, Selector, UserMapping, UserPolicyDefault,
     UserPolicyInfo, UserPolicyType, UserSaId, UserTemplate, XfrmAttrs,
     XfrmMessage, IPPROTO_DSTOPTS, IPPROTO_UDP, UDP_ENCAP_ESPINUDP,
-    XFRM_MODE_IPTFS, XFRM_MODE_TRANSPORT, XFRM_MODE_TUNNEL, XFRM_POLICY_ALLOW,
-    XFRM_POLICY_LOCALOK, XFRM_POLICY_OUT, XFRM_POLICY_TYPE_MAIN,
-    XFRM_POLICY_TYPE_SUB, XFRM_SA_DIR_IN, XFRM_SA_DIR_OUT, XFRM_SHARE_ANY,
+    XFRM_MODE_IPTFS, XFRM_MODE_TRANSPORT, XFRM_MODE_TUNNEL,
+    XFRM_OFFLOAD_PACKET, XFRM_POLICY_ALLOW, XFRM_POLICY_LOCALOK,
+    XFRM_POLICY_OUT, XFRM_POLICY_TYPE_MAIN, XFRM_POLICY_TYPE_SUB,
+    XFRM_SA_DIR_IN, XFRM_SA_DIR_OUT, XFRM_SHARE_ANY,
 };
 
 const AF_INET: u16 = libc::AF_INET as u16;
@@ -827,6 +828,70 @@ fn test_xfrm_policy_add_multiple_templates() {
         &expected.payload,
         NetlinkPayload::InnerMessage(XfrmMessage::AddPolicy(_))
     ));
+
+    let mut buf = Vec::new();
+    expected.emit(&mut buf).unwrap();
+    assert_eq!(buf, raw);
+}
+
+#[test]
+fn test_xfrm_policy_packet_offload_request() {
+    // Real iproute2 request using packet policy offload:
+    //
+    //   ip xfrm policy add src 10.31.0.0/24 dst 10.32.0.0/24 dir out \
+    //       offload packet dev lo
+    //
+    // Loopback does not implement xdo_dev_policy_add, so the kernel
+    // rejected the policy. The request itself was captured on an nlmon
+    // interface and contains the expected XFRM_OFFLOAD_PACKET flag.
+    let raw: Vec<u8> = vec![
+        0xc4, 0x00, 0x00, 0x00, 0x13, 0x00, 0x05, 0x00, 0xbf, 0xcb, 0x1c, 0x6b,
+        0x00, 0x00, 0x00, 0x00, 0x0a, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x1f, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x18, 0x18,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x0c, 0x00, 0x1c, 0x00, 0x01, 0x00, 0x00, 0x00,
+        0x04, 0x00, 0x00, 0x00,
+    ];
+
+    let expected = NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap();
+    assert_eq!(expected.header.length, raw.len() as u32);
+    assert_eq!(expected.header.message_type, 0x13);
+    assert_eq!(expected.header.flags, NLM_F_REQUEST | NLM_F_ACK);
+
+    let NetlinkPayload::InnerMessage(XfrmMessage::AddPolicy(msg)) =
+        &expected.payload
+    else {
+        panic!("expected NEWPOLICY");
+    };
+    assert_eq!(msg.user_policy_info.selector.family, AF_INET);
+    assert_eq!(
+        msg.user_policy_info.selector.saddr.to_ipv4(),
+        Ipv4Addr::new(10, 31, 0, 0)
+    );
+    assert_eq!(
+        msg.user_policy_info.selector.daddr.to_ipv4(),
+        Ipv4Addr::new(10, 32, 0, 0)
+    );
+    assert_eq!(msg.user_policy_info.selector.prefixlen_s, 24);
+    assert_eq!(msg.user_policy_info.selector.prefixlen_d, 24);
+    assert_eq!(msg.user_policy_info.direction, XFRM_POLICY_OUT);
+    assert_eq!(msg.user_policy_info.action, XFRM_POLICY_ALLOW);
+    assert!(msg.nlas.iter().any(|nla| matches!(
+        nla,
+        XfrmAttrs::OffloadDevice(dev)
+            if dev.ifindex == 1 && dev.flags == XFRM_OFFLOAD_PACKET
+    )));
 
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();

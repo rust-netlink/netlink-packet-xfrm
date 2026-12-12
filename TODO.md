@@ -1,9 +1,5 @@
 # TODO
 
-## Real packet tests
-
-- Capture real policy offload messages that use `XFRMA_OFFLOAD_DEV` with the
-  `XFRM_OFFLOAD_PACKET` flag.
 
 ## Missing messages and attributes
 
