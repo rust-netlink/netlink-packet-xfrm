@@ -200,10 +200,10 @@ fn test_xfrm_policy_add_ipv4() {
             },
 
             lifetime_cfg: LifetimeConfig {
-                soft_byte_limit: 0xFFFFFFFFFFFFFFFF,
-                hard_byte_limit: 0xFFFFFFFFFFFFFFFF,
-                soft_packet_limit: 0xFFFFFFFFFFFFFFFF,
-                hard_packet_limit: 0xFFFFFFFFFFFFFFFF,
+                soft_byte_limit: LifetimeConfig::INFINITE,
+                hard_byte_limit: LifetimeConfig::INFINITE,
+                soft_packet_limit: LifetimeConfig::INFINITE,
+                hard_packet_limit: LifetimeConfig::INFINITE,
                 soft_add_expires_seconds: 0,
                 hard_add_expires_seconds: 0,
                 soft_use_expires_seconds: 0,
@@ -382,10 +382,10 @@ fn test_xfrm_policy_add_ipv6() {
             },
 
             lifetime_cfg: LifetimeConfig {
-                soft_byte_limit: 0xFFFFFFFFFFFFFFFF,
-                hard_byte_limit: 0xFFFFFFFFFFFFFFFF,
-                soft_packet_limit: 0xFFFFFFFFFFFFFFFF,
-                hard_packet_limit: 0xFFFFFFFFFFFFFFFF,
+                soft_byte_limit: LifetimeConfig::INFINITE,
+                hard_byte_limit: LifetimeConfig::INFINITE,
+                soft_packet_limit: LifetimeConfig::INFINITE,
+                hard_packet_limit: LifetimeConfig::INFINITE,
                 soft_add_expires_seconds: 0,
                 hard_add_expires_seconds: 0,
                 soft_use_expires_seconds: 0,
