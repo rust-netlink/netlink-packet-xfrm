@@ -97,7 +97,10 @@ pub use self::{
     user_acquire::UserAcquire,
     user_expire::UserExpire,
     user_mapping::UserMapping,
-    user_migrate_state::UserMigrateState,
+    user_migrate_state::{
+        UserMigrateState, XFRM_MIGRATE_STATE_CLEAR_OFFLOAD,
+        XFRM_MIGRATE_STATE_KNOWN_FLAGS, XFRM_MIGRATE_STATE_UPDATE_H2H_SEL,
+    },
     user_polexpire::UserPolicyExpire,
     user_policy_default::{
         UserPolicyDefault, XFRM_USERPOLICY_ACCEPT, XFRM_USERPOLICY_BLOCK,

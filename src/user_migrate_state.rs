@@ -12,6 +12,14 @@ use crate::{
     XFRM_ADDRESS_LEN, XFRM_SELECTOR_LEN, XFRM_USER_SA_ID_LEN,
 };
 
+/// Do not inherit hardware offload from the existing SA.
+pub const XFRM_MIGRATE_STATE_CLEAR_OFFLOAD: u32 = 1;
+/// Derive the new host-to-host selector from the new addresses.
+pub const XFRM_MIGRATE_STATE_UPDATE_H2H_SEL: u32 = 2;
+/// Bitmask of all `XFRM_MIGRATE_STATE_*` flags known by this crate.
+pub const XFRM_MIGRATE_STATE_KNOWN_FLAGS: u32 =
+    XFRM_MIGRATE_STATE_CLEAR_OFFLOAD | XFRM_MIGRATE_STATE_UPDATE_H2H_SEL;
+
 /// Fixed-size payload of `XFRM_MSG_MIGRATE_STATE`.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
@@ -22,6 +30,7 @@ pub struct UserMigrateState {
     pub old_mark: Mark,
     pub new_sel: Selector,
     pub new_reqid: u32,
+    /// Bitmask of `XFRM_MIGRATE_STATE_*` flags.
     pub flags: u32,
     pub new_family: u16,
     pub reserved: u16,

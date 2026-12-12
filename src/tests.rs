@@ -21,10 +21,11 @@ use crate::{
     ReplayEsn, SecurityCtx, Selector, UserMapping, UserPolicyDefault,
     UserPolicyInfo, UserPolicyType, UserSaId, UserTemplate, XfrmAttrs,
     XfrmMessage, IPPROTO_DSTOPTS, IPPROTO_UDP, UDP_ENCAP_ESPINUDP,
-    XFRM_MODE_IPTFS, XFRM_MODE_TRANSPORT, XFRM_MODE_TUNNEL,
-    XFRM_OFFLOAD_PACKET, XFRM_POLICY_ALLOW, XFRM_POLICY_LOCALOK,
-    XFRM_POLICY_OUT, XFRM_POLICY_TYPE_MAIN, XFRM_POLICY_TYPE_SUB,
-    XFRM_SA_DIR_IN, XFRM_SA_DIR_OUT, XFRM_SHARE_ANY,
+    XFRM_MIGRATE_STATE_CLEAR_OFFLOAD, XFRM_MIGRATE_STATE_KNOWN_FLAGS,
+    XFRM_MIGRATE_STATE_UPDATE_H2H_SEL, XFRM_MODE_IPTFS, XFRM_MODE_TRANSPORT,
+    XFRM_MODE_TUNNEL, XFRM_OFFLOAD_PACKET, XFRM_POLICY_ALLOW,
+    XFRM_POLICY_LOCALOK, XFRM_POLICY_OUT, XFRM_POLICY_TYPE_MAIN,
+    XFRM_POLICY_TYPE_SUB, XFRM_SA_DIR_IN, XFRM_SA_DIR_OUT, XFRM_SHARE_ANY,
 };
 
 const AF_INET: u16 = libc::AF_INET as u16;
@@ -2155,7 +2156,7 @@ fn test_xfrm_migrate_state() {
         0x0a, 0x17, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x02, 0x00, 0x20, 0x20, 0x32, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00, 0x04, 0x03, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x04, 0x03, 0x02, 0x01, 0x03, 0x00, 0x00, 0x00,
         0x02, 0x00, 0x00, 0x00, 0x0c, 0x00, 0x15, 0x00, 0x88, 0x77, 0x66, 0x55,
         0xcc, 0xbb, 0xaa, 0x99,
     ];
@@ -2201,7 +2202,14 @@ fn test_xfrm_migrate_state() {
     assert_eq!(msg.user_migrate_state.new_sel.prefixlen_s, 32);
     assert_eq!(msg.user_migrate_state.new_sel.proto, IPPROTO_ESP);
     assert_eq!(msg.user_migrate_state.new_reqid, 0x01020304);
-    assert_eq!(msg.user_migrate_state.flags, 0);
+    assert_eq!(
+        msg.user_migrate_state.flags,
+        XFRM_MIGRATE_STATE_CLEAR_OFFLOAD | XFRM_MIGRATE_STATE_UPDATE_H2H_SEL
+    );
+    assert_eq!(
+        XFRM_MIGRATE_STATE_KNOWN_FLAGS,
+        XFRM_MIGRATE_STATE_CLEAR_OFFLOAD | XFRM_MIGRATE_STATE_UPDATE_H2H_SEL
+    );
     assert_eq!(msg.user_migrate_state.new_family, AF_INET);
     assert_eq!(msg.user_migrate_state.reserved, 0);
     assert!(msg.nlas.contains(&XfrmAttrs::Mark(Mark {
