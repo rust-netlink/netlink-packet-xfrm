@@ -7,11 +7,11 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
+use crate::{AddressBuffer, XfrmAddress, XFRM_ADDRESS_LEN};
 /// UDP or TCP encapsulation parameters.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct EncapTmpl {
+pub struct XfrmEncapTmpl {
     /// Encapsulation type.
     pub encap_type: XfrmEncapType,
     /// Encapsulation source port in host byte order.
@@ -19,7 +19,7 @@ pub struct EncapTmpl {
     /// Encapsulation destination port in host byte order.
     pub encap_dport: u16,
     /// Original address for the encapsulation.
-    pub encap_oa: Address,
+    pub encap_oa: XfrmAddress,
 }
 
 #[derive(
@@ -87,7 +87,7 @@ impl From<XfrmEncapType> for u16 {
     }
 }
 
-impl EncapTmpl {
+impl XfrmEncapTmpl {
     /// Parse encapsulation parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -97,7 +97,7 @@ impl EncapTmpl {
                     size_of::<EncapTmplBuffer>(),
                 )
             })?;
-        let encap_oa = Address::parse(&raw.encap_oa[..])
+        let encap_oa = XfrmAddress::parse(&raw.encap_oa[..])
             .context("failed to parse oa address")?;
         Ok(Self {
             encap_type: XfrmEncapType::from(raw.encap_type),
@@ -108,8 +108,8 @@ impl EncapTmpl {
     }
 }
 
-impl From<&EncapTmpl> for EncapTmplBuffer {
-    fn from(value: &EncapTmpl) -> Self {
+impl From<&XfrmEncapTmpl> for EncapTmplBuffer {
+    fn from(value: &XfrmEncapTmpl) -> Self {
         let mut encap_oa = [0u8; XFRM_ADDRESS_LEN];
         encap_oa
             .copy_from_slice(AddressBuffer::from(&value.encap_oa).as_bytes());
@@ -123,7 +123,7 @@ impl From<&EncapTmpl> for EncapTmplBuffer {
     }
 }
 
-impl Emitable for EncapTmpl {
+impl Emitable for XfrmEncapTmpl {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = EncapTmplBuffer::from(self);
         append_bytes(out, raw.as_bytes());

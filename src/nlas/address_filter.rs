@@ -7,18 +7,18 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
+use crate::{AddressBuffer, XfrmAddress, XFRM_ADDRESS_LEN};
 
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
 /// Source and destination address filter used by dump requests.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct AddressFilter {
+pub struct XfrmAddressFilter {
     /// Source address.
-    pub saddr: Address,
+    pub saddr: XfrmAddress,
     /// Destination address.
-    pub daddr: Address,
+    pub daddr: XfrmAddress,
     /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
     /// Source prefix length.
@@ -47,7 +47,7 @@ pub(crate) struct AddressFilterBuffer {
     dplen: u8,
 }
 
-impl AddressFilter {
+impl XfrmAddressFilter {
     /// Parse an address filter from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -57,9 +57,9 @@ impl AddressFilter {
                     size_of::<AddressFilterBuffer>(),
                 )
             })?;
-        let saddr = Address::parse(&raw.saddr[..])
+        let saddr = XfrmAddress::parse(&raw.saddr[..])
             .context("failed to parse saddr address")?;
-        let daddr = Address::parse(&raw.daddr[..])
+        let daddr = XfrmAddress::parse(&raw.daddr[..])
             .context("failed to parse daddr address")?;
         Ok(Self {
             saddr,
@@ -71,8 +71,8 @@ impl AddressFilter {
     }
 }
 
-impl From<&AddressFilter> for AddressFilterBuffer {
-    fn from(value: &AddressFilter) -> Self {
+impl From<&XfrmAddressFilter> for AddressFilterBuffer {
+    fn from(value: &XfrmAddressFilter) -> Self {
         let mut saddr = [0u8; XFRM_ADDRESS_LEN];
         saddr.copy_from_slice(AddressBuffer::from(&value.saddr).as_bytes());
         let mut daddr = [0u8; XFRM_ADDRESS_LEN];
@@ -87,7 +87,7 @@ impl From<&AddressFilter> for AddressFilterBuffer {
     }
 }
 
-impl Emitable for AddressFilter {
+impl Emitable for XfrmAddressFilter {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = AddressFilterBuffer::from(self);
         append_bytes(out, raw.as_bytes());
@@ -95,7 +95,7 @@ impl Emitable for AddressFilter {
     }
 }
 
-impl AddressFilter {
+impl XfrmAddressFilter {
     fn family(&mut self, addr: &IpAddr) {
         if addr.is_ipv4() {
             self.family = AF_INET;
@@ -106,7 +106,7 @@ impl AddressFilter {
 
     /// Set the source prefix.
     pub fn source_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
-        self.saddr = Address::from_ip(addr);
+        self.saddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
             self.splen = 0;
@@ -118,7 +118,7 @@ impl AddressFilter {
 
     /// Set the destination prefix.
     pub fn destination_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
-        self.daddr = Address::from_ip(addr);
+        self.daddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
             self.dplen = 0;

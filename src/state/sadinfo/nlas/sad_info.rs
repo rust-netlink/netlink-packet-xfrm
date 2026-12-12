@@ -7,7 +7,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// SAD hash table information.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct SadHInfo {
+pub struct XfrmSadHInfo {
     /// Number of hash buckets.
     pub sadhcnt: u32,
     /// Maximum number of hash buckets.
@@ -31,7 +31,7 @@ pub(crate) struct SadHInfoBuffer {
     sadhmcnt: u32,
 }
 
-impl SadHInfo {
+impl XfrmSadHInfo {
     /// Parse SAD hash table information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -48,8 +48,8 @@ impl SadHInfo {
     }
 }
 
-impl From<&SadHInfo> for SadHInfoBuffer {
-    fn from(value: &SadHInfo) -> Self {
+impl From<&XfrmSadHInfo> for SadHInfoBuffer {
+    fn from(value: &XfrmSadHInfo) -> Self {
         Self {
             sadhcnt: value.sadhcnt,
             sadhmcnt: value.sadhmcnt,
@@ -57,7 +57,7 @@ impl From<&SadHInfo> for SadHInfoBuffer {
     }
 }
 
-impl Emitable for SadHInfo {
+impl Emitable for XfrmSadHInfo {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = SadHInfoBuffer::from(self);
         append_bytes(out, raw.as_bytes());

@@ -3,7 +3,8 @@
 #![warn(missing_docs)]
 
 //! The `netlink-packet-xfrm` crate decodes and encodes Linux XFRM netlink
-//! messages into Rust data types.
+//! messages into Rust data types. All public data types use the `Xfrm`
+//! prefix to avoid ambiguity with other netlink protocol crates.
 //!
 //! Messages are grouped by the kernel XFRM object they operate on:
 //!
@@ -15,19 +16,19 @@
 //! XFRM attributes shared by state and policy messages are exposed as
 //! [`XfrmAttribute`]. Unknown attributes are preserved as
 //! [`XfrmAttribute::Other`], and unknown message types are preserved as
-//! [`XfrmMessage::Other`] with an [`OpaqueMessage`] so they can be emitted
+//! [`XfrmMessage::Other`] with an [`XfrmOpaqueMessage`] so they can be emitted
 //! unchanged. Bytes after a message's fixed header are parsed into that
 //! message's attribute list. Netlink message alignment padding is treated as
 //! wire framing and is never exposed as message data. State and policy dump
-//! requests share [`GetDumpMessage`].
+//! requests share [`XfrmGetDumpMessage`].
 //!
 //! # Example
 //!
 //! ```
-//! use netlink_packet_xfrm::{OpaqueMessage, XfrmMessage, XfrmMessageType};
+//! use netlink_packet_xfrm::{XfrmOpaqueMessage, XfrmMessage, XfrmMessageType};
 //!
 //! let message =
-//!     XfrmMessage::Other(OpaqueMessage::new(0xffff, vec![1, 2, 3]));
+//!     XfrmMessage::Other(XfrmOpaqueMessage::new(0xffff, vec![1, 2, 3]));
 //! assert_eq!(message.message_type(), XfrmMessageType::Other(0xffff));
 //! ```
 //!
@@ -66,59 +67,62 @@ mod user_sa_info;
 mod user_spi_info;
 
 pub use self::{
-    address::Address,
-    async_event_id::{AsyncEventId, XfrmAsyncEventFlags},
-    get_dump::GetDumpMessage,
-    id::Id,
-    lifetime::{Lifetime, LifetimeConfig},
-    message::{OpaqueMessage, XfrmMessage},
+    address::XfrmAddress,
+    async_event_id::{XfrmAsyncEventFlags, XfrmAsyncEventId},
+    get_dump::XfrmGetDumpMessage,
+    id::XfrmId,
+    lifetime::{XfrmLifetime, XfrmLifetimeConfig},
+    message::{XfrmMessage, XfrmOpaqueMessage},
     message_type::XfrmMessageType,
     monitor::{
-        AcquireMessage, ExpireMessage, GetAsyncEventMessage, MappingMessage,
-        MigrateMessage, NewAsyncEventMessage, PolicyExpireMessage,
-        ReportMessage,
+        XfrmAcquireMessage, XfrmExpireMessage, XfrmGetAsyncEventMessage,
+        XfrmMappingMessage, XfrmMigrateMessage, XfrmNewAsyncEventMessage,
+        XfrmPolicyExpireMessage, XfrmReportMessage,
     },
     multicast_group::XfrmMulticastGroup,
     nlas::{
-        AddressFilter, Alg, AlgAead, AlgAuth, AlgName, EncapTmpl, Mark, Replay,
-        ReplayEsn, SecurityCtx, UserKmAddress, UserMigrate, UserOffloadDev,
-        UserTemplate, XfrmAttribute, XfrmEncapType, XfrmOffloadFlags,
-        XfrmSaExtraFlags, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi,
-        XFRM_ALG_AEAD_NAME_LEN, XFRM_ALG_AUTH_NAME_LEN, XFRM_ALG_NAME_LEN,
+        XfrmAddressFilter, XfrmAlg, XfrmAlgAead, XfrmAlgAuth, XfrmAlgName,
+        XfrmAttribute, XfrmEncapTmpl, XfrmEncapType, XfrmMark,
+        XfrmOffloadFlags, XfrmReplay, XfrmReplayEsn, XfrmSaExtraFlags,
+        XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi,
+        XfrmUserKmAddress, XfrmUserMigrate, XfrmUserOffloadDev,
+        XfrmUserTemplate, XFRM_ALG_AEAD_NAME_LEN, XFRM_ALG_AUTH_NAME_LEN,
+        XFRM_ALG_NAME_LEN,
     },
     policy::{
-        DefaultMessage, GetSpdInfoMessage, NewSpdInfoMessage,
-        PolicyDelGetMessage, PolicyFlushMessage, PolicyModifyMessage, SpdHInfo,
-        SpdHThresh, SpdInfo, SpdInfoAttrs,
+        XfrmDefaultMessage, XfrmGetSpdInfoMessage, XfrmNewSpdInfoMessage,
+        XfrmPolicyDelGetMessage, XfrmPolicyFlushMessage,
+        XfrmPolicyModifyMessage, XfrmSpdHInfo, XfrmSpdHThresh, XfrmSpdInfo,
+        XfrmSpdInfoAttrs,
     },
     selector::{
-        Selector, IPPROTO_AH, IPPROTO_COMP, IPPROTO_DCCP, IPPROTO_DSTOPTS,
+        XfrmSelector, IPPROTO_AH, IPPROTO_COMP, IPPROTO_DCCP, IPPROTO_DSTOPTS,
         IPPROTO_ESP, IPPROTO_GRE, IPPROTO_ICMP, IPPROTO_ICMPV6, IPPROTO_MH,
         IPPROTO_ROUTING, IPPROTO_SCTP, IPPROTO_TCP, IPPROTO_UDP,
         IPSEC_PROTO_ANY,
     },
     state::{
-        AllocSpiMessage, GetSadInfoMessage, MigrateStateMessage,
-        NewSadInfoMessage, SadHInfo, SadInfoAttrs, StateDelGetMessage,
-        StateFlushMessage, StateModifyMessage,
+        XfrmAllocSpiMessage, XfrmGetSadInfoMessage, XfrmMigrateStateMessage,
+        XfrmNewSadInfoMessage, XfrmSadHInfo, XfrmSadInfoAttrs,
+        XfrmStateDelGetMessage, XfrmStateFlushMessage, XfrmStateModifyMessage,
     },
-    stats::Stats,
-    user_acquire::UserAcquire,
-    user_expire::UserExpire,
-    user_mapping::UserMapping,
-    user_migrate_state::{UserMigrateState, XfrmMigrateStateFlags},
-    user_polexpire::UserPolicyExpire,
-    user_policy_default::{UserPolicyDefault, XfrmUserPolicyDefaultAction},
-    user_policy_id::UserPolicyId,
+    stats::XfrmStats,
+    user_acquire::XfrmUserAcquire,
+    user_expire::XfrmUserExpire,
+    user_mapping::XfrmUserMapping,
+    user_migrate_state::{XfrmMigrateStateFlags, XfrmUserMigrateState},
+    user_polexpire::XfrmUserPolicyExpire,
+    user_policy_default::{XfrmUserPolicyDefault, XfrmUserPolicyDefaultAction},
+    user_policy_id::XfrmUserPolicyId,
     user_policy_info::{
-        UserPolicyInfo, XfrmPolicyAction, XfrmPolicyDirection, XfrmPolicyFlags,
-        XfrmPolicyShare,
+        XfrmPolicyAction, XfrmPolicyDirection, XfrmPolicyFlags,
+        XfrmPolicyShare, XfrmUserPolicyInfo,
     },
-    user_policy_type::{UserPolicyType, XfrmPolicyType},
-    user_report::UserReport,
-    user_sa_id::UserSaId,
-    user_sa_info::{UserSaInfo, XfrmMode, XfrmSaDirection, XfrmStateFlags},
-    user_spi_info::UserSpiInfo,
+    user_policy_type::{XfrmPolicyType, XfrmUserPolicyType},
+    user_report::XfrmUserReport,
+    user_sa_id::XfrmUserSaId,
+    user_sa_info::{XfrmMode, XfrmSaDirection, XfrmStateFlags, XfrmUserSaInfo},
+    user_spi_info::XfrmUserSpiInfo,
 };
 pub(crate) use self::{
     address::{AddressBuffer, XFRM_ADDRESS_LEN},

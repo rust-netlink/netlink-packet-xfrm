@@ -7,7 +7,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// The fixed `xfrm_userpolicy_default` payload.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserPolicyDefault {
+pub struct XfrmUserPolicyDefault {
     /// Default action for inbound traffic.
     pub input: XfrmUserPolicyDefaultAction,
     /// Default action for forwarded traffic.
@@ -75,7 +75,7 @@ impl From<XfrmUserPolicyDefaultAction> for u8 {
     }
 }
 
-impl UserPolicyDefault {
+impl XfrmUserPolicyDefault {
     /// Parse default policy values from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = UserPolicyDefaultBuffer::ref_from_prefix(payload)
@@ -93,8 +93,8 @@ impl UserPolicyDefault {
     }
 }
 
-impl From<&UserPolicyDefault> for UserPolicyDefaultBuffer {
-    fn from(value: &UserPolicyDefault) -> Self {
+impl From<&XfrmUserPolicyDefault> for UserPolicyDefaultBuffer {
+    fn from(value: &XfrmUserPolicyDefault) -> Self {
         Self {
             input: value.input.into(),
             forward: value.forward.into(),
@@ -103,7 +103,7 @@ impl From<&UserPolicyDefault> for UserPolicyDefaultBuffer {
     }
 }
 
-impl Emitable for UserPolicyDefault {
+impl Emitable for XfrmUserPolicyDefault {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserPolicyDefaultBuffer::from(self);
         append_bytes(out, raw.as_bytes());

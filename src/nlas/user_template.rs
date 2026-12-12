@@ -8,7 +8,7 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    Address, AddressBuffer, Id, IdBuffer, XfrmMode, XfrmPolicyShare,
+    AddressBuffer, IdBuffer, XfrmAddress, XfrmId, XfrmMode, XfrmPolicyShare,
     XFRM_ADDRESS_LEN, XFRM_ID_LEN,
 };
 
@@ -17,13 +17,13 @@ const AF_INET6: u16 = libc::AF_INET6 as u16;
 /// An `XFRMA_TMPL` policy template.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
-pub struct UserTemplate {
+pub struct XfrmUserTemplate {
     /// Template state identifier.
-    pub id: Id,
+    pub id: XfrmId,
     /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
     /// Template source address.
-    pub saddr: Address,
+    pub saddr: XfrmAddress,
     /// Replay request ID.
     pub reqid: u32,
     /// XFRM mode.
@@ -69,12 +69,12 @@ pub(crate) struct UserTemplateBuffer {
     calgos: u32,
 }
 
-impl Default for UserTemplate {
+impl Default for XfrmUserTemplate {
     fn default() -> Self {
-        UserTemplate {
-            id: Id::default(),
+        XfrmUserTemplate {
+            id: XfrmId::default(),
             family: 0,
-            saddr: Address::default(),
+            saddr: XfrmAddress::default(),
             reqid: 0,
             mode: XfrmMode::Transport,
             share: XfrmPolicyShare::Any,
@@ -86,7 +86,7 @@ impl Default for UserTemplate {
     }
 }
 
-impl UserTemplate {
+impl XfrmUserTemplate {
     /// Parse a policy template from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -96,10 +96,10 @@ impl UserTemplate {
                     size_of::<UserTemplateBuffer>(),
                 )
             })?;
-        let id = Id::parse(&raw.id[..])
-            .context("failed to parse Id in UserTemplate")?;
-        let saddr = Address::parse(&raw.saddr[..])
-            .context("failed to parse Address in UserTemplate")?;
+        let id = XfrmId::parse(&raw.id[..])
+            .context("failed to parse XfrmId in XfrmUserTemplate")?;
+        let saddr = XfrmAddress::parse(&raw.saddr[..])
+            .context("failed to parse XfrmAddress in XfrmUserTemplate")?;
         Ok(Self {
             id,
             family: raw.family,
@@ -115,8 +115,8 @@ impl UserTemplate {
     }
 }
 
-impl From<&UserTemplate> for UserTemplateBuffer {
-    fn from(value: &UserTemplate) -> Self {
+impl From<&XfrmUserTemplate> for UserTemplateBuffer {
+    fn from(value: &XfrmUserTemplate) -> Self {
         let mut id = [0u8; XFRM_ID_LEN];
         id.copy_from_slice(IdBuffer::from(&value.id).as_bytes());
         let mut saddr = [0u8; XFRM_ADDRESS_LEN];
@@ -138,7 +138,7 @@ impl From<&UserTemplate> for UserTemplateBuffer {
     }
 }
 
-impl Emitable for UserTemplate {
+impl Emitable for XfrmUserTemplate {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserTemplateBuffer::from(self);
         append_bytes(out, raw.as_bytes());
@@ -146,7 +146,7 @@ impl Emitable for UserTemplate {
     }
 }
 
-impl UserTemplate {
+impl XfrmUserTemplate {
     fn family(&mut self, addr: &IpAddr) {
         if addr.is_ipv4() {
             self.family = AF_INET;
@@ -160,7 +160,7 @@ impl UserTemplate {
     /// the address. The source and destination addresses
     /// should be the same type.
     pub fn source(&mut self, addr: &IpAddr) {
-        self.saddr = Address::from_ip(addr);
+        self.saddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }
 
@@ -169,7 +169,7 @@ impl UserTemplate {
     /// the address. The source and destination addresses
     /// should be the same type.
     pub fn destination(&mut self, addr: &IpAddr) {
-        self.id.daddr = Address::from_ip(addr);
+        self.id.daddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }
 

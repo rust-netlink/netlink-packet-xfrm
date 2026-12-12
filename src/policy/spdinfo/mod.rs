@@ -4,6 +4,6 @@ mod message;
 mod nlas;
 
 pub use self::{
-    message::{GetSpdInfoMessage, NewSpdInfoMessage},
-    nlas::{SpdHInfo, SpdHThresh, SpdInfo, SpdInfoAttrs},
+    message::{XfrmGetSpdInfoMessage, XfrmNewSpdInfoMessage},
+    nlas::{XfrmSpdHInfo, XfrmSpdHThresh, XfrmSpdInfo, XfrmSpdInfoAttrs},
 };

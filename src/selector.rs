@@ -8,7 +8,7 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Address, XFRM_ADDRESS_LEN};
+use crate::{XfrmAddress, XFRM_ADDRESS_LEN};
 
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
@@ -49,11 +49,11 @@ pub const IPSEC_PROTO_ANY: u8 = u8::MAX;
 /// byte order is performed when the value is emitted.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default, Hash)]
 #[non_exhaustive]
-pub struct Selector {
+pub struct XfrmSelector {
     /// Destination address.
-    pub daddr: Address,
+    pub daddr: XfrmAddress,
     /// Source address.
-    pub saddr: Address,
+    pub saddr: XfrmAddress,
     /// Destination port in host byte order.
     pub dport: u16,
     /// Destination port mask in host byte order.
@@ -106,7 +106,7 @@ pub(crate) struct SelectorBuffer {
     user: u32,
 }
 
-impl Selector {
+impl XfrmSelector {
     /// Parse this value from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -116,10 +116,10 @@ impl Selector {
                     size_of::<SelectorBuffer>(),
                 )
             })?;
-        let daddr =
-            Address::parse(&raw.daddr[..]).context("failed to parse daddr")?;
-        let saddr =
-            Address::parse(&raw.saddr[..]).context("failed to parse saddr")?;
+        let daddr = XfrmAddress::parse(&raw.daddr[..])
+            .context("failed to parse daddr")?;
+        let saddr = XfrmAddress::parse(&raw.saddr[..])
+            .context("failed to parse saddr")?;
         Ok(Self {
             daddr,
             saddr,
@@ -137,8 +137,8 @@ impl Selector {
     }
 }
 
-impl From<&Selector> for SelectorBuffer {
-    fn from(value: &Selector) -> Self {
+impl From<&XfrmSelector> for SelectorBuffer {
+    fn from(value: &XfrmSelector) -> Self {
         Self {
             daddr: value.daddr.addr,
             saddr: value.saddr.addr,
@@ -157,7 +157,7 @@ impl From<&Selector> for SelectorBuffer {
     }
 }
 
-impl Emitable for Selector {
+impl Emitable for XfrmSelector {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = SelectorBuffer::from(self);
         append_bytes(out, raw.as_bytes());
@@ -165,7 +165,7 @@ impl Emitable for Selector {
     }
 }
 
-impl Selector {
+impl XfrmSelector {
     /// Create a selector from a source and destination prefix.
     ///
     /// Both addresses must use the same address family. The family and
@@ -242,7 +242,7 @@ impl Selector {
 
     /// Set the source prefix.
     pub fn source_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
-        self.saddr = Address::from_ip(addr);
+        self.saddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
             self.prefixlen_s = 0;
@@ -254,7 +254,7 @@ impl Selector {
 
     /// Set the destination prefix.
     pub fn destination_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
-        self.daddr = Address::from_ip(addr);
+        self.daddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
             self.prefixlen_d = 0;

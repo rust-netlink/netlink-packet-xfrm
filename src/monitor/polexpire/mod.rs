@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::PolicyExpireMessage;
+pub use self::message::XfrmPolicyExpireMessage;

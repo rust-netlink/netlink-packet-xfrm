@@ -7,7 +7,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// XFRM replay and integrity statistics.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct Stats {
+pub struct XfrmStats {
     /// Replay window size.
     pub replay_window: u32,
     /// Number of replayed packets.
@@ -36,7 +36,7 @@ pub(crate) struct StatsBuffer {
     integrity_failed: u32,
 }
 
-impl Stats {
+impl XfrmStats {
     /// Parse statistics from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = StatsBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -53,8 +53,8 @@ impl Stats {
     }
 }
 
-impl From<&Stats> for StatsBuffer {
-    fn from(value: &Stats) -> Self {
+impl From<&XfrmStats> for StatsBuffer {
+    fn from(value: &XfrmStats) -> Self {
         Self {
             replay_window: value.replay_window,
             replay: value.replay,
@@ -63,7 +63,7 @@ impl From<&Stats> for StatsBuffer {
     }
 }
 
-impl Emitable for Stats {
+impl Emitable for XfrmStats {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = StatsBuffer::from(self);
         append_bytes(out, raw.as_bytes());

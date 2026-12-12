@@ -7,15 +7,15 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
+use crate::{AddressBuffer, XfrmAddress, XFRM_ADDRESS_LEN};
 /// Key manager local and remote addresses.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserKmAddress {
+pub struct XfrmUserKmAddress {
     /// Local address.
-    pub local: Address,
+    pub local: XfrmAddress,
     /// Remote address.
-    pub remote: Address,
+    pub remote: XfrmAddress,
     /// Reserved field.
     pub reserved: u32,
     /// Address family (`AF_INET` or `AF_INET6`).
@@ -42,7 +42,7 @@ pub(crate) struct UserKmAddressBuffer {
     padding: [u8; 2],
 }
 
-impl UserKmAddress {
+impl XfrmUserKmAddress {
     /// Parse key manager addresses from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -52,9 +52,9 @@ impl UserKmAddress {
                     size_of::<UserKmAddressBuffer>(),
                 )
             })?;
-        let local = Address::parse(&raw.local[..])
+        let local = XfrmAddress::parse(&raw.local[..])
             .context("failed to parse local address")?;
-        let remote = Address::parse(&raw.remote[..])
+        let remote = XfrmAddress::parse(&raw.remote[..])
             .context("failed to parse remote address")?;
         Ok(Self {
             local,
@@ -65,8 +65,8 @@ impl UserKmAddress {
     }
 }
 
-impl From<&UserKmAddress> for UserKmAddressBuffer {
-    fn from(value: &UserKmAddress) -> Self {
+impl From<&XfrmUserKmAddress> for UserKmAddressBuffer {
+    fn from(value: &XfrmUserKmAddress) -> Self {
         let mut local = [0u8; XFRM_ADDRESS_LEN];
         local.copy_from_slice(AddressBuffer::from(&value.local).as_bytes());
         let mut remote = [0u8; XFRM_ADDRESS_LEN];
@@ -81,7 +81,7 @@ impl From<&UserKmAddress> for UserKmAddressBuffer {
     }
 }
 
-impl Emitable for UserKmAddress {
+impl Emitable for XfrmUserKmAddress {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserKmAddressBuffer::from(self);
         append_bytes(out, raw.as_bytes());

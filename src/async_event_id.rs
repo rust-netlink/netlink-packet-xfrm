@@ -9,17 +9,17 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    Address, AddressBuffer, UserSaId, UserSaIdBuffer, XFRM_ADDRESS_LEN,
+    AddressBuffer, UserSaIdBuffer, XfrmAddress, XfrmUserSaId, XFRM_ADDRESS_LEN,
     XFRM_USER_SA_ID_LEN,
 };
 /// Identity of an XFRM async event.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct AsyncEventId {
+pub struct XfrmAsyncEventId {
     /// Security association identifier.
-    pub sa_id: UserSaId,
+    pub sa_id: XfrmUserSaId,
     /// Source address.
-    pub saddr: Address,
+    pub saddr: XfrmAddress,
     /// Async event flags.
     pub flags: XfrmAsyncEventFlags,
     /// Replay request ID.
@@ -71,7 +71,7 @@ bitflags! {
     }
 }
 
-impl AsyncEventId {
+impl XfrmAsyncEventId {
     /// Parse an async event identity from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -81,10 +81,10 @@ impl AsyncEventId {
                     size_of::<AsyncEventIdBuffer>(),
                 )
             })?;
-        let sa_id =
-            UserSaId::parse(&raw.sa_id[..]).context("failed to parse sa_id")?;
-        let saddr =
-            Address::parse(&raw.saddr[..]).context("failed to parse saddr")?;
+        let sa_id = XfrmUserSaId::parse(&raw.sa_id[..])
+            .context("failed to parse sa_id")?;
+        let saddr = XfrmAddress::parse(&raw.saddr[..])
+            .context("failed to parse saddr")?;
         Ok(Self {
             sa_id,
             saddr,
@@ -94,8 +94,8 @@ impl AsyncEventId {
     }
 }
 
-impl From<&AsyncEventId> for AsyncEventIdBuffer {
-    fn from(value: &AsyncEventId) -> Self {
+impl From<&XfrmAsyncEventId> for AsyncEventIdBuffer {
+    fn from(value: &XfrmAsyncEventId) -> Self {
         let mut sa_id = [0u8; XFRM_USER_SA_ID_LEN];
         sa_id.copy_from_slice(UserSaIdBuffer::from(&value.sa_id).as_bytes());
         let mut saddr = [0u8; XFRM_ADDRESS_LEN];
@@ -109,7 +109,7 @@ impl From<&AsyncEventId> for AsyncEventIdBuffer {
     }
 }
 
-impl Emitable for AsyncEventId {
+impl Emitable for XfrmAsyncEventId {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = AsyncEventIdBuffer::from(self);
         append_bytes(out, raw.as_bytes());

@@ -7,13 +7,15 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{UserPolicyInfo, UserPolicyInfoBuffer, XFRM_USER_POLICY_INFO_LEN};
+use crate::{
+    UserPolicyInfoBuffer, XfrmUserPolicyInfo, XFRM_USER_POLICY_INFO_LEN,
+};
 /// The fixed `xfrm_user_polexpire` payload of a policy expire notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserPolicyExpire {
+pub struct XfrmUserPolicyExpire {
     /// The expired policy.
-    pub pol: UserPolicyInfo,
+    pub pol: XfrmUserPolicyInfo,
     /// Non-zero for a hard expiration, zero for a soft expiration.
     pub hard: u8,
 }
@@ -36,7 +38,7 @@ pub(crate) struct UserPolicyExpireBuffer {
     padding: [u8; 7],
 }
 
-impl UserPolicyExpire {
+impl XfrmUserPolicyExpire {
     /// Parse policy expiration information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = UserPolicyExpireBuffer::ref_from_prefix(payload)
@@ -46,7 +48,7 @@ impl UserPolicyExpire {
                     size_of::<UserPolicyExpireBuffer>(),
                 )
             })?;
-        let pol = UserPolicyInfo::parse(&raw.pol[..])
+        let pol = XfrmUserPolicyInfo::parse(&raw.pol[..])
             .context("failed to parse user policy info")?;
         Ok(Self {
             pol,
@@ -55,8 +57,8 @@ impl UserPolicyExpire {
     }
 }
 
-impl From<&UserPolicyExpire> for UserPolicyExpireBuffer {
-    fn from(value: &UserPolicyExpire) -> Self {
+impl From<&XfrmUserPolicyExpire> for UserPolicyExpireBuffer {
+    fn from(value: &XfrmUserPolicyExpire) -> Self {
         let mut pol = [0u8; XFRM_USER_POLICY_INFO_LEN];
         pol.copy_from_slice(UserPolicyInfoBuffer::from(&value.pol).as_bytes());
         Self {
@@ -67,7 +69,7 @@ impl From<&UserPolicyExpire> for UserPolicyExpireBuffer {
     }
 }
 
-impl Emitable for UserPolicyExpire {
+impl Emitable for XfrmUserPolicyExpire {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserPolicyExpireBuffer::from(self);
         append_bytes(out, raw.as_bytes());

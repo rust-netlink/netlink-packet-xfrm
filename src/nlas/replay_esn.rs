@@ -10,7 +10,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// Extended sequence number replay window state.
 #[derive(Debug, Clone, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct ReplayEsn {
+pub struct XfrmReplayEsn {
     /// Length of the replay bitmap in bits.
     pub bmp_len: u32,
     /// Highest received sequence number.
@@ -48,7 +48,7 @@ pub(crate) struct ReplayEsnBuffer {
     replay_window: u32,
 }
 
-impl ReplayEsn {
+impl XfrmReplayEsn {
     /// Parse extended replay state from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, bmp) =
@@ -80,8 +80,8 @@ impl ReplayEsn {
     }
 }
 
-impl From<&ReplayEsn> for ReplayEsnBuffer {
-    fn from(value: &ReplayEsn) -> Self {
+impl From<&XfrmReplayEsn> for ReplayEsnBuffer {
+    fn from(value: &XfrmReplayEsn) -> Self {
         Self {
             bmp_len: value.bmp_len,
             oseq: value.oseq,
@@ -93,7 +93,7 @@ impl From<&ReplayEsn> for ReplayEsnBuffer {
     }
 }
 
-impl Emitable for ReplayEsn {
+impl Emitable for XfrmReplayEsn {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = ReplayEsnBuffer::from(self);
         let _header_len = size_of::<ReplayEsnBuffer>();

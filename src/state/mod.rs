@@ -8,12 +8,15 @@ mod modify;
 mod sadinfo;
 
 pub use self::{
-    allocspi::AllocSpiMessage,
-    delget::StateDelGetMessage,
-    flush::StateFlushMessage,
-    migrate_state::MigrateStateMessage,
-    modify::StateModifyMessage,
-    sadinfo::{GetSadInfoMessage, NewSadInfoMessage, SadHInfo, SadInfoAttrs},
+    allocspi::XfrmAllocSpiMessage,
+    delget::XfrmStateDelGetMessage,
+    flush::XfrmStateFlushMessage,
+    migrate_state::XfrmMigrateStateMessage,
+    modify::XfrmStateModifyMessage,
+    sadinfo::{
+        XfrmGetSadInfoMessage, XfrmNewSadInfoMessage, XfrmSadHInfo,
+        XfrmSadInfoAttrs,
+    },
 };
 
 #[cfg(test)]

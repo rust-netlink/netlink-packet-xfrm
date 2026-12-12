@@ -1,6 +1,7 @@
 # netlink-packet-xfrm
 
-Rust crate for Linux XFRM netlink packet types.
+Rust crate for Linux XFRM netlink packet types. All public data types use
+the `Xfrm` prefix to avoid ambiguity with other netlink protocol crates.
 
 The crate decodes and encodes the messages used by `ip xfrm`:
 

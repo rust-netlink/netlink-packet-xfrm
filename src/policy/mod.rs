@@ -7,13 +7,13 @@ mod modify;
 mod spdinfo;
 
 pub use self::{
-    default::DefaultMessage,
-    delget::PolicyDelGetMessage,
-    flush::PolicyFlushMessage,
-    modify::PolicyModifyMessage,
+    default::XfrmDefaultMessage,
+    delget::XfrmPolicyDelGetMessage,
+    flush::XfrmPolicyFlushMessage,
+    modify::XfrmPolicyModifyMessage,
     spdinfo::{
-        GetSpdInfoMessage, NewSpdInfoMessage, SpdHInfo, SpdHThresh, SpdInfo,
-        SpdInfoAttrs,
+        XfrmGetSpdInfoMessage, XfrmNewSpdInfoMessage, XfrmSpdHInfo,
+        XfrmSpdHThresh, XfrmSpdInfo, XfrmSpdInfoAttrs,
     },
 };
 

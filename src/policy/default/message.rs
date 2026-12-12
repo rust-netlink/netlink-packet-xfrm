@@ -8,21 +8,21 @@ use netlink_packet_core::{
 
 use crate::{
     append_nlmsg_padding, nlas::VecXfrmAttribute, split_fixed_with_padding,
-    UserPolicyDefault, UserPolicyDefaultBuffer, XfrmAttribute,
+    UserPolicyDefaultBuffer, XfrmAttribute, XfrmUserPolicyDefault,
 };
 /// An `XFRM_MSG_SETDEFAULT` or `XFRM_MSG_GETDEFAULT` request or response.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct DefaultMessage {
+pub struct XfrmDefaultMessage {
     /// Default policy values.
-    pub user_policy: UserPolicyDefault,
+    pub user_policy: XfrmUserPolicyDefault,
     /// Additional attributes.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl DefaultMessage {
+impl XfrmDefaultMessage {
     /// Create a default policy message from the policy values.
-    pub fn new(user_policy: UserPolicyDefault) -> Self {
+    pub fn new(user_policy: XfrmUserPolicyDefault) -> Self {
         Self {
             user_policy,
             nlas: Vec::new(),
@@ -30,7 +30,7 @@ impl DefaultMessage {
     }
 }
 
-impl Emitable for DefaultMessage {
+impl Emitable for XfrmDefaultMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let header_len = size_of::<UserPolicyDefaultBuffer>();
         self.user_policy.emit(out)?;
@@ -40,11 +40,11 @@ impl Emitable for DefaultMessage {
     }
 }
 
-impl Parseable<[u8]> for DefaultMessage {
+impl Parseable<[u8]> for XfrmDefaultMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserPolicyDefaultBuffer>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
-        let user_policy = UserPolicyDefault::parse(header)
+        let user_policy = XfrmUserPolicyDefault::parse(header)
             .context("failed to parse policy default message user policy")?;
         Ok(Self {
             user_policy,

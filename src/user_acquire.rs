@@ -8,22 +8,22 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    Address, AddressBuffer, Id, IdBuffer, Selector, SelectorBuffer,
-    UserPolicyInfo, UserPolicyInfoBuffer, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
+    AddressBuffer, IdBuffer, SelectorBuffer, UserPolicyInfoBuffer, XfrmAddress,
+    XfrmId, XfrmSelector, XfrmUserPolicyInfo, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
     XFRM_SELECTOR_LEN, XFRM_USER_POLICY_INFO_LEN,
 };
 /// The fixed `xfrm_user_acquire` payload of an acquire notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserAcquire {
+pub struct XfrmUserAcquire {
     /// State identifier the kernel wants to acquire.
-    pub id: Id,
+    pub id: XfrmId,
     /// Source address.
-    pub saddr: Address,
+    pub saddr: XfrmAddress,
     /// Selector of the triggering packet.
-    pub selector: Selector,
+    pub selector: XfrmSelector,
     /// Policy that triggered the acquire.
-    pub policy: UserPolicyInfo,
+    pub policy: XfrmUserPolicyInfo,
     /// Allowed authentication algorithms.
     pub aalgos: u32,
     /// Allowed encryption algorithms.
@@ -57,7 +57,7 @@ pub(crate) struct UserAcquireBuffer {
     seq: u32,
 }
 
-impl UserAcquire {
+impl XfrmUserAcquire {
     /// Parse acquire information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -67,12 +67,12 @@ impl UserAcquire {
                     size_of::<UserAcquireBuffer>(),
                 )
             })?;
-        let id = Id::parse(&raw.id[..]).context("failed to parse id")?;
-        let saddr =
-            Address::parse(&raw.saddr[..]).context("failed to parse saddr")?;
-        let selector = Selector::parse(&raw.selector[..])
+        let id = XfrmId::parse(&raw.id[..]).context("failed to parse id")?;
+        let saddr = XfrmAddress::parse(&raw.saddr[..])
+            .context("failed to parse saddr")?;
+        let selector = XfrmSelector::parse(&raw.selector[..])
             .context("failed to parse selector")?;
-        let policy = UserPolicyInfo::parse(&raw.policy[..])
+        let policy = XfrmUserPolicyInfo::parse(&raw.policy[..])
             .context("failed to parse policy")?;
         Ok(Self {
             id,
@@ -87,8 +87,8 @@ impl UserAcquire {
     }
 }
 
-impl From<&UserAcquire> for UserAcquireBuffer {
-    fn from(value: &UserAcquire) -> Self {
+impl From<&XfrmUserAcquire> for UserAcquireBuffer {
+    fn from(value: &XfrmUserAcquire) -> Self {
         let mut id = [0u8; XFRM_ID_LEN];
         id.copy_from_slice(IdBuffer::from(&value.id).as_bytes());
         let mut saddr = [0u8; XFRM_ADDRESS_LEN];
@@ -113,7 +113,7 @@ impl From<&UserAcquire> for UserAcquireBuffer {
     }
 }
 
-impl Emitable for UserAcquire {
+impl Emitable for XfrmUserAcquire {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserAcquireBuffer::from(self);
         append_bytes(out, raw.as_bytes());

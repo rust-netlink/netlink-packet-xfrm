@@ -15,19 +15,19 @@ use crate::{nlas::VecXfrmAttribute, XfrmAttribute};
 /// attributes used to filter the dump.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct GetDumpMessage {
+pub struct XfrmGetDumpMessage {
     /// Attributes filtering the dump request.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl Emitable for GetDumpMessage {
+impl Emitable for XfrmGetDumpMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         self.nlas.as_slice().emit(out)?;
         Ok(())
     }
 }
 
-impl Parseable<[u8]> for GetDumpMessage {
+impl Parseable<[u8]> for XfrmGetDumpMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         Ok(Self {
             nlas: VecXfrmAttribute::parse(buf)

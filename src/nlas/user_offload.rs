@@ -8,7 +8,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// An `XFRMA_OFFLOAD_DEV` offload device attribute.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserOffloadDev {
+pub struct XfrmUserOffloadDev {
     /// Interface index of the offload device.
     pub ifindex: i32,
     /// Offload flags.
@@ -55,7 +55,7 @@ bitflags! {
     }
 }
 
-impl UserOffloadDev {
+impl XfrmUserOffloadDev {
     /// Parse offload device parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -72,8 +72,8 @@ impl UserOffloadDev {
     }
 }
 
-impl From<&UserOffloadDev> for UserOffloadDevBuffer {
-    fn from(value: &UserOffloadDev) -> Self {
+impl From<&XfrmUserOffloadDev> for UserOffloadDevBuffer {
+    fn from(value: &XfrmUserOffloadDev) -> Self {
         Self {
             ifindex: value.ifindex,
             flags: value.flags.bits(),
@@ -82,7 +82,7 @@ impl From<&UserOffloadDev> for UserOffloadDevBuffer {
     }
 }
 
-impl Emitable for UserOffloadDev {
+impl Emitable for XfrmUserOffloadDev {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserOffloadDevBuffer::from(self);
         append_bytes(out, raw.as_bytes());

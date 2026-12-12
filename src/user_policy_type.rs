@@ -7,7 +7,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// An `XFRMA_POLICY_TYPE` policy type attribute.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserPolicyType {
+pub struct XfrmUserPolicyType {
     /// Policy type.
     pub ptype: XfrmPolicyType,
     /// Reserved field.
@@ -77,7 +77,7 @@ impl From<XfrmPolicyType> for u8 {
     }
 }
 
-impl UserPolicyType {
+impl XfrmUserPolicyType {
     /// Parse a policy type from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -95,8 +95,8 @@ impl UserPolicyType {
     }
 }
 
-impl From<&UserPolicyType> for UserPolicyTypeBuffer {
-    fn from(value: &UserPolicyType) -> Self {
+impl From<&XfrmUserPolicyType> for UserPolicyTypeBuffer {
+    fn from(value: &XfrmUserPolicyType) -> Self {
         Self {
             ptype: value.ptype.into(),
             padding1: [0; 1],
@@ -107,7 +107,7 @@ impl From<&UserPolicyType> for UserPolicyTypeBuffer {
     }
 }
 
-impl Emitable for UserPolicyType {
+impl Emitable for XfrmUserPolicyType {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserPolicyTypeBuffer::from(self);
         append_bytes(out, raw.as_bytes());

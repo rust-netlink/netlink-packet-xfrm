@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::NewAsyncEventMessage;
+pub use self::message::XfrmNewAsyncEventMessage;

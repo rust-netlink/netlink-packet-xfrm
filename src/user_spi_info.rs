@@ -7,15 +7,15 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{UserSaInfo, UserSaInfoBuffer, XFRM_USER_SA_INFO_LEN};
+use crate::{UserSaInfoBuffer, XfrmUserSaInfo, XFRM_USER_SA_INFO_LEN};
 
 const IPPROTO_COMP: u8 = libc::IPPROTO_COMP as u8;
 /// The fixed `xfrm_userspi_info` payload of an SPI allocation request.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
-pub struct UserSpiInfo {
+pub struct XfrmUserSpiInfo {
     /// Security association description.
-    pub info: UserSaInfo,
+    pub info: XfrmUserSaInfo,
     /// Minimum SPI to allocate.
     pub min: u32,
     /// Maximum SPI to allocate.
@@ -40,18 +40,18 @@ pub(crate) struct UserSpiInfoBuffer {
     max: u32,
 }
 
-impl Default for UserSpiInfo {
+impl Default for XfrmUserSpiInfo {
     // Set the same default ranges as iproute2
     fn default() -> Self {
-        UserSpiInfo {
-            info: UserSaInfo::default(),
+        XfrmUserSpiInfo {
+            info: XfrmUserSaInfo::default(),
             min: 0x100,
             max: 0x0fffffff,
         }
     }
 }
 
-impl UserSpiInfo {
+impl XfrmUserSpiInfo {
     /// Parse SPI allocation parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -61,7 +61,7 @@ impl UserSpiInfo {
                     size_of::<UserSpiInfoBuffer>(),
                 )
             })?;
-        let info = UserSaInfo::parse(&raw.info[..])
+        let info = XfrmUserSaInfo::parse(&raw.info[..])
             .context("failed to parse user sa info")?;
         Ok(Self {
             info,
@@ -71,8 +71,8 @@ impl UserSpiInfo {
     }
 }
 
-impl From<&UserSpiInfo> for UserSpiInfoBuffer {
-    fn from(value: &UserSpiInfo) -> Self {
+impl From<&XfrmUserSpiInfo> for UserSpiInfoBuffer {
+    fn from(value: &XfrmUserSpiInfo) -> Self {
         let mut info = [0u8; XFRM_USER_SA_INFO_LEN];
         info.copy_from_slice(UserSaInfoBuffer::from(&value.info).as_bytes());
         Self {
@@ -83,7 +83,7 @@ impl From<&UserSpiInfo> for UserSpiInfoBuffer {
     }
 }
 
-impl Emitable for UserSpiInfo {
+impl Emitable for XfrmUserSpiInfo {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserSpiInfoBuffer::from(self);
         append_bytes(out, raw.as_bytes());
@@ -91,7 +91,7 @@ impl Emitable for UserSpiInfo {
     }
 }
 
-impl UserSpiInfo {
+impl XfrmUserSpiInfo {
     /// Set the IPsec protocol and adjust the SPI range for compression.
     pub fn protocol(&mut self, protocol: u8) {
         self.info.id.proto = protocol;

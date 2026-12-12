@@ -30,8 +30,10 @@ fn test_xfrm_state_dump_request() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetDumpSa(GetDumpMessage {
-            nlas: vec![XfrmAttribute::AddressFilter(AddressFilter::default())],
+        XfrmMessage::GetDumpSa(XfrmGetDumpMessage {
+            nlas: vec![XfrmAttribute::AddressFilter(
+                XfrmAddressFilter::default(),
+            )],
         })
         .into(),
     );
@@ -338,7 +340,7 @@ fn test_xfrm_state_add_all_supported_attrs() {
             assert_eq!(msg.nlas.len(), 10);
             assert!(msg.nlas.iter().any(|nla| matches!(
                 nla,
-                XfrmAttribute::AuthenticationAlgTrunc(AlgAuth {
+                XfrmAttribute::AuthenticationAlgTrunc(XfrmAlgAuth {
                     alg_key_len: 256,
                     alg_trunc_len: 128,
                     ..
@@ -346,22 +348,22 @@ fn test_xfrm_state_add_all_supported_attrs() {
             )));
             assert!(msg.nlas.iter().any(|nla| matches!(
                 nla,
-                XfrmAttribute::EncryptionAlg(Alg {
+                XfrmAttribute::EncryptionAlg(XfrmAlg {
                     alg_key_len: 128,
                     ..
                 })
             )));
             assert!(msg.nlas.contains(&XfrmAttribute::EncapsulationTemplate(
-                EncapTmpl {
+                XfrmEncapTmpl {
                     encap_type: XfrmEncapType::UdpEspInUdp,
                     encap_sport: 4500,
                     encap_dport: 4500,
-                    encap_oa: Address::default(),
+                    encap_oa: XfrmAddress::default(),
                 }
             )));
             assert!(msg.nlas.iter().any(|nla| matches!(
                 nla,
-                XfrmAttribute::ReplayStateEsn(ReplayEsn {
+                XfrmAttribute::ReplayStateEsn(XfrmReplayEsn {
                     bmp_len: 1,
                     replay_window: 32,
                     ..
@@ -370,7 +372,7 @@ fn test_xfrm_state_add_all_supported_attrs() {
             assert!(msg.nlas.contains(&XfrmAttribute::ExtraFlags(
                 XfrmSaExtraFlags::DontEncapDscp
             )));
-            assert!(msg.nlas.contains(&XfrmAttribute::Mark(Mark {
+            assert!(msg.nlas.contains(&XfrmAttribute::Mark(XfrmMark {
                 value: 8,
                 mask: 0xffff,
             })));
@@ -567,7 +569,7 @@ fn test_xfrm_state_flush() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::FlushSa(StateFlushMessage::new(0x32)).into(),
+        XfrmMessage::FlushSa(XfrmStateFlushMessage::new(0x32)).into(),
     );
 
     assert_eq!(
@@ -604,7 +606,7 @@ fn test_xfrm_state_get_sad_info() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetSadInfo(GetSadInfoMessage::new(0xffff_ffff)).into(),
+        XfrmMessage::GetSadInfo(XfrmGetSadInfoMessage::new(0xffff_ffff)).into(),
     );
 
     assert_eq!(
@@ -636,11 +638,11 @@ fn test_xfrm_state_new_sad_info() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::NewSadInfo(NewSadInfoMessage {
+        XfrmMessage::NewSadInfo(XfrmNewSadInfoMessage {
             flags: 0xffff_ffff,
             nlas: vec![
-                SadInfoAttrs::SadCount(1),
-                SadInfoAttrs::SadHInfo(SadHInfo {
+                XfrmSadInfoAttrs::SadCount(1),
+                XfrmSadInfoAttrs::SadHInfo(XfrmSadHInfo {
                     sadhcnt: 8,
                     sadhmcnt: 1_048_576,
                 }),
@@ -810,7 +812,7 @@ fn test_xfrm_migrate_state() {
     );
     assert_eq!(msg.user_migrate_state.new_family, AF_INET);
     assert_eq!(msg.user_migrate_state.reserved, 0);
-    assert!(msg.nlas.contains(&XfrmAttribute::Mark(Mark {
+    assert!(msg.nlas.contains(&XfrmAttribute::Mark(XfrmMark {
         value: 0x55667788,
         mask: 0x99aabbcc,
     })));

@@ -7,7 +7,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// Replay window state.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct Replay {
+pub struct XfrmReplay {
     /// Highest received sequence number.
     pub oseq: u32,
     /// Sequence number of the next expected packet.
@@ -34,7 +34,7 @@ pub(crate) struct ReplayBuffer {
     bitmap: u32,
 }
 
-impl Replay {
+impl XfrmReplay {
     /// Parse replay state from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -52,8 +52,8 @@ impl Replay {
     }
 }
 
-impl From<&Replay> for ReplayBuffer {
-    fn from(value: &Replay) -> Self {
+impl From<&XfrmReplay> for ReplayBuffer {
+    fn from(value: &XfrmReplay) -> Self {
         Self {
             oseq: value.oseq,
             seq: value.seq,
@@ -62,7 +62,7 @@ impl From<&Replay> for ReplayBuffer {
     }
 }
 
-impl Emitable for Replay {
+impl Emitable for XfrmReplay {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = ReplayBuffer::from(self);
         append_bytes(out, raw.as_bytes());

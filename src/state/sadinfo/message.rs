@@ -10,20 +10,20 @@ use netlink_packet_core::{
 use crate::{
     nlas::VecXfrmAttribute,
     split_fixed_with_padding,
-    state::sadinfo::{nlas::VecSadInfoAttrs, SadInfoAttrs},
+    state::sadinfo::{nlas::VecSadInfoAttrs, XfrmSadInfoAttrs},
     XfrmAttribute,
 };
 /// An `XFRM_MSG_NEWSADINFO` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct NewSadInfoMessage {
+pub struct XfrmNewSadInfoMessage {
     /// SAD info flags.
     pub flags: u32,
     /// SAD info attributes.
-    pub nlas: Vec<SadInfoAttrs>,
+    pub nlas: Vec<XfrmSadInfoAttrs>,
 }
 
-impl Emitable for NewSadInfoMessage {
+impl Emitable for XfrmNewSadInfoMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);
         self.nlas.as_slice().emit(out)?;
@@ -31,7 +31,7 @@ impl Emitable for NewSadInfoMessage {
     }
 }
 
-impl Parseable<[u8]> for NewSadInfoMessage {
+impl Parseable<[u8]> for XfrmNewSadInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<u32>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
@@ -49,14 +49,14 @@ impl Parseable<[u8]> for NewSadInfoMessage {
 /// An `XFRM_MSG_GETSADINFO` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct GetSadInfoMessage {
+pub struct XfrmGetSadInfoMessage {
     /// SAD info flags.
     pub flags: u32,
     /// Additional attributes.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl GetSadInfoMessage {
+impl XfrmGetSadInfoMessage {
     /// Create a SAD info query from its flags.
     pub fn new(flags: u32) -> Self {
         Self {
@@ -66,7 +66,7 @@ impl GetSadInfoMessage {
     }
 }
 
-impl Emitable for GetSadInfoMessage {
+impl Emitable for XfrmGetSadInfoMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);
         self.nlas.as_slice().emit(out)?;
@@ -74,7 +74,7 @@ impl Emitable for GetSadInfoMessage {
     }
 }
 
-impl Parseable<[u8]> for GetSadInfoMessage {
+impl Parseable<[u8]> for XfrmGetSadInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<u32>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;

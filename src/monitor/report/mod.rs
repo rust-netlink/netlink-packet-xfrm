@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::ReportMessage;
+pub use self::message::XfrmReportMessage;

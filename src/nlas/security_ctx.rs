@@ -82,7 +82,7 @@ impl From<XfrmSecurityCtxAlg> for u8 {
 /// An `XFRMA_SEC_CTX` security context attribute.
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[non_exhaustive]
-pub struct SecurityCtx {
+pub struct XfrmSecurityCtx {
     /// Total length of the attribute value.
     pub len: u16,
     /// Attribute type.
@@ -117,9 +117,9 @@ pub(crate) struct SecurityCtxBuffer {
     ctx_len: u16,
 }
 
-impl Default for SecurityCtx {
+impl Default for XfrmSecurityCtx {
     fn default() -> Self {
-        SecurityCtx {
+        XfrmSecurityCtx {
             len: XFRM_SEC_CTX_HEADER_LEN as u16,
             exttype: XFRMA_SEC_CTX,
             ctx_alg: XfrmSecurityCtxAlg::Selinux,
@@ -130,7 +130,7 @@ impl Default for SecurityCtx {
     }
 }
 
-impl SecurityCtx {
+impl XfrmSecurityCtx {
     /// Parse a security context from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, ctx_str) = SecurityCtxBuffer::ref_from_prefix(payload)
@@ -162,8 +162,8 @@ impl SecurityCtx {
     }
 }
 
-impl From<&SecurityCtx> for SecurityCtxBuffer {
-    fn from(value: &SecurityCtx) -> Self {
+impl From<&XfrmSecurityCtx> for SecurityCtxBuffer {
+    fn from(value: &XfrmSecurityCtx) -> Self {
         Self {
             len: value.len,
             exttype: value.exttype,
@@ -174,7 +174,7 @@ impl From<&SecurityCtx> for SecurityCtxBuffer {
     }
 }
 
-impl Emitable for SecurityCtx {
+impl Emitable for XfrmSecurityCtx {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = SecurityCtxBuffer::from(self);
         let _header_len = size_of::<SecurityCtxBuffer>();
@@ -184,7 +184,7 @@ impl Emitable for SecurityCtx {
     }
 }
 
-impl SecurityCtx {
+impl XfrmSecurityCtx {
     /// Set the security context string and update the length fields.
     ///
     /// The context is stored with a NUL terminator. An existing trailing NUL

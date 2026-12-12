@@ -24,23 +24,23 @@ use netlink_packet_core::{
 
 use self::user_template::XFRM_USER_TEMPLATE_LEN;
 pub use self::{
-    address_filter::AddressFilter,
-    alg::{Alg, AlgName, XFRM_ALG_NAME_LEN},
-    alg_aead::{AlgAead, XFRM_ALG_AEAD_NAME_LEN},
-    alg_auth::{AlgAuth, XFRM_ALG_AUTH_NAME_LEN},
-    encap_tmpl::{EncapTmpl, XfrmEncapType},
-    mark::Mark,
-    replay::Replay,
-    replay_esn::ReplayEsn,
-    security_ctx::{SecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi},
-    user_kmaddress::UserKmAddress,
-    user_migrate::UserMigrate,
-    user_offload::{UserOffloadDev, XfrmOffloadFlags},
-    user_template::UserTemplate,
+    address_filter::XfrmAddressFilter,
+    alg::{XfrmAlg, XfrmAlgName, XFRM_ALG_NAME_LEN},
+    alg_aead::{XfrmAlgAead, XFRM_ALG_AEAD_NAME_LEN},
+    alg_auth::{XfrmAlgAuth, XFRM_ALG_AUTH_NAME_LEN},
+    encap_tmpl::{XfrmEncapTmpl, XfrmEncapType},
+    mark::XfrmMark,
+    replay::XfrmReplay,
+    replay_esn::XfrmReplayEsn,
+    security_ctx::{XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi},
+    user_kmaddress::XfrmUserKmAddress,
+    user_migrate::XfrmUserMigrate,
+    user_offload::{XfrmOffloadFlags, XfrmUserOffloadDev},
+    user_template::XfrmUserTemplate,
 };
 use crate::{
-    Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo,
-    XfrmSaDirection,
+    XfrmAddress, XfrmLifetime, XfrmSaDirection, XfrmUserPolicyInfo,
+    XfrmUserPolicyType, XfrmUserSaInfo,
 };
 
 const XFRMA_ALG_AUTH: u16 = 1;
@@ -124,21 +124,21 @@ impl Parseable<[u8]> for VecXfrmAttribute {
 #[non_exhaustive]
 pub enum XfrmAttribute {
     /// `XFRMA_ADDRESS_FILTER`.
-    AddressFilter(address_filter::AddressFilter),
+    AddressFilter(address_filter::XfrmAddressFilter),
     /// `XFRMA_ALG_AUTH`.
-    AuthenticationAlg(Alg),
+    AuthenticationAlg(XfrmAlg),
     /// `XFRMA_ALG_AUTH_TRUNC`.
-    AuthenticationAlgTrunc(AlgAuth),
+    AuthenticationAlgTrunc(XfrmAlgAuth),
     /// `XFRMA_COADDR`.
-    CareOfAddr(Address),
+    CareOfAddr(XfrmAddress),
     /// `XFRMA_ALG_COMP`.
-    CompressionAlg(Alg),
+    CompressionAlg(XfrmAlg),
     /// `XFRMA_ENCAP`.
-    EncapsulationTemplate(EncapTmpl),
+    EncapsulationTemplate(XfrmEncapTmpl),
     /// `XFRMA_ALG_CRYPT`.
-    EncryptionAlg(Alg),
+    EncryptionAlg(XfrmAlg),
     /// `XFRMA_ALG_AEAD`.
-    EncryptionAlgAead(AlgAead),
+    EncryptionAlgAead(XfrmAlgAead),
     /// `XFRMA_ETIMER_THRESH` replay event timer threshold in milliseconds.
     EventTimeThreshold(u32),
     /// `XFRMA_SA_EXTRA_FLAGS`.
@@ -158,51 +158,51 @@ pub enum XfrmAttribute {
     /// `XFRMA_IPTFS_REORDER_WINDOW`.
     IptfsReorderWindow(u16),
     /// `XFRMA_KMADDRESS`.
-    KmAddress(UserKmAddress),
+    KmAddress(XfrmUserKmAddress),
     /// `XFRMA_LASTUSED`.
     LastUsed(u64),
     /// `XFRMA_LTIME_VAL` byte lifetime value.
-    LifetimeBytes(Lifetime),
+    LifetimeBytes(XfrmLifetime),
     /// `XFRMA_MTIMER_THRESH`.
     MappingTimeThreshold(u32),
     /// `XFRMA_MARK`.
-    Mark(mark::Mark),
+    Mark(mark::XfrmMark),
     /// `XFRMA_SET_MARK_MASK`.
     MarkMask(u32),
     /// `XFRMA_SET_MARK`.
     MarkVal(u32),
     /// `XFRMA_MIGRATE`.
-    Migrate(UserMigrate),
+    Migrate(XfrmUserMigrate),
     /// `XFRMA_NAT_KEEPALIVE_INTERVAL`.
     NatKeepaliveInterval(u32),
     /// `XFRMA_OFFLOAD_DEV`.
-    OffloadDevice(UserOffloadDev),
+    OffloadDevice(XfrmUserOffloadDev),
     /// `XFRMA_PAD` padding payload.
     Pad(Vec<u8>),
     /// `XFRMA_POLICY`.
-    PolicyInfo(UserPolicyInfo),
+    PolicyInfo(XfrmUserPolicyInfo),
     /// `XFRMA_POLICY_TYPE`.
-    PolicyType(UserPolicyType),
+    PolicyType(XfrmUserPolicyType),
     /// `XFRMA_PROTO`.
     Proto(u8),
     /// `XFRMA_REPLAY_VAL` replay window sequence number state.
-    ReplayState(Replay),
+    ReplayState(XfrmReplay),
     /// `XFRMA_REPLAY_ESN_VAL` extended replay window state.
-    ReplayStateEsn(ReplayEsn),
+    ReplayStateEsn(XfrmReplayEsn),
     /// `XFRMA_REPLAY_THRESH` kernel replay event threshold.
     ReplayThreshold(u32),
     /// `XFRMA_SA_DIR`.
     SaDir(XfrmSaDirection),
     /// `XFRMA_SA`.
-    SaInfo(UserSaInfo),
+    SaInfo(XfrmUserSaInfo),
     /// `XFRMA_SA_PCPU`.
     SaPcpu(u32),
     /// `XFRMA_SEC_CTX`.
-    SecurityContext(SecurityCtx),
+    SecurityContext(XfrmSecurityCtx),
     /// `XFRMA_SRCADDR`.
-    SrcAddr(Address),
+    SrcAddr(XfrmAddress),
     /// `XFRMA_TMPL` policy templates.
-    Template(Vec<UserTemplate>),
+    Template(Vec<XfrmUserTemplate>),
     /// `XFRMA_TFCPAD`.
     TfcPadding(u32),
     /// An attribute that is unknown to this crate.
@@ -321,30 +321,31 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
         let payload = buf.value();
         Ok(match buf.kind() {
             XFRMA_ADDRESS_FILTER => AddressFilter(
-                address_filter::AddressFilter::parse(payload)
+                address_filter::XfrmAddressFilter::parse(payload)
                     .context("invalid XFRMA_ADDRESS_FILTER")?,
             ),
             XFRMA_ALG_AUTH => AuthenticationAlg(
-                Alg::parse(payload).context("invalid XFRMA_ALG_AUTH")?,
+                XfrmAlg::parse(payload).context("invalid XFRMA_ALG_AUTH")?,
             ),
             XFRMA_ALG_AUTH_TRUNC => AuthenticationAlgTrunc(
-                AlgAuth::parse(payload)
+                XfrmAlgAuth::parse(payload)
                     .context("invalid XFRMA_ALG_AUTH_TRUNC")?,
             ),
             XFRMA_COADDR => CareOfAddr(
-                Address::parse(payload).context("invalid XFRMA_COADDR")?,
+                XfrmAddress::parse(payload).context("invalid XFRMA_COADDR")?,
             ),
             XFRMA_ALG_COMP => CompressionAlg(
-                Alg::parse(payload).context("invalid XFRMA_ALG_COMP")?,
+                XfrmAlg::parse(payload).context("invalid XFRMA_ALG_COMP")?,
             ),
             XFRMA_ENCAP => EncapsulationTemplate(
-                EncapTmpl::parse(payload).context("invalid XFRMA_ENCAP")?,
+                XfrmEncapTmpl::parse(payload).context("invalid XFRMA_ENCAP")?,
             ),
             XFRMA_ALG_CRYPT => EncryptionAlg(
-                Alg::parse(payload).context("invalid XFRMA_ALG_CRYPT")?,
+                XfrmAlg::parse(payload).context("invalid XFRMA_ALG_CRYPT")?,
             ),
             XFRMA_ALG_AEAD => EncryptionAlgAead(
-                AlgAead::parse(payload).context("invalid XFRMA_ALG_AEAD")?,
+                XfrmAlgAead::parse(payload)
+                    .context("invalid XFRMA_ALG_AEAD")?,
             ),
             XFRMA_ETIMER_THRESH => EventTimeThreshold(
                 parse_u32(payload).context("invalid XFRMA_ETIMER_THRESH")?,
@@ -383,21 +384,22 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 parse_u32(payload).context("invalid XFRMA_IPTFS_PKT_SIZE")?,
             ),
             XFRMA_KMADDRESS => KmAddress(
-                UserKmAddress::parse(payload)
+                XfrmUserKmAddress::parse(payload)
                     .context("invalid XFRMA_KMADDRESS")?,
             ),
             XFRMA_LASTUSED => {
                 LastUsed(parse_u64(payload).context("invalid XFRMA_LASTUSED")?)
             }
             XFRMA_LTIME_VAL => LifetimeBytes(
-                Lifetime::parse(payload).context("invalid XFRMA_LTIME_VAL")?,
+                XfrmLifetime::parse(payload)
+                    .context("invalid XFRMA_LTIME_VAL")?,
             ),
             XFRMA_MTIMER_THRESH => MappingTimeThreshold(
                 parse_u32(payload).context("invalid XFRMA_MTIMER_THRESH")?,
             ),
-            XFRMA_MARK => {
-                Mark(mark::Mark::parse(payload).context("invalid XFRMA_MARK")?)
-            }
+            XFRMA_MARK => Mark(
+                mark::XfrmMark::parse(payload).context("invalid XFRMA_MARK")?,
+            ),
             XFRMA_SET_MARK_MASK => MarkMask(
                 parse_u32(payload).context("invalid XFRMA_SET_MARK_MASK")?,
             ),
@@ -405,41 +407,43 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 MarkVal(parse_u32(payload).context("invalid XFRMA_SET_MARK")?)
             }
             XFRMA_MIGRATE => Migrate(
-                UserMigrate::parse(payload).context("invalid XFRMA_MIGRATE")?,
+                XfrmUserMigrate::parse(payload)
+                    .context("invalid XFRMA_MIGRATE")?,
             ),
             XFRMA_NAT_KEEPALIVE_INTERVAL => NatKeepaliveInterval(
                 parse_u32(payload)
                     .context("invalid XFRMA_NAT_KEEPALIVE_INTERVAL")?,
             ),
             XFRMA_OFFLOAD_DEV => OffloadDevice(
-                UserOffloadDev::parse(payload)
+                XfrmUserOffloadDev::parse(payload)
                     .context("invalid XFRMA_OFFLOAD_DEV")?,
             ),
             XFRMA_PAD => Pad(payload.to_vec()),
             XFRMA_POLICY => PolicyInfo(
-                UserPolicyInfo::parse(payload)
+                XfrmUserPolicyInfo::parse(payload)
                     .context("invalid XFRMA_POLICY")?,
             ),
             XFRMA_POLICY_TYPE => PolicyType(
-                UserPolicyType::parse(payload)
+                XfrmUserPolicyType::parse(payload)
                     .context("invalid XFRMA_POLICY_TYPE")?,
             ),
             XFRMA_PROTO => {
                 Proto(parse_u8(payload).context("invalid XFRMA_PROTO")?)
             }
             XFRMA_REPLAY_VAL => ReplayState(
-                Replay::parse(payload).context("invalid XFRMA_REPLAY_VAL")?,
+                XfrmReplay::parse(payload)
+                    .context("invalid XFRMA_REPLAY_VAL")?,
             ),
             XFRMA_REPLAY_ESN_VAL => ReplayStateEsn(
-                ReplayEsn::parse(payload)
+                XfrmReplayEsn::parse(payload)
                     .context("invalid XFRMA_REPLAY_ESN_VAL")?,
             ),
             XFRMA_REPLAY_THRESH => ReplayThreshold(
                 parse_u32(payload).context("invalid XFRMA_REPLAY_THRESH")?,
             ),
-            XFRMA_SA => {
-                SaInfo(UserSaInfo::parse(payload).context("invalid XFRMA_SA")?)
-            }
+            XFRMA_SA => SaInfo(
+                XfrmUserSaInfo::parse(payload).context("invalid XFRMA_SA")?,
+            ),
             XFRMA_SA_DIR => SaDir(XfrmSaDirection::from(
                 parse_u8(payload).context("invalid XFRMA_SA_DIR")?,
             )),
@@ -447,10 +451,11 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 SaPcpu(parse_u32(payload).context("invalid XFRMA_SA_PCPU")?)
             }
             XFRMA_SEC_CTX => SecurityContext(
-                SecurityCtx::parse(payload).context("invalid XFRMA_SEC_CTX")?,
+                XfrmSecurityCtx::parse(payload)
+                    .context("invalid XFRMA_SEC_CTX")?,
             ),
             XFRMA_SRCADDR => SrcAddr(
-                Address::parse(payload).context("invalid XFRMA_SRCADDR")?,
+                XfrmAddress::parse(payload).context("invalid XFRMA_SRCADDR")?,
             ),
             XFRMA_TMPL => {
                 let (chunks, remainder) =
@@ -465,8 +470,8 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 }
                 let mut tmpls = Vec::with_capacity(chunks.len());
                 for t in chunks {
-                    let tmpl =
-                        UserTemplate::parse(t).context("invalid XFRMA_TMPL")?;
+                    let tmpl = XfrmUserTemplate::parse(t)
+                        .context("invalid XFRMA_TMPL")?;
                     tmpls.push(tmpl);
                 }
                 Template(tmpls)

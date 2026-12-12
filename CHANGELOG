@@ -1,6 +1,10 @@
 # Changelog
 ## [Unreleased]
 ### Breaking changes
+ - Prefix every public data type with `Xfrm`. For example, `Address` is
+   now `XfrmAddress`, `UserSaInfo` is now `XfrmUserSaInfo`, and
+   `PolicyModifyMessage` is now `XfrmPolicyModifyMessage`. Public
+   constants, enum variants and fields keep their existing names.
  - The `state`, `policy` and `monitor` modules are no longer public. All
    public message types are re-exported from the crate root. The policy and
    state variants of `DelGetMessage`, `FlushMessage` and `ModifyMessage` are

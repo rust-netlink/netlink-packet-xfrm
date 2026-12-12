@@ -7,20 +7,20 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed_with_padding, UserPolicyInfo,
-    UserPolicyInfoBuffer, XfrmAttribute,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, UserPolicyInfoBuffer,
+    XfrmAttribute, XfrmUserPolicyInfo,
 };
 /// An `XFRM_MSG_NEWPOLICY` or `XFRM_MSG_UPDPOLICY` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct PolicyModifyMessage {
+pub struct XfrmPolicyModifyMessage {
     /// Security policy description.
-    pub user_policy_info: UserPolicyInfo,
+    pub user_policy_info: XfrmUserPolicyInfo,
     /// Additional attributes.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl Emitable for PolicyModifyMessage {
+impl Emitable for XfrmPolicyModifyMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         self.user_policy_info.emit(out)?;
         self.nlas.as_slice().emit(out)?;
@@ -28,11 +28,11 @@ impl Emitable for PolicyModifyMessage {
     }
 }
 
-impl Parseable<[u8]> for PolicyModifyMessage {
+impl Parseable<[u8]> for XfrmPolicyModifyMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserPolicyInfoBuffer>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
-        let user_policy_info = UserPolicyInfo::parse(header).context(
+        let user_policy_info = XfrmUserPolicyInfo::parse(header).context(
             "failed to parse policy modify message user policy info",
         )?;
         Ok(Self {

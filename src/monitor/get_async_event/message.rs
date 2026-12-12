@@ -7,22 +7,22 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed_with_padding, AsyncEventId,
-    AsyncEventIdBuffer, XfrmAttribute,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, AsyncEventIdBuffer,
+    XfrmAsyncEventId, XfrmAttribute,
 };
 /// An `XFRM_MSG_GETAE` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct GetAsyncEventMessage {
+pub struct XfrmGetAsyncEventMessage {
     /// Identity of the async event to query.
-    pub id: AsyncEventId,
+    pub id: XfrmAsyncEventId,
     /// Additional attributes such as `XFRMA_MARK`.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl GetAsyncEventMessage {
+impl XfrmGetAsyncEventMessage {
     /// Create an async event query from its fixed-size identity.
-    pub fn new(id: AsyncEventId) -> Self {
+    pub fn new(id: XfrmAsyncEventId) -> Self {
         Self {
             id,
             nlas: Vec::new(),
@@ -30,7 +30,7 @@ impl GetAsyncEventMessage {
     }
 }
 
-impl Emitable for GetAsyncEventMessage {
+impl Emitable for XfrmGetAsyncEventMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         self.id.emit(out)?;
         self.nlas.as_slice().emit(out)?;
@@ -38,11 +38,11 @@ impl Emitable for GetAsyncEventMessage {
     }
 }
 
-impl Parseable<[u8]> for GetAsyncEventMessage {
+impl Parseable<[u8]> for XfrmGetAsyncEventMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<AsyncEventIdBuffer>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
-        let id = AsyncEventId::parse(header)
+        let id = XfrmAsyncEventId::parse(header)
             .context("failed to parse monitor get async event id")?;
         Ok(Self {
             id,

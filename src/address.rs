@@ -20,7 +20,7 @@ pub(crate) const XFRM_ADDRESS_LEN: usize = 16;
 /// crate keeps it as-is instead of converting to [`IpAddr`] automatically.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default, Hash)]
 #[non_exhaustive]
-pub struct Address {
+pub struct XfrmAddress {
     /// Raw 16-byte address buffer.
     ///
     /// For IPv4 addresses only the first four bytes are meaningful; the rest
@@ -44,7 +44,7 @@ pub(crate) struct AddressBuffer {
     addr: [u8; XFRM_ADDRESS_LEN],
 }
 
-impl Address {
+impl XfrmAddress {
     /// Parse an address from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -70,22 +70,22 @@ impl Address {
     }
 
     /// Build an address from an IPv4 address.
-    pub fn from_ipv4(ip: &Ipv4Addr) -> Address {
+    pub fn from_ipv4(ip: &Ipv4Addr) -> XfrmAddress {
         let mut addr_bytes: [u8; XFRM_ADDRESS_LEN] = [0; XFRM_ADDRESS_LEN];
         addr_bytes[0] = ip.octets()[0];
         addr_bytes[1] = ip.octets()[1];
         addr_bytes[2] = ip.octets()[2];
         addr_bytes[3] = ip.octets()[3];
-        Address { addr: addr_bytes }
+        XfrmAddress { addr: addr_bytes }
     }
 
     /// Build an address from an IPv6 address.
-    pub fn from_ipv6(ip: &Ipv6Addr) -> Address {
-        Address { addr: ip.octets() }
+    pub fn from_ipv6(ip: &Ipv6Addr) -> XfrmAddress {
+        XfrmAddress { addr: ip.octets() }
     }
 
     /// Build an address from either an IPv4 or IPv6 address.
-    pub fn from_ip(ip: &IpAddr) -> Address {
+    pub fn from_ip(ip: &IpAddr) -> XfrmAddress {
         match ip {
             IpAddr::V4(v4) => Self::from_ipv4(v4),
             IpAddr::V6(v6) => Self::from_ipv6(v6),
@@ -93,13 +93,13 @@ impl Address {
     }
 }
 
-impl fmt::Display for Address {
+impl fmt::Display for XfrmAddress {
     /// Format the address using the same heuristic as the XFRM wire format.
     ///
     /// If all bytes after the first four are zero the value is treated as an
     /// IPv4 address, otherwise it is treated as an IPv6 address. This makes
     /// the all-zero address format as `0.0.0.0`; format the result of
-    /// [`Address::to_ipv6`] directly if the IPv6 unspecified address is
+    /// [`XfrmAddress::to_ipv6`] directly if the IPv6 unspecified address is
     /// required.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.addr[4..].iter().all(|byte| *byte == 0) {
@@ -110,7 +110,7 @@ impl fmt::Display for Address {
     }
 }
 
-impl FromStr for Address {
+impl FromStr for XfrmAddress {
     type Err = AddrParseError;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
@@ -118,31 +118,31 @@ impl FromStr for Address {
     }
 }
 
-impl From<IpAddr> for Address {
+impl From<IpAddr> for XfrmAddress {
     fn from(value: IpAddr) -> Self {
         Self::from_ip(&value)
     }
 }
 
-impl From<Ipv4Addr> for Address {
+impl From<Ipv4Addr> for XfrmAddress {
     fn from(value: Ipv4Addr) -> Self {
         Self::from_ipv4(&value)
     }
 }
 
-impl From<Ipv6Addr> for Address {
+impl From<Ipv6Addr> for XfrmAddress {
     fn from(value: Ipv6Addr) -> Self {
         Self::from_ipv6(&value)
     }
 }
 
-impl From<&Address> for AddressBuffer {
-    fn from(value: &Address) -> Self {
+impl From<&XfrmAddress> for AddressBuffer {
+    fn from(value: &XfrmAddress) -> Self {
         Self { addr: value.addr }
     }
 }
 
-impl Emitable for Address {
+impl Emitable for XfrmAddress {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = AddressBuffer::from(self);
         append_bytes(out, raw.as_bytes());

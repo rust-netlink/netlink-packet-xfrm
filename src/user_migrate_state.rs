@@ -9,8 +9,8 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    Address, Mark, Selector, SelectorBuffer, UserSaId, UserSaIdBuffer,
-    XFRM_ADDRESS_LEN, XFRM_SELECTOR_LEN, XFRM_USER_SA_ID_LEN,
+    SelectorBuffer, UserSaIdBuffer, XfrmAddress, XfrmMark, XfrmSelector,
+    XfrmUserSaId, XFRM_ADDRESS_LEN, XFRM_SELECTOR_LEN, XFRM_USER_SA_ID_LEN,
 };
 
 const XFRM_MIGRATE_STATE_CLEAR_OFFLOAD: u32 = 1;
@@ -32,17 +32,17 @@ bitflags! {
 /// Fixed-size payload of `XFRM_MSG_MIGRATE_STATE`.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserMigrateState {
+pub struct XfrmUserMigrateState {
     /// Identifier of the state to migrate.
-    pub id: UserSaId,
+    pub id: XfrmUserSaId,
     /// New destination address.
-    pub new_daddr: Address,
+    pub new_daddr: XfrmAddress,
     /// New source address.
-    pub new_saddr: Address,
+    pub new_saddr: XfrmAddress,
     /// Mark of the old state.
-    pub old_mark: Mark,
+    pub old_mark: XfrmMark,
     /// New selector.
-    pub new_sel: Selector,
+    pub new_sel: XfrmSelector,
     /// New replay request ID.
     pub new_reqid: u32,
     /// Flags controlling the migration.
@@ -78,7 +78,7 @@ pub(crate) struct UserMigrateStateBuffer {
     reserved: u16,
 }
 
-impl UserMigrateState {
+impl XfrmUserMigrateState {
     /// Parse migrate-state parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = UserMigrateStateBuffer::ref_from_prefix(payload)
@@ -88,19 +88,19 @@ impl UserMigrateState {
                     size_of::<UserMigrateStateBuffer>(),
                 )
             })?;
-        let id = UserSaId::parse(&raw.id[..])
+        let id = XfrmUserSaId::parse(&raw.id[..])
             .context("failed to parse migrate state id")?;
-        let new_daddr = Address::parse(&raw.new_daddr[..])
+        let new_daddr = XfrmAddress::parse(&raw.new_daddr[..])
             .context("failed to parse migrate state new_daddr")?;
-        let new_saddr = Address::parse(&raw.new_saddr[..])
+        let new_saddr = XfrmAddress::parse(&raw.new_saddr[..])
             .context("failed to parse migrate state new_saddr")?;
-        let new_sel = Selector::parse(&raw.new_sel[..])
+        let new_sel = XfrmSelector::parse(&raw.new_sel[..])
             .context("failed to parse migrate state new_sel")?;
         Ok(Self {
             id,
             new_daddr,
             new_saddr,
-            old_mark: Mark {
+            old_mark: XfrmMark {
                 value: raw.old_mark_value,
                 mask: raw.old_mark_mask,
             },
@@ -113,8 +113,8 @@ impl UserMigrateState {
     }
 }
 
-impl From<&UserMigrateState> for UserMigrateStateBuffer {
-    fn from(value: &UserMigrateState) -> Self {
+impl From<&XfrmUserMigrateState> for UserMigrateStateBuffer {
+    fn from(value: &XfrmUserMigrateState) -> Self {
         let mut id = [0u8; XFRM_USER_SA_ID_LEN];
         id.copy_from_slice(UserSaIdBuffer::from(&value.id).as_bytes());
         let mut new_sel = [0u8; XFRM_SELECTOR_LEN];
@@ -135,7 +135,7 @@ impl From<&UserMigrateState> for UserMigrateStateBuffer {
     }
 }
 
-impl Emitable for UserMigrateState {
+impl Emitable for XfrmUserMigrateState {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserMigrateStateBuffer::from(self);
         append_bytes(out, raw.as_bytes());
