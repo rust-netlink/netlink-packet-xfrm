@@ -53,8 +53,10 @@ impl ReplayEsn {
             return Err(DecodeError::from("invalid ReplayEsnBuffer bmp"));
         }
         let bmp = bmp
-            .chunks_exact(4)
-            .map(parse_u32)
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|word| parse_u32(word))
             .collect::<Result<Vec<u32>, DecodeError>>()?;
 
         Ok(Self {
