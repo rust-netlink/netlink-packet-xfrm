@@ -5,7 +5,6 @@ use std::net::Ipv4Addr;
 use netlink_packet_core::*;
 
 use crate::{
-    state::FlushMessage as StateFlushMessage,
     tests::{AF_INET, IPPROTO_ESP},
     *,
 };

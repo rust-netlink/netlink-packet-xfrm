@@ -9,10 +9,10 @@ mod sadinfo;
 
 pub use self::{
     allocspi::AllocSpiMessage,
-    delget::DelGetMessage,
-    flush::FlushMessage,
+    delget::StateDelGetMessage,
+    flush::StateFlushMessage,
     migrate_state::MigrateStateMessage,
-    modify::ModifyMessage,
+    modify::StateModifyMessage,
     sadinfo::{GetSadInfoMessage, NewSadInfoMessage, SadHInfo, SadInfoAttrs},
 };
 

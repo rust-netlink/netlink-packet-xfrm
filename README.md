@@ -15,6 +15,9 @@ without losing data. Bytes after a message's fixed header are parsed into the
 message's attribute list. Netlink message alignment padding is treated as
 wire framing and is never exposed as message data.
 
+All public message types are available directly from the crate root. The
+internal message-family modules are not part of the public API.
+
 Normally applications should use the [`xfrmnetlink`](https://docs.rs/xfrmnetlink)
 crate instead of using this crate directly.
 

@@ -15,15 +15,13 @@ use crate::{
         ReportMessage,
     },
     policy::{
-        DefaultMessage, DelGetMessage as PolicyDelGetMessage,
-        FlushMessage as PolicyFlushMessage, GetSpdInfoMessage,
-        ModifyMessage as PolicyModifyMessage, NewSpdInfoMessage,
+        DefaultMessage, GetSpdInfoMessage, NewSpdInfoMessage,
+        PolicyDelGetMessage, PolicyFlushMessage, PolicyModifyMessage,
     },
     state::{
-        AllocSpiMessage, DelGetMessage as StateDelGetMessage,
-        FlushMessage as StateFlushMessage, GetSadInfoMessage,
-        MigrateStateMessage, ModifyMessage as StateModifyMessage,
-        NewSadInfoMessage,
+        AllocSpiMessage, GetSadInfoMessage, MigrateStateMessage,
+        NewSadInfoMessage, StateDelGetMessage, StateFlushMessage,
+        StateModifyMessage,
     },
 };
 

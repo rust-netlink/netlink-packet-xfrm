@@ -8,9 +8,9 @@ mod spdinfo;
 
 pub use self::{
     default::DefaultMessage,
-    delget::DelGetMessage,
-    flush::FlushMessage,
-    modify::ModifyMessage,
+    delget::PolicyDelGetMessage,
+    flush::PolicyFlushMessage,
+    modify::PolicyModifyMessage,
     spdinfo::{
         GetSpdInfoMessage, NewSpdInfoMessage, SpdHInfo, SpdHThresh, SpdInfo,
         SpdInfoAttrs,

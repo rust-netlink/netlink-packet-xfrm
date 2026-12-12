@@ -8,7 +8,6 @@ use std::{
 use netlink_packet_core::*;
 
 use crate::{
-    policy::{FlushMessage, ModifyMessage},
     tests::{AF_INET, AF_INET6, IPPROTO_ESP, IPPROTO_TCP},
     *,
 };
@@ -58,7 +57,7 @@ fn test_xfrm_policy_flush() {
 
     let mut expected = NetlinkMessage::new(
         nl_hdr,
-        XfrmMessage::FlushPolicy(FlushMessage::default()).into(),
+        XfrmMessage::FlushPolicy(PolicyFlushMessage::default()).into(),
     );
     expected.header.length = raw.len() as u32;
     expected.header.message_type = 0x1d /* XFRM_MSG_FLUSHPOLICY */;
@@ -88,7 +87,7 @@ fn test_xfrm_policy_flush_with_policy_type() {
         0x00, 0x00, /* padding */
     ];
 
-    let flush_payload = FlushMessage {
+    let flush_payload = PolicyFlushMessage {
         nlas: vec![XfrmAttribute::PolicyType(UserPolicyType {
             ptype: XFRM_POLICY_TYPE_SUB,
             ..Default::default()
@@ -179,7 +178,7 @@ fn test_xfrm_policy_add_ipv4() {
 
     let mark = Mark { value: 8, mask: 3 };
 
-    let modify_payload = ModifyMessage {
+    let modify_payload = PolicyModifyMessage {
         user_policy_info: UserPolicyInfo {
             selector: Selector {
                 daddr: Address::from_ipv4(
@@ -361,7 +360,7 @@ fn test_xfrm_policy_add_ipv6() {
 
     let mark = Mark { value: 8, mask: 3 };
 
-    let modify_payload = ModifyMessage {
+    let modify_payload = PolicyModifyMessage {
         user_policy_info: UserPolicyInfo {
             selector: Selector {
                 daddr: Address::from_ipv6(

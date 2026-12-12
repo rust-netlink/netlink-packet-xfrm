@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::ModifyMessage;
+pub use self::message::StateModifyMessage;

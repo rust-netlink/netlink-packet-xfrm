@@ -7,10 +7,10 @@
 //!
 //! Messages are grouped by the kernel XFRM object they operate on:
 //!
-//! * [`state`]: security associations (SAs), similar to `ip xfrm state`.
-//! * [`policy`]: security policies (SPDs), similar to `ip xfrm policy`.
-//! * [`monitor`]: asynchronous events such as acquire, expire, report and
-//!   mapping notifications.
+//! * state: security associations (SAs), similar to `ip xfrm state`.
+//! * policy: security policies (SPDs), similar to `ip xfrm policy`.
+//! * monitor: asynchronous events such as acquire, expire, report and mapping
+//!   notifications.
 //!
 //! XFRM attributes shared by state and policy messages are exposed as
 //! [`XfrmAttribute`]. Unknown attributes are preserved as
@@ -42,15 +42,14 @@ mod id;
 mod lifetime;
 mod message;
 mod message_type;
-/// Asynchronous XFRM event messages.
-pub mod monitor;
+// Keep implementation modules private. The public API is the flat set of
+// re-exports below.
+mod monitor;
 mod multicast_group;
 mod nlas;
-/// XFRM security policy messages.
-pub mod policy;
+mod policy;
 mod selector;
-/// XFRM security association messages.
-pub mod state;
+mod state;
 mod stats;
 mod user_acquire;
 mod user_expire;
@@ -94,7 +93,8 @@ pub use self::{
         XFRM_SC_DOI_LSM, XFRM_SC_DOI_RESERVED,
     },
     policy::{
-        DefaultMessage, GetSpdInfoMessage, NewSpdInfoMessage, SpdHInfo,
+        DefaultMessage, GetSpdInfoMessage, NewSpdInfoMessage,
+        PolicyDelGetMessage, PolicyFlushMessage, PolicyModifyMessage, SpdHInfo,
         SpdHThresh, SpdInfo, SpdInfoAttrs,
     },
     selector::{
@@ -105,7 +105,8 @@ pub use self::{
     },
     state::{
         AllocSpiMessage, GetSadInfoMessage, MigrateStateMessage,
-        NewSadInfoMessage, SadHInfo, SadInfoAttrs,
+        NewSadInfoMessage, SadHInfo, SadInfoAttrs, StateDelGetMessage,
+        StateFlushMessage, StateModifyMessage,
     },
     stats::Stats,
     user_acquire::UserAcquire,

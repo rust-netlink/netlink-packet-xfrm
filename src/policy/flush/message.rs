@@ -8,19 +8,19 @@ use crate::{nlas::VecXfrmAttribute, XfrmAttribute};
 /// An `XFRM_MSG_FLUSHPOLICY` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct FlushMessage {
+pub struct PolicyFlushMessage {
     /// Additional attributes.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl Emitable for FlushMessage {
+impl Emitable for PolicyFlushMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         self.nlas.as_slice().emit(out)?;
         Ok(())
     }
 }
 
-impl Parseable<[u8]> for FlushMessage {
+impl Parseable<[u8]> for PolicyFlushMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         Ok(Self {
             nlas: VecXfrmAttribute::parse(buf)
