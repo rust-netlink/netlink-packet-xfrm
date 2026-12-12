@@ -647,6 +647,18 @@ fn test_xfrm_policy_new_spd_info() {
 }
 
 #[test]
+fn test_policy_default_message_constructor() {
+    let user_policy = UserPolicyDefault {
+        input: 1,
+        forward: 2,
+        output: 0,
+    };
+    let message = DefaultMessage::new(user_policy);
+    assert_eq!(message.user_policy, user_policy);
+    assert!(message.trailing().is_empty());
+}
+
+#[test]
 fn test_xfrm_policy_get_default() {
     // Get Default (0x28) message request
     let raw: Vec<u8> = vec![
