@@ -2,7 +2,6 @@
 
 ## Real packet tests
 
-- Capture real `XFRMA_IPTFS_*` attributes.
 - Capture real policy offload messages that use `XFRMA_OFFLOAD_DEV` with the
   `XFRM_OFFLOAD_PACKET` flag.
 
