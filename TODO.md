@@ -1,17 +1,5 @@
 # TODO
 
-## Missing messages and attributes
-
-- Implement `XFRM_MSG_MIGRATE_STATE` (0x29) and its
-  `xfrm_user_migrate_state` payload.
-- Add `XFRMA_IPTFS_DROP_TIME`, `XFRMA_IPTFS_REORDER_WINDOW`,
-  `XFRMA_IPTFS_DONT_FRAG`, `XFRMA_IPTFS_INIT_DELAY`,
-  `XFRMA_IPTFS_MAX_QSIZE` and `XFRMA_IPTFS_PKT_SIZE` variants.
-- Add `XFRM_MIGRATE_STATE_*` flags when `XFRM_MSG_MIGRATE_STATE` is
-  implemented.
-- Decide whether to restore public `XFRM_MSG_*` and `XFRMNLGRP_*` constants
-  after the constants module removal.
-
 ## API consistency with netlink-packet-route
 
 - Consider renaming `XfrmAttrs` to `XfrmAttribute` and the

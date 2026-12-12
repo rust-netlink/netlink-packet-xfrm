@@ -12,6 +12,15 @@
    point.
 
 ### New features
+ - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
+   `xfrm_user_migrate_state` payload.
+ - Parse and emit `XFRMA_IPTFS_DROP_TIME`, `XFRMA_IPTFS_REORDER_WINDOW`,
+   `XFRMA_IPTFS_DONT_FRAG`, `XFRMA_IPTFS_INIT_DELAY`,
+   `XFRMA_IPTFS_MAX_QSIZE` and `XFRMA_IPTFS_PKT_SIZE`.
+ - Expose the `XFRM_MIGRATE_STATE_*` flag constants.
+ - Restore the public `XFRM_MSG_*` and `XFRMNLGRP_*` protocol constants in
+   the `constants` module and at the crate root, including the new
+   `XFRM_MSG_MIGRATE_STATE` value.
  - Parse and emit `XFRMA_SA_DIR`, `XFRMA_SA_PCPU` and
    `XFRMA_NAT_KEEPALIVE_INTERVAL`.
  - Add newer XFRM mode, policy, SA direction and offload constants.
