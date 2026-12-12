@@ -18,13 +18,14 @@ use crate::{
         FlushMessage as StateFlushMessage, GetSadInfoMessage,
         NewSadInfoMessage, SadHInfo, SadInfoAttrs,
     },
-    Address, AddressFilter, AsyncEventId, EncapTmpl, GetAsyncEventMessage,
-    GetDumpMessage, Id, Lifetime, LifetimeConfig, MappingMessage, Mark,
-    MigrateMessage, ReportMessage, Selector, UserKmAddress, UserMapping,
-    UserMigrate, UserPolicyDefault, UserPolicyId, UserPolicyInfo,
-    UserPolicyType, UserReport, UserSaId, UserTemplate, XfrmAttrs, XfrmMessage,
-    XFRM_MODE_TUNNEL, XFRM_POLICY_ALLOW, XFRM_POLICY_LOCALOK, XFRM_POLICY_OUT,
-    XFRM_POLICY_TYPE_SUB, XFRM_SA_DIR_IN, XFRM_SHARE_ANY,
+    Address, AddressFilter, Alg, AlgAead, AlgAuth, AsyncEventId, EncapTmpl,
+    GetAsyncEventMessage, GetDumpMessage, Id, Lifetime, LifetimeConfig,
+    MappingMessage, Mark, MigrateMessage, ReportMessage, Selector,
+    UserKmAddress, UserMapping, UserMigrate, UserPolicyDefault, UserPolicyId,
+    UserPolicyInfo, UserPolicyType, UserReport, UserSaId, UserTemplate,
+    XfrmAttrs, XfrmMessage, XFRM_MODE_TUNNEL, XFRM_POLICY_ALLOW,
+    XFRM_POLICY_LOCALOK, XFRM_POLICY_OUT, XFRM_POLICY_TYPE_SUB, XFRM_SA_DIR_IN,
+    XFRM_SHARE_ANY,
 };
 
 const AF_INET: u16 = libc::AF_INET as u16;
@@ -1680,6 +1681,84 @@ fn test_xfrm_migrate() {
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
     assert_eq!(buf, raw);
+}
+
+#[test]
+fn test_algorithm_key_length_is_validated() {
+    fn alg_payload(name: &[u8], key_len: u32, key: &[u8]) -> Vec<u8> {
+        let mut buf = vec![0u8; 64 + 4 + key.len()];
+        buf[..name.len()].copy_from_slice(name);
+        buf[64..68].copy_from_slice(&key_len.to_ne_bytes());
+        buf[68..].copy_from_slice(key);
+        buf
+    }
+
+    let valid = alg_payload(b"cbc(aes)", 128, &[0x11; 16]);
+    assert_eq!(Alg::parse(&valid).unwrap().alg_key, vec![0x11; 16]);
+    assert!(Alg::parse(&alg_payload(b"cbc(aes)", 128, &[0x11; 8])).is_err());
+    assert!(Alg::parse(&alg_payload(b"cbc(aes)", 128, &[0x11; 17])).is_err());
+
+    fn algo_auth_payload(
+        name: &[u8],
+        key_len: u32,
+        trunc_len: u32,
+        key: &[u8],
+    ) -> Vec<u8> {
+        let mut buf = vec![0u8; 64 + 8 + key.len()];
+        buf[..name.len()].copy_from_slice(name);
+        buf[64..68].copy_from_slice(&key_len.to_ne_bytes());
+        buf[68..72].copy_from_slice(&trunc_len.to_ne_bytes());
+        buf[72..].copy_from_slice(key);
+        buf
+    }
+
+    let valid = algo_auth_payload(b"hmac(sha1)", 160, 96, &[0x22; 20]);
+    assert_eq!(AlgAuth::parse(&valid).unwrap().alg_key, vec![0x22; 20]);
+    assert!(AlgAuth::parse(&algo_auth_payload(
+        b"hmac(sha1)",
+        160,
+        96,
+        &[0x22; 8]
+    ))
+    .is_err());
+    assert!(AlgAuth::parse(&algo_auth_payload(
+        b"hmac(sha1)",
+        160,
+        96,
+        &[0x22; 21]
+    ))
+    .is_err());
+
+    fn algo_aead_payload(
+        name: &[u8],
+        key_len: u32,
+        icv_len: u32,
+        key: &[u8],
+    ) -> Vec<u8> {
+        let mut buf = vec![0u8; 64 + 8 + key.len()];
+        buf[..name.len()].copy_from_slice(name);
+        buf[64..68].copy_from_slice(&key_len.to_ne_bytes());
+        buf[68..72].copy_from_slice(&icv_len.to_ne_bytes());
+        buf[72..].copy_from_slice(key);
+        buf
+    }
+
+    let valid = algo_aead_payload(b"rfc4106(gcm(aes))", 160, 128, &[0x33; 20]);
+    assert_eq!(AlgAead::parse(&valid).unwrap().alg_key, vec![0x33; 20]);
+    assert!(AlgAead::parse(&algo_aead_payload(
+        b"rfc4106(gcm(aes))",
+        160,
+        128,
+        &[0x33; 19]
+    ))
+    .is_err());
+    assert!(AlgAead::parse(&algo_aead_payload(
+        b"rfc4106(gcm(aes))",
+        160,
+        128,
+        &[0x33; 21]
+    ))
+    .is_err());
 }
 
 #[test]
