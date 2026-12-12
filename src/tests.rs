@@ -5,9 +5,7 @@ use std::{
     str::FromStr,
 };
 
-use libc::NETLINK_XFRM;
 use netlink_packet_core::{NetlinkHeader, NetlinkMessage, NetlinkPayload, *};
-use netlink_sys::{Socket, SocketAddr};
 
 use crate::{
     policy::{
@@ -95,7 +93,6 @@ fn test_xfrm_policy_flush() {
 
     //send it out kernel netlink socket to perform the actual flush (needs to
     // be root)
-    netlink_send_recv(&buf[..]);
 }
 
 #[test]
@@ -138,7 +135,6 @@ fn test_xfrm_policy_flush_with_policy_type() {
 
     //send it out kernel netlink socket to perform the actual flush (needs to
     // be root)
-    netlink_send_recv(&buf[..]);
 }
 
 #[test]
@@ -274,8 +270,6 @@ fn test_xfrm_policy_add_ipv4() {
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
     assert_eq!(buf, raw);
-
-    //netlink_send_recv(&buf[..]);
 }
 
 #[test]
@@ -458,8 +452,6 @@ fn test_xfrm_policy_add_ipv6() {
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
     assert_eq!(buf, raw);
-
-    //netlink_send_recv(&buf[..]);
 }
 
 #[test]
@@ -1630,8 +1622,6 @@ fn test_xfrm_get_async_event() {
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
     assert_eq!(buf, raw);
-
-    //netlink_send_recv(&buf[..]);
 }
 
 #[test]
@@ -2113,34 +2103,6 @@ fn test_short_message_payloads_return_errors() {
                 "message type {message_type:#x} with {len} byte payload \
                  should return an error"
             );
-        }
-    }
-}
-
-fn netlink_send_recv(pkt: &[u8]) {
-    // open a new socket for the NETLINK_XFRM subsystem
-    let socket = Socket::new(NETLINK_XFRM as isize).unwrap();
-    // address of the remote peer we'll send a message to. This particular
-    // address is for the kernel
-    let kernel_addr = SocketAddr::new(0, 0);
-    // send the message to the kernel
-    let n_sent = socket.send_to(pkt, &kernel_addr, 0).unwrap();
-    assert_eq!(n_sent, pkt.len());
-    // buffer for receiving the response
-    let mut buf = vec![0; 4096];
-    loop {
-        // receive a datagram
-        let (n_received, sender_addr) =
-            socket.recv_from(&mut buf[..], 0).unwrap();
-        assert_eq!(sender_addr, kernel_addr);
-        println!("received datagram {:?}", &buf[..n_received]);
-        if buf[4] == 2 && buf[5] == 0 {
-            println!("the kernel responded with an error");
-            return;
-        }
-        if buf[4] == 3 && buf[5] == 0 {
-            println!("end of dump");
-            return;
         }
     }
 }
