@@ -50,6 +50,44 @@ const XFRM_MSG_MAPPING: u16 = 0x26;
 const XFRM_MSG_SETDEFAULT: u16 = 0x27;
 const XFRM_MSG_GETDEFAULT: u16 = 0x28;
 
+/// An XFRM message whose type is unknown to this crate.
+///
+/// The raw message type and payload are preserved so the message can be
+/// inspected or emitted unchanged.
+#[derive(Debug, PartialEq, Eq, Clone)]
+#[non_exhaustive]
+pub struct OpaqueMessage {
+    message_type: u16,
+    payload: Vec<u8>,
+}
+
+impl OpaqueMessage {
+    /// Create an opaque message from its raw message type and payload.
+    pub fn new(message_type: u16, payload: Vec<u8>) -> Self {
+        Self {
+            message_type,
+            payload,
+        }
+    }
+
+    /// Return the raw XFRM message type.
+    pub fn message_type(&self) -> u16 {
+        self.message_type
+    }
+
+    /// Return the raw message payload.
+    pub fn payload(&self) -> &[u8] {
+        &self.payload
+    }
+}
+
+impl Emitable for OpaqueMessage {
+    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+        append_bytes(out, &self.payload);
+        Ok(())
+    }
+}
+
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
 pub enum XfrmMessage {
@@ -80,7 +118,7 @@ pub enum XfrmMessage {
     Report(ReportMessage),
     Mapping(MappingMessage),
     Migrate(MigrateMessage),
-    Other((u16, Vec<u8>)),
+    Other(OpaqueMessage),
 }
 
 impl XfrmMessage {
@@ -115,7 +153,7 @@ impl XfrmMessage {
             Report(_) => XFRM_MSG_REPORT,
             Mapping(_) => XFRM_MSG_MAPPING,
             Migrate(_) => XFRM_MSG_MIGRATE,
-            Other((message_type, _)) => *message_type,
+            Other(message) => message.message_type(),
         }
     }
 }
@@ -252,7 +290,7 @@ impl ParseableParametrized<[u8], u16> for XfrmMessage {
                 let msg = DefaultMessage::parse(buf).context(err)?;
                 GetPolicyDefault(msg)
             }
-            i => Other((i, buf.to_vec())),
+            i => Other(OpaqueMessage::new(i, buf.to_vec())),
         };
         Ok(message)
     }
@@ -290,7 +328,7 @@ impl Emitable for XfrmMessage {
             Report(ref msg) => msg.emit(out)?,
             Mapping(ref msg) => msg.emit(out)?,
             Migrate(ref msg) => msg.emit(out)?,
-            Other((_, ref data)) => append_bytes(out, &data[..]),
+            Other(message) => message.emit(out)?,
         }
         Ok(())
     }
