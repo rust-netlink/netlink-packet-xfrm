@@ -704,6 +704,7 @@ fn test_xfrm_policy_get_default_response() {
                 forward: 2,
                 output: 2,
             },
+            trailing: vec![0],
         })
         .into(),
     );
@@ -715,14 +716,7 @@ fn test_xfrm_policy_get_default_response() {
 
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
-
-    // The captured response has one extra byte of padding that is not
-    // parsed.
-    assert_eq!(
-        u32::from_ne_bytes(buf[..4].try_into().unwrap()) as usize,
-        buf.len()
-    );
-    assert_eq!(&buf[4..], &raw[4..buf.len()]);
+    assert_eq!(buf, raw);
 }
 
 #[test]
@@ -741,13 +735,11 @@ fn test_xfrm_policy_set_default() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::SetPolicyDefault(DefaultMessage {
-            user_policy: UserPolicyDefault {
-                input: 1,
-                forward: 1,
-                output: 1,
-            },
-        })
+        XfrmMessage::SetPolicyDefault(DefaultMessage::new(UserPolicyDefault {
+            input: 1,
+            forward: 1,
+            output: 1,
+        }))
         .into(),
     );
 

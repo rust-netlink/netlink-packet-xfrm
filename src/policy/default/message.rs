@@ -3,7 +3,7 @@
 use core::mem::size_of;
 
 use netlink_packet_core::{
-    DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
+    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
 use crate::{split_fixed, UserPolicyDefault, UserPolicyDefaultBuffer};
@@ -11,11 +11,30 @@ use crate::{split_fixed, UserPolicyDefault, UserPolicyDefaultBuffer};
 #[non_exhaustive]
 pub struct DefaultMessage {
     pub user_policy: UserPolicyDefault,
+    /// Bytes following the fixed-size `xfrm_userpolicy_default` structure.
+    ///
+    /// The kernel includes one padding byte in some GETDEFAULT responses.
+    /// Keeping those bytes allows the message to round-trip byte-for-byte.
+    pub trailing: Vec<u8>,
+}
+
+impl DefaultMessage {
+    pub fn new(user_policy: UserPolicyDefault) -> Self {
+        Self {
+            user_policy,
+            trailing: Vec::new(),
+        }
+    }
+
+    pub fn trailing(&self) -> &[u8] {
+        &self.trailing
+    }
 }
 
 impl Emitable for DefaultMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         self.user_policy.emit(out)?;
+        append_bytes(out, &self.trailing);
         Ok(())
     }
 }
@@ -23,9 +42,12 @@ impl Emitable for DefaultMessage {
 impl Parseable<[u8]> for DefaultMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserPolicyDefaultBuffer>();
-        let (header, _) = split_fixed(buf, header_len)?;
+        let (header, trailing) = split_fixed(buf, header_len)?;
         let user_policy = UserPolicyDefault::parse(header)
             .context("failed to parse policy default message user policy")?;
-        Ok(Self { user_policy })
+        Ok(Self {
+            user_policy,
+            trailing: trailing.to_vec(),
+        })
     }
 }
