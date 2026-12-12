@@ -7,7 +7,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// A firewall mark value and mask.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct Mark {
+pub struct XfrmMark {
     /// Mark value.
     pub value: u32,
     /// Mark mask.
@@ -31,7 +31,7 @@ pub(crate) struct MarkBuffer {
     mask: u32,
 }
 
-impl Mark {
+impl XfrmMark {
     /// Parse a mark from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = MarkBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -47,8 +47,8 @@ impl Mark {
     }
 }
 
-impl From<&Mark> for MarkBuffer {
-    fn from(value: &Mark) -> Self {
+impl From<&XfrmMark> for MarkBuffer {
+    fn from(value: &XfrmMark) -> Self {
         Self {
             value: value.value,
             mask: value.mask,
@@ -56,7 +56,7 @@ impl From<&Mark> for MarkBuffer {
     }
 }
 
-impl Emitable for Mark {
+impl Emitable for XfrmMark {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = MarkBuffer::from(self);
         append_bytes(out, raw.as_bytes());

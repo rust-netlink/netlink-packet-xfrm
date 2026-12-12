@@ -10,10 +10,11 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    Address, AddressBuffer, Id, IdBuffer, Lifetime, LifetimeBuffer,
-    LifetimeConfig, LifetimeConfigBuffer, Selector, SelectorBuffer, Stats,
-    StatsBuffer, XFRM_ADDRESS_LEN, XFRM_ID_LEN, XFRM_LIFETIME_CONFIG_LEN,
-    XFRM_LIFETIME_LEN, XFRM_SELECTOR_LEN, XFRM_STATS_LEN,
+    AddressBuffer, IdBuffer, LifetimeBuffer, LifetimeConfigBuffer,
+    SelectorBuffer, StatsBuffer, XfrmAddress, XfrmId, XfrmLifetime,
+    XfrmLifetimeConfig, XfrmSelector, XfrmStats, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
+    XFRM_LIFETIME_CONFIG_LEN, XFRM_LIFETIME_LEN, XFRM_SELECTOR_LEN,
+    XFRM_STATS_LEN,
 };
 
 const AF_INET: u16 = libc::AF_INET as u16;
@@ -149,23 +150,23 @@ impl From<XfrmSaDirection> for u8 {
 
 /// The fixed `xfrm_usersa_info` payload of state messages.
 ///
-/// This structure describes a security association. Use [`UserSaInfo::new`]
+/// This structure describes a security association. Use [`XfrmUserSaInfo::new`]
 /// and the associated builder methods to construct a value from Rust types.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserSaInfo {
+pub struct XfrmUserSaInfo {
     /// Selector matched by the SA.
-    pub selector: Selector,
+    pub selector: XfrmSelector,
     /// Security association identifier.
-    pub id: Id,
+    pub id: XfrmId,
     /// Source address of the SA.
-    pub saddr: Address,
+    pub saddr: XfrmAddress,
     /// Lifetime configuration.
-    pub lifetime_cfg: LifetimeConfig,
+    pub lifetime_cfg: XfrmLifetimeConfig,
     /// Current lifetime counters.
-    pub lifetime_cur: Lifetime,
+    pub lifetime_cur: XfrmLifetime,
     /// Traffic statistics.
-    pub stats: Stats,
+    pub stats: XfrmStats,
     /// Sequence number.
     pub seq: u32,
     /// Replay request ID.
@@ -210,7 +211,7 @@ pub(crate) struct UserSaInfoBuffer {
     padding: [u8; 7],
 }
 
-impl UserSaInfo {
+impl XfrmUserSaInfo {
     /// Parse this value from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -220,17 +221,17 @@ impl UserSaInfo {
                     size_of::<UserSaInfoBuffer>(),
                 )
             })?;
-        let selector = Selector::parse(&raw.selector[..])
+        let selector = XfrmSelector::parse(&raw.selector[..])
             .context("failed to parse selector")?;
-        let id = Id::parse(&raw.id[..]).context("failed to parse id")?;
-        let saddr =
-            Address::parse(&raw.saddr[..]).context("failed to parse saddr")?;
-        let lifetime_cfg = LifetimeConfig::parse(&raw.lifetime_cfg[..])
+        let id = XfrmId::parse(&raw.id[..]).context("failed to parse id")?;
+        let saddr = XfrmAddress::parse(&raw.saddr[..])
+            .context("failed to parse saddr")?;
+        let lifetime_cfg = XfrmLifetimeConfig::parse(&raw.lifetime_cfg[..])
             .context("failed to parse lifetime config")?;
-        let lifetime_cur = Lifetime::parse(&raw.lifetime_cur[..])
+        let lifetime_cur = XfrmLifetime::parse(&raw.lifetime_cur[..])
             .context("failed to parse lifetime current")?;
-        let stats =
-            Stats::parse(&raw.stats[..]).context("failed to parse stats")?;
+        let stats = XfrmStats::parse(&raw.stats[..])
+            .context("failed to parse stats")?;
         Ok(Self {
             selector,
             id,
@@ -248,8 +249,8 @@ impl UserSaInfo {
     }
 }
 
-impl From<&UserSaInfo> for UserSaInfoBuffer {
-    fn from(value: &UserSaInfo) -> Self {
+impl From<&XfrmUserSaInfo> for UserSaInfoBuffer {
+    fn from(value: &XfrmUserSaInfo) -> Self {
         let mut selector = [0u8; XFRM_SELECTOR_LEN];
         selector
             .copy_from_slice(SelectorBuffer::from(&value.selector).as_bytes());
@@ -285,7 +286,7 @@ impl From<&UserSaInfo> for UserSaInfoBuffer {
     }
 }
 
-impl Emitable for UserSaInfo {
+impl Emitable for XfrmUserSaInfo {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserSaInfoBuffer::from(self);
         append_bytes(out, raw.as_bytes());
@@ -293,7 +294,7 @@ impl Emitable for UserSaInfo {
     }
 }
 
-impl UserSaInfo {
+impl XfrmUserSaInfo {
     /// Create a security association description from source and destination
     /// addresses.
     ///
@@ -314,7 +315,7 @@ impl UserSaInfo {
     }
 
     /// Set the selector.
-    pub fn with_selector(mut self, selector: Selector) -> Self {
+    pub fn with_selector(mut self, selector: XfrmSelector) -> Self {
         self.selector = selector;
         self
     }
@@ -362,19 +363,22 @@ impl UserSaInfo {
     }
 
     /// Set the lifetime configuration.
-    pub fn with_lifetime_cfg(mut self, lifetime_cfg: LifetimeConfig) -> Self {
+    pub fn with_lifetime_cfg(
+        mut self,
+        lifetime_cfg: XfrmLifetimeConfig,
+    ) -> Self {
         self.lifetime_cfg = lifetime_cfg;
         self
     }
 
     /// Set the current lifetime counters.
-    pub fn with_lifetime_cur(mut self, lifetime_cur: Lifetime) -> Self {
+    pub fn with_lifetime_cur(mut self, lifetime_cur: XfrmLifetime) -> Self {
         self.lifetime_cur = lifetime_cur;
         self
     }
 
     /// Set the traffic statistics.
-    pub fn with_stats(mut self, stats: Stats) -> Self {
+    pub fn with_stats(mut self, stats: XfrmStats) -> Self {
         self.stats = stats;
         self
     }
@@ -388,12 +392,12 @@ impl UserSaInfo {
     }
     /// Set the source address and update the address family.
     pub fn source(&mut self, addr: &IpAddr) {
-        self.saddr = Address::from_ip(addr);
+        self.saddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }
     /// Set the destination address and update the address family.
     pub fn destination(&mut self, addr: &IpAddr) {
-        self.id.daddr = Address::from_ip(addr);
+        self.id.daddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }
 }

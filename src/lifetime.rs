@@ -10,7 +10,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// XFRM lifetime configuration.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
-pub struct LifetimeConfig {
+pub struct XfrmLifetimeConfig {
     /// Soft byte limit.
     pub soft_byte_limit: u64,
     /// Hard byte limit.
@@ -54,9 +54,9 @@ pub(crate) struct LifetimeConfigBuffer {
     hard_use_expires_seconds: u64,
 }
 
-impl Default for LifetimeConfig {
+impl Default for XfrmLifetimeConfig {
     fn default() -> Self {
-        LifetimeConfig {
+        XfrmLifetimeConfig {
             soft_byte_limit: Self::INFINITE,
             hard_byte_limit: Self::INFINITE,
             soft_packet_limit: Self::INFINITE,
@@ -69,7 +69,7 @@ impl Default for LifetimeConfig {
     }
 }
 
-impl LifetimeConfig {
+impl XfrmLifetimeConfig {
     /// Infinite lifetime value (`XFRM_INF`).
     pub const INFINITE: u64 = u64::MAX;
 
@@ -95,8 +95,8 @@ impl LifetimeConfig {
     }
 }
 
-impl From<&LifetimeConfig> for LifetimeConfigBuffer {
-    fn from(value: &LifetimeConfig) -> Self {
+impl From<&XfrmLifetimeConfig> for LifetimeConfigBuffer {
+    fn from(value: &XfrmLifetimeConfig) -> Self {
         Self {
             soft_byte_limit: value.soft_byte_limit,
             hard_byte_limit: value.hard_byte_limit,
@@ -110,7 +110,7 @@ impl From<&LifetimeConfig> for LifetimeConfigBuffer {
     }
 }
 
-impl Emitable for LifetimeConfig {
+impl Emitable for XfrmLifetimeConfig {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = LifetimeConfigBuffer::from(self);
         append_bytes(out, raw.as_bytes());
@@ -121,7 +121,7 @@ impl Emitable for LifetimeConfig {
 /// Current XFRM lifetime counters.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct Lifetime {
+pub struct XfrmLifetime {
     /// Number of bytes processed.
     pub bytes: u64,
     /// Number of packets processed.
@@ -153,7 +153,7 @@ pub(crate) struct LifetimeBuffer {
     use_time: u64,
 }
 
-impl Lifetime {
+impl XfrmLifetime {
     /// Parse current lifetime counters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -172,8 +172,8 @@ impl Lifetime {
     }
 }
 
-impl From<&Lifetime> for LifetimeBuffer {
-    fn from(value: &Lifetime) -> Self {
+impl From<&XfrmLifetime> for LifetimeBuffer {
+    fn from(value: &XfrmLifetime) -> Self {
         Self {
             bytes: value.bytes,
             packets: value.packets,
@@ -183,7 +183,7 @@ impl From<&Lifetime> for LifetimeBuffer {
     }
 }
 
-impl Emitable for Lifetime {
+impl Emitable for XfrmLifetime {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = LifetimeBuffer::from(self);
         append_bytes(out, raw.as_bytes());

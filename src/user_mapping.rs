@@ -8,21 +8,21 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    Address, AddressBuffer, UserSaId, UserSaIdBuffer, XFRM_ADDRESS_LEN,
+    AddressBuffer, UserSaIdBuffer, XfrmAddress, XfrmUserSaId, XFRM_ADDRESS_LEN,
     XFRM_USER_SA_ID_LEN,
 };
 /// The fixed `xfrm_user_mapping` payload of a NAT-T mapping notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserMapping {
+pub struct XfrmUserMapping {
     /// Identifier of the security association.
-    pub id: UserSaId,
+    pub id: XfrmUserSaId,
     /// Replay request ID.
     pub reqid: u32,
     /// Previous source address.
-    pub old_saddr: Address,
+    pub old_saddr: XfrmAddress,
     /// New source address.
-    pub new_saddr: Address,
+    pub new_saddr: XfrmAddress,
     /// Old source port in host byte order.
     pub old_sport: u16,
     /// New source port in host byte order.
@@ -50,7 +50,7 @@ pub(crate) struct UserMappingBuffer {
     new_sport: u16,
 }
 
-impl UserMapping {
+impl XfrmUserMapping {
     /// Parse mapping information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -60,11 +60,11 @@ impl UserMapping {
                     size_of::<UserMappingBuffer>(),
                 )
             })?;
-        let id = UserSaId::parse(&raw.id[..])
+        let id = XfrmUserSaId::parse(&raw.id[..])
             .context("failed to parse user sa id")?;
-        let old_saddr = Address::parse(&raw.old_saddr[..])
+        let old_saddr = XfrmAddress::parse(&raw.old_saddr[..])
             .context("failed to parse old saddr")?;
-        let new_saddr = Address::parse(&raw.new_saddr[..])
+        let new_saddr = XfrmAddress::parse(&raw.new_saddr[..])
             .context("failed to parse new saddr")?;
         Ok(Self {
             id,
@@ -77,8 +77,8 @@ impl UserMapping {
     }
 }
 
-impl From<&UserMapping> for UserMappingBuffer {
-    fn from(value: &UserMapping) -> Self {
+impl From<&XfrmUserMapping> for UserMappingBuffer {
+    fn from(value: &XfrmUserMapping) -> Self {
         let mut id = [0u8; XFRM_USER_SA_ID_LEN];
         id.copy_from_slice(UserSaIdBuffer::from(&value.id).as_bytes());
         let mut old_saddr = [0u8; XFRM_ADDRESS_LEN];
@@ -98,7 +98,7 @@ impl From<&UserMapping> for UserMappingBuffer {
     }
 }
 
-impl Emitable for UserMapping {
+impl Emitable for XfrmUserMapping {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserMappingBuffer::from(self);
         append_bytes(out, raw.as_bytes());

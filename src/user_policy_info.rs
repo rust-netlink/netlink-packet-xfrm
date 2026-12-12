@@ -9,23 +9,23 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    Lifetime, LifetimeBuffer, LifetimeConfig, LifetimeConfigBuffer, Selector,
-    SelectorBuffer, XFRM_LIFETIME_CONFIG_LEN, XFRM_LIFETIME_LEN,
-    XFRM_SELECTOR_LEN,
+    LifetimeBuffer, LifetimeConfigBuffer, SelectorBuffer, XfrmLifetime,
+    XfrmLifetimeConfig, XfrmSelector, XFRM_LIFETIME_CONFIG_LEN,
+    XFRM_LIFETIME_LEN, XFRM_SELECTOR_LEN,
 };
 /// The fixed `xfrm_userpolicy_info` payload of policy messages.
 ///
-/// This structure describes a security policy. Use [`UserPolicyInfo::new`]
+/// This structure describes a security policy. Use [`XfrmUserPolicyInfo::new`]
 /// and the associated builder methods to construct a value from Rust types.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserPolicyInfo {
+pub struct XfrmUserPolicyInfo {
     /// Selector matched by the policy.
-    pub selector: Selector,
+    pub selector: XfrmSelector,
     /// Lifetime configuration.
-    pub lifetime_cfg: LifetimeConfig,
+    pub lifetime_cfg: XfrmLifetimeConfig,
     /// Current lifetime counters.
-    pub lifetime_cur: Lifetime,
+    pub lifetime_cur: XfrmLifetime,
     /// Policy priority.
     pub priority: u32,
     /// Policy index.
@@ -212,9 +212,9 @@ impl From<XfrmPolicyShare> for u8 {
     }
 }
 
-impl UserPolicyInfo {
+impl XfrmUserPolicyInfo {
     /// Create a policy description from a selector.
-    pub fn new(selector: Selector) -> Self {
+    pub fn new(selector: XfrmSelector) -> Self {
         Self {
             selector,
             ..Default::default()
@@ -258,13 +258,16 @@ impl UserPolicyInfo {
     }
 
     /// Set the lifetime configuration.
-    pub fn with_lifetime_cfg(mut self, lifetime_cfg: LifetimeConfig) -> Self {
+    pub fn with_lifetime_cfg(
+        mut self,
+        lifetime_cfg: XfrmLifetimeConfig,
+    ) -> Self {
         self.lifetime_cfg = lifetime_cfg;
         self
     }
 
     /// Set the current lifetime counters.
-    pub fn with_lifetime_cur(mut self, lifetime_cur: Lifetime) -> Self {
+    pub fn with_lifetime_cur(mut self, lifetime_cur: XfrmLifetime) -> Self {
         self.lifetime_cur = lifetime_cur;
         self
     }
@@ -278,11 +281,11 @@ impl UserPolicyInfo {
                     size_of::<UserPolicyInfoBuffer>(),
                 )
             })?;
-        let selector = Selector::parse(&raw.selector[..])
+        let selector = XfrmSelector::parse(&raw.selector[..])
             .context("failed to parse selector")?;
-        let lifetime_cfg = LifetimeConfig::parse(&raw.lifetime_cfg[..])
+        let lifetime_cfg = XfrmLifetimeConfig::parse(&raw.lifetime_cfg[..])
             .context("failed to parse lifetime config")?;
-        let lifetime_cur = Lifetime::parse(&raw.lifetime_cur[..])
+        let lifetime_cur = XfrmLifetime::parse(&raw.lifetime_cur[..])
             .context("failed to parse lifetime current")?;
         Ok(Self {
             selector,
@@ -298,8 +301,8 @@ impl UserPolicyInfo {
     }
 }
 
-impl From<&UserPolicyInfo> for UserPolicyInfoBuffer {
-    fn from(value: &UserPolicyInfo) -> Self {
+impl From<&XfrmUserPolicyInfo> for UserPolicyInfoBuffer {
+    fn from(value: &XfrmUserPolicyInfo) -> Self {
         let mut selector = [0u8; XFRM_SELECTOR_LEN];
         selector
             .copy_from_slice(SelectorBuffer::from(&value.selector).as_bytes());
@@ -326,7 +329,7 @@ impl From<&UserPolicyInfo> for UserPolicyInfoBuffer {
     }
 }
 
-impl Emitable for UserPolicyInfo {
+impl Emitable for XfrmUserPolicyInfo {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserPolicyInfoBuffer::from(self);
         append_bytes(out, raw.as_bytes());

@@ -30,7 +30,7 @@ fn test_xfrm_policy_dump_request() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetDumpPolicy(GetDumpMessage::default()).into(),
+        XfrmMessage::GetDumpPolicy(XfrmGetDumpMessage::default()).into(),
     );
 
     assert_eq!(
@@ -57,7 +57,7 @@ fn test_xfrm_policy_flush() {
 
     let mut expected = NetlinkMessage::new(
         nl_hdr,
-        XfrmMessage::FlushPolicy(PolicyFlushMessage::default()).into(),
+        XfrmMessage::FlushPolicy(XfrmPolicyFlushMessage::default()).into(),
     );
     expected.header.length = raw.len() as u32;
     expected.header.message_type = 0x1d /* XFRM_MSG_FLUSHPOLICY */;
@@ -87,8 +87,8 @@ fn test_xfrm_policy_flush_with_policy_type() {
         0x00, 0x00, /* padding */
     ];
 
-    let flush_payload = PolicyFlushMessage {
-        nlas: vec![XfrmAttribute::PolicyType(UserPolicyType {
+    let flush_payload = XfrmPolicyFlushMessage {
+        nlas: vec![XfrmAttribute::PolicyType(XfrmUserPolicyType {
             ptype: XfrmPolicyType::Sub,
             ..Default::default()
         })],
@@ -151,22 +151,24 @@ fn test_xfrm_policy_add_ipv4() {
         0x08, 0x00, 0x1f, 0x00, 0x05, 0x00, 0x00, 0x00,
     ];
 
-    let upt = UserPolicyType {
+    let upt = XfrmUserPolicyType {
         ptype: XfrmPolicyType::Sub,
         reserved1: 0,
         reserved2: 0,
     };
 
-    let ut = UserTemplate {
-        id: Id {
-            daddr: Address::from_ipv4(
+    let ut = XfrmUserTemplate {
+        id: XfrmId {
+            daddr: XfrmAddress::from_ipv4(
                 &Ipv4Addr::from_str("198.51.100.20").unwrap(),
             ),
             spi: 0,
             proto: IPPROTO_ESP,
         },
         family: AF_INET,
-        saddr: Address::from_ipv4(&Ipv4Addr::from_str("192.0.2.1").unwrap()),
+        saddr: XfrmAddress::from_ipv4(
+            &Ipv4Addr::from_str("192.0.2.1").unwrap(),
+        ),
         reqid: 1,
         mode: XfrmMode::Tunnel,
         share: XfrmPolicyShare::Any,
@@ -176,15 +178,15 @@ fn test_xfrm_policy_add_ipv4() {
         calgos: 0xFFFFFFFF,
     };
 
-    let mark = Mark { value: 8, mask: 3 };
+    let mark = XfrmMark { value: 8, mask: 3 };
 
-    let modify_payload = PolicyModifyMessage {
-        user_policy_info: UserPolicyInfo {
-            selector: Selector {
-                daddr: Address::from_ipv4(
+    let modify_payload = XfrmPolicyModifyMessage {
+        user_policy_info: XfrmUserPolicyInfo {
+            selector: XfrmSelector {
+                daddr: XfrmAddress::from_ipv4(
                     &Ipv4Addr::from_str("172.16.0.0").unwrap(),
                 ),
-                saddr: Address::from_ipv4(
+                saddr: XfrmAddress::from_ipv4(
                     &Ipv4Addr::from_str("10.0.0.0").unwrap(),
                 ),
                 dport: 40003,
@@ -199,18 +201,18 @@ fn test_xfrm_policy_add_ipv4() {
                 user: 0,
             },
 
-            lifetime_cfg: LifetimeConfig {
-                soft_byte_limit: LifetimeConfig::INFINITE,
-                hard_byte_limit: LifetimeConfig::INFINITE,
-                soft_packet_limit: LifetimeConfig::INFINITE,
-                hard_packet_limit: LifetimeConfig::INFINITE,
+            lifetime_cfg: XfrmLifetimeConfig {
+                soft_byte_limit: XfrmLifetimeConfig::INFINITE,
+                hard_byte_limit: XfrmLifetimeConfig::INFINITE,
+                soft_packet_limit: XfrmLifetimeConfig::INFINITE,
+                hard_packet_limit: XfrmLifetimeConfig::INFINITE,
                 soft_add_expires_seconds: 0,
                 hard_add_expires_seconds: 0,
                 soft_use_expires_seconds: 0,
                 hard_use_expires_seconds: 0,
             },
 
-            lifetime_cur: Lifetime {
+            lifetime_cur: XfrmLifetime {
                 bytes: 0,
                 packets: 0,
                 add_time: 0,
@@ -331,22 +333,22 @@ fn test_xfrm_policy_add_ipv6() {
         0x08, 0x00, 0x1f, 0x00, 0x05, 0x00, 0x00, 0x00,
     ];
 
-    let upt = UserPolicyType {
+    let upt = XfrmUserPolicyType {
         ptype: XfrmPolicyType::Sub,
         reserved1: 0,
         reserved2: 0,
     };
 
-    let ut = UserTemplate {
-        id: Id {
-            daddr: Address::from_ipv6(
+    let ut = XfrmUserTemplate {
+        id: XfrmId {
+            daddr: XfrmAddress::from_ipv6(
                 &Ipv6Addr::from_str("fe68::198.51.100.20").unwrap(),
             ),
             spi: 0,
             proto: IPPROTO_ESP,
         },
         family: AF_INET6,
-        saddr: Address::from_ipv6(
+        saddr: XfrmAddress::from_ipv6(
             &Ipv6Addr::from_str("fe68::192.0.2.1").unwrap(),
         ),
         reqid: 1,
@@ -358,15 +360,15 @@ fn test_xfrm_policy_add_ipv6() {
         calgos: 0xFFFFFFFF,
     };
 
-    let mark = Mark { value: 8, mask: 3 };
+    let mark = XfrmMark { value: 8, mask: 3 };
 
-    let modify_payload = PolicyModifyMessage {
-        user_policy_info: UserPolicyInfo {
-            selector: Selector {
-                daddr: Address::from_ipv6(
+    let modify_payload = XfrmPolicyModifyMessage {
+        user_policy_info: XfrmUserPolicyInfo {
+            selector: XfrmSelector {
+                daddr: XfrmAddress::from_ipv6(
                     &Ipv6Addr::from_str("fe88::172.16.0.0").unwrap(),
                 ),
-                saddr: Address::from_ipv6(
+                saddr: XfrmAddress::from_ipv6(
                     &Ipv6Addr::from_str("fe88::10.0.0.0").unwrap(),
                 ),
                 dport: 40003,
@@ -381,18 +383,18 @@ fn test_xfrm_policy_add_ipv6() {
                 user: 0,
             },
 
-            lifetime_cfg: LifetimeConfig {
-                soft_byte_limit: LifetimeConfig::INFINITE,
-                hard_byte_limit: LifetimeConfig::INFINITE,
-                soft_packet_limit: LifetimeConfig::INFINITE,
-                hard_packet_limit: LifetimeConfig::INFINITE,
+            lifetime_cfg: XfrmLifetimeConfig {
+                soft_byte_limit: XfrmLifetimeConfig::INFINITE,
+                hard_byte_limit: XfrmLifetimeConfig::INFINITE,
+                soft_packet_limit: XfrmLifetimeConfig::INFINITE,
+                hard_packet_limit: XfrmLifetimeConfig::INFINITE,
                 soft_add_expires_seconds: 0,
                 hard_add_expires_seconds: 0,
                 soft_use_expires_seconds: 0,
                 hard_use_expires_seconds: 0,
             },
 
-            lifetime_cur: Lifetime {
+            lifetime_cur: XfrmLifetime {
                 bytes: 0,
                 packets: 0,
                 add_time: 0,
@@ -555,7 +557,7 @@ fn test_xfrm_policy_get_spd_info() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetSpdInfo(GetSpdInfoMessage::new(0xffff_ffff)).into(),
+        XfrmMessage::GetSpdInfo(XfrmGetSpdInfoMessage::new(0xffff_ffff)).into(),
     );
 
     assert_eq!(
@@ -590,23 +592,23 @@ fn test_xfrm_policy_new_spd_info() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::NewSpdInfo(NewSpdInfoMessage {
+        XfrmMessage::NewSpdInfo(XfrmNewSpdInfoMessage {
             flags: 0xffff_ffff,
             nlas: vec![
-                SpdInfoAttrs::SpdInfo(SpdInfo {
+                XfrmSpdInfoAttrs::SpdInfo(XfrmSpdInfo {
                     incnt: 0,
                     outcnt: 1,
                     ..Default::default()
                 }),
-                SpdInfoAttrs::SpdHInfo(SpdHInfo {
+                XfrmSpdInfoAttrs::SpdHInfo(XfrmSpdHInfo {
                     spdhcnt: 7,
                     spdhmcnt: 1_048_576,
                 }),
-                SpdInfoAttrs::SpdIpv4HThresh(SpdHThresh {
+                XfrmSpdInfoAttrs::SpdIpv4HThresh(XfrmSpdHThresh {
                     lbits: 32,
                     rbits: 32,
                 }),
-                SpdInfoAttrs::SpdIpv6HThresh(SpdHThresh {
+                XfrmSpdInfoAttrs::SpdIpv6HThresh(XfrmSpdHThresh {
                     lbits: 128,
                     rbits: 128,
                 }),
@@ -627,12 +629,12 @@ fn test_xfrm_policy_new_spd_info() {
 
 #[test]
 fn test_policy_default_message_constructor() {
-    let user_policy = UserPolicyDefault {
+    let user_policy = XfrmUserPolicyDefault {
         input: XfrmUserPolicyDefaultAction::Block,
         forward: XfrmUserPolicyDefaultAction::Accept,
         output: XfrmUserPolicyDefaultAction::Unspec,
     };
-    let message = DefaultMessage::new(user_policy);
+    let message = XfrmDefaultMessage::new(user_policy);
     assert_eq!(message.user_policy, user_policy);
     assert!(message.nlas.is_empty());
 }
@@ -653,7 +655,7 @@ fn test_xfrm_policy_get_default() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetPolicyDefault(DefaultMessage::default()).into(),
+        XfrmMessage::GetPolicyDefault(XfrmDefaultMessage::default()).into(),
     );
 
     assert_eq!(
@@ -689,11 +691,13 @@ fn test_xfrm_policy_get_default_response() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetPolicyDefault(DefaultMessage::new(UserPolicyDefault {
-            input: XfrmUserPolicyDefaultAction::Accept,
-            forward: XfrmUserPolicyDefaultAction::Accept,
-            output: XfrmUserPolicyDefaultAction::Block,
-        }))
+        XfrmMessage::GetPolicyDefault(XfrmDefaultMessage::new(
+            XfrmUserPolicyDefault {
+                input: XfrmUserPolicyDefaultAction::Accept,
+                forward: XfrmUserPolicyDefaultAction::Accept,
+                output: XfrmUserPolicyDefaultAction::Block,
+            },
+        ))
         .into(),
     );
 
@@ -723,11 +727,13 @@ fn test_xfrm_policy_set_default() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::SetPolicyDefault(DefaultMessage::new(UserPolicyDefault {
-            input: XfrmUserPolicyDefaultAction::Accept,
-            forward: XfrmUserPolicyDefaultAction::Accept,
-            output: XfrmUserPolicyDefaultAction::Block,
-        }))
+        XfrmMessage::SetPolicyDefault(XfrmDefaultMessage::new(
+            XfrmUserPolicyDefault {
+                input: XfrmUserPolicyDefaultAction::Accept,
+                forward: XfrmUserPolicyDefaultAction::Accept,
+                output: XfrmUserPolicyDefaultAction::Block,
+            },
+        ))
         .into(),
     );
 

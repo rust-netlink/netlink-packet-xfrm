@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::StateFlushMessage;
+pub use self::message::XfrmStateFlushMessage;

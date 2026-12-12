@@ -6,20 +6,20 @@ use netlink_packet_core::{
     NlaBuffer, NlasIterator, Parseable,
 };
 
-pub use self::spd_info::{SpdHInfo, SpdHThresh, SpdInfo};
+pub use self::spd_info::{XfrmSpdHInfo, XfrmSpdHThresh, XfrmSpdInfo};
 
 const XFRMA_SPD_INFO: u16 = 1;
 const XFRMA_SPD_HINFO: u16 = 2;
 const XFRMA_SPD_IPV4_HTHRESH: u16 = 3;
 const XFRMA_SPD_IPV6_HTHRESH: u16 = 4;
 
-pub(crate) struct VecSpdInfoAttrs(pub(crate) Vec<SpdInfoAttrs>);
+pub(crate) struct VecSpdInfoAttrs(pub(crate) Vec<XfrmSpdInfoAttrs>);
 
 impl Parseable<[u8]> for VecSpdInfoAttrs {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let mut nlas = vec![];
         for nla_buf in NlasIterator::new(buf)? {
-            nlas.push(SpdInfoAttrs::parse(&nla_buf)?);
+            nlas.push(XfrmSpdInfoAttrs::parse(&nla_buf)?);
         }
         Ok(Self(nlas))
     }
@@ -28,23 +28,23 @@ impl Parseable<[u8]> for VecSpdInfoAttrs {
 /// An SPD info attribute.
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
-pub enum SpdInfoAttrs {
+pub enum XfrmSpdInfoAttrs {
     /// `XFRMA_SPD_INFO`.
-    SpdInfo(spd_info::SpdInfo),
+    SpdInfo(spd_info::XfrmSpdInfo),
     /// `XFRMA_SPD_HINFO`.
-    SpdHInfo(spd_info::SpdHInfo),
+    SpdHInfo(spd_info::XfrmSpdHInfo),
     /// `XFRMA_SPD_IPV4_HTHRESH`.
-    SpdIpv4HThresh(spd_info::SpdHThresh),
+    SpdIpv4HThresh(spd_info::XfrmSpdHThresh),
     /// `XFRMA_SPD_IPV6_HTHRESH`.
-    SpdIpv6HThresh(spd_info::SpdHThresh),
+    SpdIpv6HThresh(spd_info::XfrmSpdHThresh),
     /// An attribute that is unknown to this crate.
     Other(DefaultNla),
 }
 
-impl Nla for SpdInfoAttrs {
+impl Nla for XfrmSpdInfoAttrs {
     #[rustfmt::skip]
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        use self::SpdInfoAttrs::*;
+        use self::XfrmSpdInfoAttrs::*;
         match *self {
             SpdInfo(ref v) => v.emit(out)?,
             SpdHInfo(ref v) => v.emit(out)?,
@@ -57,7 +57,7 @@ impl Nla for SpdInfoAttrs {
     }
 
     fn kind(&self) -> u16 {
-        use self::SpdInfoAttrs::*;
+        use self::XfrmSpdInfoAttrs::*;
         match *self {
             SpdInfo(_) => XFRMA_SPD_INFO,
             SpdHInfo(_) => XFRMA_SPD_HINFO,
@@ -68,25 +68,25 @@ impl Nla for SpdInfoAttrs {
     }
 }
 
-impl<'a> Parseable<NlaBuffer<'a>> for SpdInfoAttrs {
+impl<'a> Parseable<NlaBuffer<'a>> for XfrmSpdInfoAttrs {
     fn parse(buf: &NlaBuffer<'a>) -> Result<Self, DecodeError> {
-        use self::SpdInfoAttrs::*;
+        use self::XfrmSpdInfoAttrs::*;
         let payload = buf.value();
         Ok(match buf.kind() {
             XFRMA_SPD_INFO => SpdInfo(
-                spd_info::SpdInfo::parse(payload)
+                spd_info::XfrmSpdInfo::parse(payload)
                     .context("invalid XFRMA_SPD_INFO")?,
             ),
             XFRMA_SPD_HINFO => SpdHInfo(
-                spd_info::SpdHInfo::parse(payload)
+                spd_info::XfrmSpdHInfo::parse(payload)
                     .context("invalid XFRMA_SPD_HINFO")?,
             ),
             XFRMA_SPD_IPV4_HTHRESH => SpdIpv4HThresh(
-                spd_info::SpdHThresh::parse(payload)
+                spd_info::XfrmSpdHThresh::parse(payload)
                     .context("invalid XFRMA_SPD_IPV4_HTHRESH")?,
             ),
             XFRMA_SPD_IPV6_HTHRESH => SpdIpv6HThresh(
-                spd_info::SpdHThresh::parse(payload)
+                spd_info::XfrmSpdHThresh::parse(payload)
                     .context("invalid XFRMA_SPD_IPV6_HTHRESH")?,
             ),
             kind => Other(

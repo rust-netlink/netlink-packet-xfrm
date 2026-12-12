@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::MappingMessage;
+pub use self::message::XfrmMappingMessage;

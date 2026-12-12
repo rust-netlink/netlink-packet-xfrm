@@ -7,7 +7,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// SPD counters.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct SpdInfo {
+pub struct XfrmSpdInfo {
     /// Inbound policy count.
     pub incnt: u32,
     /// Outbound policy count.
@@ -43,7 +43,7 @@ pub(crate) struct SpdInfoBuffer {
     fwdscnt: u32,
 }
 
-impl SpdInfo {
+impl XfrmSpdInfo {
     /// Parse SPD counters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -64,8 +64,8 @@ impl SpdInfo {
     }
 }
 
-impl From<&SpdInfo> for SpdInfoBuffer {
-    fn from(value: &SpdInfo) -> Self {
+impl From<&XfrmSpdInfo> for SpdInfoBuffer {
+    fn from(value: &XfrmSpdInfo) -> Self {
         Self {
             incnt: value.incnt,
             outcnt: value.outcnt,
@@ -77,7 +77,7 @@ impl From<&SpdInfo> for SpdInfoBuffer {
     }
 }
 
-impl Emitable for SpdInfo {
+impl Emitable for XfrmSpdInfo {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = SpdInfoBuffer::from(self);
         append_bytes(out, raw.as_bytes());
@@ -88,7 +88,7 @@ impl Emitable for SpdInfo {
 /// SPD hash table information.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct SpdHInfo {
+pub struct XfrmSpdHInfo {
     /// Number of hash buckets.
     pub spdhcnt: u32,
     /// Maximum number of hash buckets.
@@ -112,7 +112,7 @@ pub(crate) struct SpdHInfoBuffer {
     spdhmcnt: u32,
 }
 
-impl SpdHInfo {
+impl XfrmSpdHInfo {
     /// Parse SPD hash table information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -129,8 +129,8 @@ impl SpdHInfo {
     }
 }
 
-impl From<&SpdHInfo> for SpdHInfoBuffer {
-    fn from(value: &SpdHInfo) -> Self {
+impl From<&XfrmSpdHInfo> for SpdHInfoBuffer {
+    fn from(value: &XfrmSpdHInfo) -> Self {
         Self {
             spdhcnt: value.spdhcnt,
             spdhmcnt: value.spdhmcnt,
@@ -138,7 +138,7 @@ impl From<&SpdHInfo> for SpdHInfoBuffer {
     }
 }
 
-impl Emitable for SpdHInfo {
+impl Emitable for XfrmSpdHInfo {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = SpdHInfoBuffer::from(self);
         append_bytes(out, raw.as_bytes());
@@ -149,7 +149,7 @@ impl Emitable for SpdHInfo {
 /// SPD hash threshold.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct SpdHThresh {
+pub struct XfrmSpdHThresh {
     /// Left threshold bits.
     pub lbits: u8,
     /// Right threshold bits.
@@ -173,7 +173,7 @@ pub(crate) struct SpdHThreshBuffer {
     rbits: u8,
 }
 
-impl SpdHThresh {
+impl XfrmSpdHThresh {
     /// Parse an SPD hash threshold from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -190,8 +190,8 @@ impl SpdHThresh {
     }
 }
 
-impl From<&SpdHThresh> for SpdHThreshBuffer {
-    fn from(value: &SpdHThresh) -> Self {
+impl From<&XfrmSpdHThresh> for SpdHThreshBuffer {
+    fn from(value: &XfrmSpdHThresh) -> Self {
         Self {
             lbits: value.lbits,
             rbits: value.rbits,
@@ -199,7 +199,7 @@ impl From<&SpdHThresh> for SpdHThreshBuffer {
     }
 }
 
-impl Emitable for SpdHThresh {
+impl Emitable for XfrmSpdHThresh {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = SpdHThreshBuffer::from(self);
         append_bytes(out, raw.as_bytes());

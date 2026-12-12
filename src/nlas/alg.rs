@@ -19,11 +19,11 @@ pub const XFRM_ALG_NAME_LEN: usize = 64;
 /// constructors provide a checked way to build a name from a Rust string.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Hash)]
 #[non_exhaustive]
-pub struct AlgName {
+pub struct XfrmAlgName {
     bytes: [u8; XFRM_ALG_NAME_LEN],
 }
 
-impl AlgName {
+impl XfrmAlgName {
     /// Build an algorithm name from a string.
     ///
     /// The name must fit in the kernel's fixed-size buffer together with its
@@ -55,7 +55,7 @@ impl AlgName {
     }
 }
 
-impl fmt::Display for AlgName {
+impl fmt::Display for XfrmAlgName {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let end = self
             .bytes
@@ -66,7 +66,7 @@ impl fmt::Display for AlgName {
     }
 }
 
-impl FromStr for AlgName {
+impl FromStr for XfrmAlgName {
     type Err = DecodeError;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
@@ -98,28 +98,28 @@ impl FromStr for AlgName {
     }
 }
 
-impl From<[u8; XFRM_ALG_NAME_LEN]> for AlgName {
+impl From<[u8; XFRM_ALG_NAME_LEN]> for XfrmAlgName {
     fn from(bytes: [u8; XFRM_ALG_NAME_LEN]) -> Self {
         Self { bytes }
     }
 }
 
-impl From<AlgName> for [u8; XFRM_ALG_NAME_LEN] {
-    fn from(name: AlgName) -> Self {
+impl From<XfrmAlgName> for [u8; XFRM_ALG_NAME_LEN] {
+    fn from(name: XfrmAlgName) -> Self {
         name.bytes
     }
 }
 
 /// An authentication or compression algorithm attribute.
 ///
-/// `alg_key_len` is the length of `alg_key` in bits. Use [`Alg::new`] to
+/// `alg_key_len` is the length of `alg_key` in bits. Use [`XfrmAlg::new`] to
 /// build a value whose key length always matches the key.
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[non_exhaustive]
-pub struct Alg {
+pub struct XfrmAlg {
     /// Algorithm name.
-    pub alg_name: AlgName,
-    /// Length of [`Alg::alg_key`] in bits.
+    pub alg_name: XfrmAlgName,
+    /// Length of [`XfrmAlg::alg_key`] in bits.
     pub alg_key_len: u32,
     /// Algorithm key. For compression algorithms this is usually empty.
     pub alg_key: Vec<u8>,
@@ -142,14 +142,14 @@ pub(crate) struct AlgBuffer {
     alg_key_len: u32,
 }
 
-impl Alg {
+impl XfrmAlg {
     /// Create an algorithm attribute from a name and key.
     ///
     /// The key length field is derived from `key`, so the result is always
     /// internally consistent.
     pub fn new(name: &str, key: &[u8]) -> Result<Self, DecodeError> {
         Ok(Self {
-            alg_name: AlgName::new(name)?,
+            alg_name: XfrmAlgName::new(name)?,
             alg_key_len: key_len_bits(key)?,
             alg_key: key.to_vec(),
         })
@@ -171,15 +171,15 @@ impl Alg {
             ));
         }
         Ok(Self {
-            alg_name: AlgName::from(raw.alg_name),
+            alg_name: XfrmAlgName::from(raw.alg_name),
             alg_key_len: raw.alg_key_len,
             alg_key: alg_key.to_vec(),
         })
     }
 }
 
-impl From<&Alg> for AlgBuffer {
-    fn from(value: &Alg) -> Self {
+impl From<&XfrmAlg> for AlgBuffer {
+    fn from(value: &XfrmAlg) -> Self {
         Self {
             alg_name: value.alg_name.bytes,
             alg_key_len: value.alg_key_len,
@@ -187,7 +187,7 @@ impl From<&Alg> for AlgBuffer {
     }
 }
 
-impl Emitable for Alg {
+impl Emitable for XfrmAlg {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let expected_key_len = (self.alg_key_len as usize).div_ceil(8);
         if self.alg_key.len() != expected_key_len {

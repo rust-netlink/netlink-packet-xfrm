@@ -7,19 +7,19 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Address, AddressBuffer, XfrmMode, XFRM_ADDRESS_LEN};
+use crate::{AddressBuffer, XfrmAddress, XfrmMode, XFRM_ADDRESS_LEN};
 /// An `XFRMA_MIGRATE` migration attribute.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserMigrate {
+pub struct XfrmUserMigrate {
     /// Old destination address.
-    pub old_daddr: Address,
+    pub old_daddr: XfrmAddress,
     /// Old source address.
-    pub old_saddr: Address,
+    pub old_saddr: XfrmAddress,
     /// New destination address.
-    pub new_daddr: Address,
+    pub new_daddr: XfrmAddress,
     /// New source address.
-    pub new_saddr: Address,
+    pub new_saddr: XfrmAddress,
     /// IPsec protocol.
     pub proto: u8,
     /// XFRM mode.
@@ -59,7 +59,7 @@ pub(crate) struct UserMigrateBuffer {
     new_family: u16,
 }
 
-impl UserMigrate {
+impl XfrmUserMigrate {
     /// Parse migration parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -69,13 +69,13 @@ impl UserMigrate {
                     size_of::<UserMigrateBuffer>(),
                 )
             })?;
-        let old_daddr = Address::parse(&raw.old_daddr[..])
+        let old_daddr = XfrmAddress::parse(&raw.old_daddr[..])
             .context("failed to parse old_daddr address")?;
-        let old_saddr = Address::parse(&raw.old_saddr[..])
+        let old_saddr = XfrmAddress::parse(&raw.old_saddr[..])
             .context("failed to parse old_saddr address")?;
-        let new_daddr = Address::parse(&raw.new_daddr[..])
+        let new_daddr = XfrmAddress::parse(&raw.new_daddr[..])
             .context("failed to parse new_daddr address")?;
-        let new_saddr = Address::parse(&raw.new_saddr[..])
+        let new_saddr = XfrmAddress::parse(&raw.new_saddr[..])
             .context("failed to parse new_saddr address")?;
         Ok(Self {
             old_daddr,
@@ -92,8 +92,8 @@ impl UserMigrate {
     }
 }
 
-impl From<&UserMigrate> for UserMigrateBuffer {
-    fn from(value: &UserMigrate) -> Self {
+impl From<&XfrmUserMigrate> for UserMigrateBuffer {
+    fn from(value: &XfrmUserMigrate) -> Self {
         let mut old_daddr = [0u8; XFRM_ADDRESS_LEN];
         old_daddr
             .copy_from_slice(AddressBuffer::from(&value.old_daddr).as_bytes());
@@ -121,7 +121,7 @@ impl From<&UserMigrate> for UserMigrateBuffer {
     }
 }
 
-impl Emitable for UserMigrate {
+impl Emitable for XfrmUserMigrate {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserMigrateBuffer::from(self);
         append_bytes(out, raw.as_bytes());

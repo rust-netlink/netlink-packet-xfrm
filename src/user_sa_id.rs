@@ -7,16 +7,16 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Address, XFRM_ADDRESS_LEN};
+use crate::{XfrmAddress, XFRM_ADDRESS_LEN};
 
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
 /// The fixed `xfrm_usersa_id` payload used to identify a state.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserSaId {
+pub struct XfrmUserSaId {
     /// Destination address.
-    pub daddr: Address,
+    pub daddr: XfrmAddress,
     /// Security Parameter Index in host byte order.
     pub spi: u32,
     /// Address family (`AF_INET` or `AF_INET6`).
@@ -47,7 +47,7 @@ pub(crate) struct UserSaIdBuffer {
     padding: [u8; 1],
 }
 
-impl UserSaId {
+impl XfrmUserSaId {
     /// Parse a state identifier from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -57,8 +57,8 @@ impl UserSaId {
                     size_of::<UserSaIdBuffer>(),
                 )
             })?;
-        let daddr =
-            Address::parse(&raw.daddr[..]).context("failed to parse daddr")?;
+        let daddr = XfrmAddress::parse(&raw.daddr[..])
+            .context("failed to parse daddr")?;
         Ok(Self {
             daddr,
             spi: u32::from_be(raw.spi),
@@ -68,8 +68,8 @@ impl UserSaId {
     }
 }
 
-impl From<&UserSaId> for UserSaIdBuffer {
-    fn from(value: &UserSaId) -> Self {
+impl From<&XfrmUserSaId> for UserSaIdBuffer {
+    fn from(value: &XfrmUserSaId) -> Self {
         Self {
             daddr: value.daddr.addr,
             spi: value.spi.to_be(),
@@ -80,7 +80,7 @@ impl From<&UserSaId> for UserSaIdBuffer {
     }
 }
 
-impl Emitable for UserSaId {
+impl Emitable for XfrmUserSaId {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserSaIdBuffer::from(self);
         append_bytes(out, raw.as_bytes());
@@ -88,7 +88,7 @@ impl Emitable for UserSaId {
     }
 }
 
-impl UserSaId {
+impl XfrmUserSaId {
     fn family(&mut self, addr: &IpAddr) {
         if addr.is_ipv4() {
             self.family = AF_INET;
@@ -98,7 +98,7 @@ impl UserSaId {
     }
     /// Set the destination address and update the address family.
     pub fn destination(&mut self, addr: &IpAddr) {
-        self.daddr = Address::from_ip(addr);
+        self.daddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }
 }

@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::StateModifyMessage;
+pub use self::message::XfrmStateModifyMessage;

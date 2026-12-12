@@ -7,15 +7,15 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Selector, SelectorBuffer, XFRM_SELECTOR_LEN};
+use crate::{SelectorBuffer, XfrmSelector, XFRM_SELECTOR_LEN};
 /// The fixed `xfrm_user_report` payload of a report notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserReport {
+pub struct XfrmUserReport {
     /// IP protocol number of the reported packet.
     pub proto: u8,
     /// Selector of the reported packet.
-    pub selector: Selector,
+    pub selector: XfrmSelector,
 }
 
 #[derive(
@@ -36,7 +36,7 @@ pub(crate) struct UserReportBuffer {
     selector: [u8; XFRM_SELECTOR_LEN],
 }
 
-impl UserReport {
+impl XfrmUserReport {
     /// Parse report information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -46,7 +46,7 @@ impl UserReport {
                     size_of::<UserReportBuffer>(),
                 )
             })?;
-        let selector = Selector::parse(&raw.selector[..])
+        let selector = XfrmSelector::parse(&raw.selector[..])
             .context("failed to parse selector")?;
         Ok(Self {
             proto: raw.proto,
@@ -55,8 +55,8 @@ impl UserReport {
     }
 }
 
-impl From<&UserReport> for UserReportBuffer {
-    fn from(value: &UserReport) -> Self {
+impl From<&XfrmUserReport> for UserReportBuffer {
+    fn from(value: &XfrmUserReport) -> Self {
         let mut selector = [0u8; XFRM_SELECTOR_LEN];
         selector
             .copy_from_slice(SelectorBuffer::from(&value.selector).as_bytes());
@@ -68,7 +68,7 @@ impl From<&UserReport> for UserReportBuffer {
     }
 }
 
-impl Emitable for UserReport {
+impl Emitable for XfrmUserReport {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserReportBuffer::from(self);
         append_bytes(out, raw.as_bytes());

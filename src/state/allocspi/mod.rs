@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::AllocSpiMessage;
+pub use self::message::XfrmAllocSpiMessage;

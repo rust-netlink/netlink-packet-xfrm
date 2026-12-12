@@ -7,13 +7,13 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{UserSaInfo, UserSaInfoBuffer, XFRM_USER_SA_INFO_LEN};
+use crate::{UserSaInfoBuffer, XfrmUserSaInfo, XFRM_USER_SA_INFO_LEN};
 /// The fixed `xfrm_user_expire` payload of an expire notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserExpire {
+pub struct XfrmUserExpire {
     /// The expired state.
-    pub state: UserSaInfo,
+    pub state: XfrmUserSaInfo,
     /// Non-zero for a hard expiration, zero for a soft expiration.
     pub hard: u8,
 }
@@ -36,7 +36,7 @@ pub(crate) struct UserExpireBuffer {
     padding: [u8; 7],
 }
 
-impl UserExpire {
+impl XfrmUserExpire {
     /// Parse expiration information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -46,7 +46,7 @@ impl UserExpire {
                     size_of::<UserExpireBuffer>(),
                 )
             })?;
-        let state = UserSaInfo::parse(&raw.state[..])
+        let state = XfrmUserSaInfo::parse(&raw.state[..])
             .context("failed to parse user sa info")?;
         Ok(Self {
             state,
@@ -55,8 +55,8 @@ impl UserExpire {
     }
 }
 
-impl From<&UserExpire> for UserExpireBuffer {
-    fn from(value: &UserExpire) -> Self {
+impl From<&XfrmUserExpire> for UserExpireBuffer {
+    fn from(value: &XfrmUserExpire) -> Self {
         let mut state = [0u8; XFRM_USER_SA_INFO_LEN];
         state.copy_from_slice(UserSaInfoBuffer::from(&value.state).as_bytes());
         Self {
@@ -67,7 +67,7 @@ impl From<&UserExpire> for UserExpireBuffer {
     }
 }
 
-impl Emitable for UserExpire {
+impl Emitable for XfrmUserExpire {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserExpireBuffer::from(self);
         append_bytes(out, raw.as_bytes());

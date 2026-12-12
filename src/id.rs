@@ -7,13 +7,13 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Address, XFRM_ADDRESS_LEN};
+use crate::{XfrmAddress, XFRM_ADDRESS_LEN};
 /// An XFRM state identifier.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct Id {
+pub struct XfrmId {
     /// Destination address.
-    pub daddr: Address,
+    pub daddr: XfrmAddress,
     /// Security Parameter Index in host byte order.
     pub spi: u32,
     /// IPsec protocol, usually `IPPROTO_ESP` or `IPPROTO_AH`.
@@ -41,14 +41,14 @@ pub(crate) struct IdBuffer {
     padding: [u8; 3],
 }
 
-impl Id {
+impl XfrmId {
     /// Parse an XFRM state identifier from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = IdBuffer::ref_from_prefix(payload).map_err(|_| {
             DecodeError::buffer_too_small(payload.len(), size_of::<IdBuffer>())
         })?;
-        let daddr = Address::parse(&raw.daddr[..])
-            .context("failed to parse Address in Id")?;
+        let daddr = XfrmAddress::parse(&raw.daddr[..])
+            .context("failed to parse XfrmAddress in XfrmId")?;
         Ok(Self {
             daddr,
             spi: u32::from_be(raw.spi),
@@ -57,8 +57,8 @@ impl Id {
     }
 }
 
-impl From<&Id> for IdBuffer {
-    fn from(value: &Id) -> Self {
+impl From<&XfrmId> for IdBuffer {
+    fn from(value: &XfrmId) -> Self {
         Self {
             daddr: value.daddr.addr,
             spi: value.spi.to_be(),
@@ -68,7 +68,7 @@ impl From<&Id> for IdBuffer {
     }
 }
 
-impl Emitable for Id {
+impl Emitable for XfrmId {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = IdBuffer::from(self);
         append_bytes(out, raw.as_bytes());

@@ -8,14 +8,15 @@ use std::{
 use netlink_packet_core::*;
 
 use crate::{
-    Address, Alg, AlgAead, AlgAuth, AlgName, EncapTmpl, Id, OpaqueMessage,
-    SecurityCtx, Selector, UserMapping, UserOffloadDev, UserPolicyDefault,
-    UserPolicyId, UserPolicyInfo, UserPolicyType, UserSaInfo, UserTemplate,
-    XfrmAttribute, XfrmEncapType, XfrmMessage, XfrmMessageType, XfrmMode,
-    XfrmMulticastGroup, XfrmOffloadFlags, XfrmPolicyAction,
-    XfrmPolicyDirection, XfrmPolicyFlags, XfrmPolicyShare, XfrmPolicyType,
-    XfrmSaDirection, XfrmSaExtraFlags, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi,
-    XfrmStateFlags, XfrmUserPolicyDefaultAction,
+    XfrmAddress, XfrmAlg, XfrmAlgAead, XfrmAlgAuth, XfrmAlgName, XfrmAttribute,
+    XfrmEncapTmpl, XfrmEncapType, XfrmId, XfrmMessage, XfrmMessageType,
+    XfrmMode, XfrmMulticastGroup, XfrmOffloadFlags, XfrmOpaqueMessage,
+    XfrmPolicyAction, XfrmPolicyDirection, XfrmPolicyFlags, XfrmPolicyShare,
+    XfrmPolicyType, XfrmSaDirection, XfrmSaExtraFlags, XfrmSecurityCtx,
+    XfrmSecurityCtxAlg, XfrmSecurityCtxDoi, XfrmSelector, XfrmStateFlags,
+    XfrmUserMapping, XfrmUserOffloadDev, XfrmUserPolicyDefault,
+    XfrmUserPolicyDefaultAction, XfrmUserPolicyId, XfrmUserPolicyInfo,
+    XfrmUserPolicyType, XfrmUserSaInfo, XfrmUserTemplate,
 };
 
 pub(crate) const AF_INET: u16 = libc::AF_INET as u16;
@@ -45,31 +46,34 @@ fn test_xfrm_flags_preserve_unknown_bits() {
     let state_flags = XfrmStateFlags::NoEcn | XfrmStateFlags::Esn;
     assert_eq!(state_flags.bits(), 0x81);
     let mut raw = Vec::new();
-    UserSaInfo::default()
+    XfrmUserSaInfo::default()
         .with_flags(state_flags)
         .emit(&mut raw)
         .unwrap();
-    assert_eq!(UserSaInfo::parse(&raw).unwrap().flags, state_flags);
+    assert_eq!(XfrmUserSaInfo::parse(&raw).unwrap().flags, state_flags);
 
     let policy_flags =
         XfrmPolicyFlags::LocalOk | XfrmPolicyFlags::from_bits_retain(0x80);
     let mut raw = Vec::new();
-    UserPolicyInfo::new(Selector::default())
+    XfrmUserPolicyInfo::new(XfrmSelector::default())
         .with_flags(policy_flags)
         .emit(&mut raw)
         .unwrap();
-    assert_eq!(UserPolicyInfo::parse(&raw).unwrap().flags, policy_flags);
+    assert_eq!(XfrmUserPolicyInfo::parse(&raw).unwrap().flags, policy_flags);
 
     let offload_flags =
         XfrmOffloadFlags::Packet | XfrmOffloadFlags::from_bits_retain(0x80);
     let mut raw = Vec::new();
-    UserOffloadDev {
+    XfrmUserOffloadDev {
         ifindex: 1,
         flags: offload_flags,
     }
     .emit(&mut raw)
     .unwrap();
-    assert_eq!(UserOffloadDev::parse(&raw).unwrap().flags, offload_flags);
+    assert_eq!(
+        XfrmUserOffloadDev::parse(&raw).unwrap().flags,
+        offload_flags
+    );
 
     let extra_flags = XfrmSaExtraFlags::DontEncapDscp
         | XfrmSaExtraFlags::from_bits_retain(0x8000_0000);
@@ -117,69 +121,69 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
         XfrmSecurityCtxAlg::Other(0xf6)
     );
 
-    let sa = UserSaInfo::default().with_mode(XfrmMode::Other(0xfe));
+    let sa = XfrmUserSaInfo::default().with_mode(XfrmMode::Other(0xfe));
     let mut raw = Vec::new();
     sa.emit(&mut raw).unwrap();
-    assert_eq!(UserSaInfo::parse(&raw).unwrap(), sa);
+    assert_eq!(XfrmUserSaInfo::parse(&raw).unwrap(), sa);
 
-    let policy = UserPolicyInfo::new(Selector::default())
+    let policy = XfrmUserPolicyInfo::new(XfrmSelector::default())
         .with_direction(XfrmPolicyDirection::Other(0xfd))
         .with_action(XfrmPolicyAction::Other(0xfc))
         .with_share(XfrmPolicyShare::Other(0xfb));
     let mut raw = Vec::new();
     policy.emit(&mut raw).unwrap();
-    assert_eq!(UserPolicyInfo::parse(&raw).unwrap(), policy);
+    assert_eq!(XfrmUserPolicyInfo::parse(&raw).unwrap(), policy);
 
-    let policy_id = UserPolicyId {
+    let policy_id = XfrmUserPolicyId {
         direction: XfrmPolicyDirection::Other(0xfa),
         ..Default::default()
     };
     let mut raw = Vec::new();
     policy_id.emit(&mut raw).unwrap();
-    assert_eq!(UserPolicyId::parse(&raw).unwrap(), policy_id);
+    assert_eq!(XfrmUserPolicyId::parse(&raw).unwrap(), policy_id);
 
-    let policy_type = UserPolicyType {
+    let policy_type = XfrmUserPolicyType {
         ptype: XfrmPolicyType::Other(0xf9),
         ..Default::default()
     };
     let mut raw = Vec::new();
     policy_type.emit(&mut raw).unwrap();
-    assert_eq!(UserPolicyType::parse(&raw).unwrap(), policy_type);
+    assert_eq!(XfrmUserPolicyType::parse(&raw).unwrap(), policy_type);
 
-    let policy_default = UserPolicyDefault {
+    let policy_default = XfrmUserPolicyDefault {
         input: XfrmUserPolicyDefaultAction::Other(0xf8),
         forward: XfrmUserPolicyDefaultAction::Other(0xf7),
         output: XfrmUserPolicyDefaultAction::Other(0xf6),
     };
     let mut raw = Vec::new();
     policy_default.emit(&mut raw).unwrap();
-    assert_eq!(UserPolicyDefault::parse(&raw).unwrap(), policy_default);
+    assert_eq!(XfrmUserPolicyDefault::parse(&raw).unwrap(), policy_default);
 
-    let encap = EncapTmpl {
+    let encap = XfrmEncapTmpl {
         encap_type: XfrmEncapType::Other(0xfffe),
         ..Default::default()
     };
     let mut raw = Vec::new();
     encap.emit(&mut raw).unwrap();
-    assert_eq!(EncapTmpl::parse(&raw).unwrap(), encap);
+    assert_eq!(XfrmEncapTmpl::parse(&raw).unwrap(), encap);
 
-    let ctx = SecurityCtx {
+    let ctx = XfrmSecurityCtx {
         ctx_alg: XfrmSecurityCtxAlg::Other(0xf5),
         ctx_doi: XfrmSecurityCtxDoi::Other(0xf4),
         ..Default::default()
     };
     let mut raw = Vec::new();
     ctx.emit(&mut raw).unwrap();
-    assert_eq!(SecurityCtx::parse(&raw).unwrap(), ctx);
+    assert_eq!(XfrmSecurityCtx::parse(&raw).unwrap(), ctx);
 
-    let template = UserTemplate {
+    let template = XfrmUserTemplate {
         mode: XfrmMode::Other(0xf3),
         share: XfrmPolicyShare::Other(0xf2),
         ..Default::default()
     };
     let mut raw = Vec::new();
     template.emit(&mut raw).unwrap();
-    assert_eq!(UserTemplate::parse(&raw).unwrap(), template);
+    assert_eq!(XfrmUserTemplate::parse(&raw).unwrap(), template);
 
     let attr = XfrmAttribute::SaDir(XfrmSaDirection::Other(0xf1));
     let mut raw = Vec::new();
@@ -190,23 +194,23 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
 
 #[test]
 fn test_network_byte_order_fields_are_host_order() {
-    // Id.spi is a __be32 on the wire and host order in the public struct.
+    // XfrmId.spi is a __be32 on the wire and host order in the public struct.
     let mut raw = vec![0u8; 24];
     raw[16..20].copy_from_slice(&0x1234_5678u32.to_be_bytes());
     raw[20] = 50;
-    let id = Id::parse(&raw).unwrap();
+    let id = XfrmId::parse(&raw).unwrap();
     assert_eq!(id.spi, 0x1234_5678);
     let mut out = Vec::new();
     id.emit(&mut out).unwrap();
     assert_eq!(out, raw);
 
-    // Selector ports and masks are __be16 on the wire.
+    // XfrmSelector ports and masks are __be16 on the wire.
     let mut raw = vec![0u8; 56];
     raw[32..34].copy_from_slice(&40003u16.to_be_bytes());
     raw[34..36].copy_from_slice(&0xffffu16.to_be_bytes());
     raw[36..38].copy_from_slice(&20007u16.to_be_bytes());
     raw[38..40].copy_from_slice(&0x00ffu16.to_be_bytes());
-    let selector = Selector::parse(&raw).unwrap();
+    let selector = XfrmSelector::parse(&raw).unwrap();
     assert_eq!(selector.dport, 40003);
     assert_eq!(selector.dport_mask, 0xffff);
     assert_eq!(selector.sport, 20007);
@@ -215,23 +219,23 @@ fn test_network_byte_order_fields_are_host_order() {
     selector.emit(&mut out).unwrap();
     assert_eq!(out, raw);
 
-    // EncapTmpl ports are __be16 on the wire.
+    // XfrmEncapTmpl ports are __be16 on the wire.
     let mut raw = vec![0u8; 24];
     raw[0..2].copy_from_slice(&2u16.to_ne_bytes());
     raw[2..4].copy_from_slice(&4500u16.to_be_bytes());
     raw[4..6].copy_from_slice(&4501u16.to_be_bytes());
-    let encap = EncapTmpl::parse(&raw).unwrap();
+    let encap = XfrmEncapTmpl::parse(&raw).unwrap();
     assert_eq!(encap.encap_sport, 4500);
     assert_eq!(encap.encap_dport, 4501);
     let mut out = Vec::new();
     encap.emit(&mut out).unwrap();
     assert_eq!(out, raw);
 
-    // UserMapping ports are __be16 on the wire.
+    // XfrmUserMapping ports are __be16 on the wire.
     let mut raw = vec![0u8; 64];
     raw[60..62].copy_from_slice(&4500u16.to_be_bytes());
     raw[62..64].copy_from_slice(&4501u16.to_be_bytes());
-    let mapping = UserMapping::parse(&raw).unwrap();
+    let mapping = XfrmUserMapping::parse(&raw).unwrap();
     assert_eq!(mapping.old_sport, 4500);
     assert_eq!(mapping.new_sport, 4501);
     let mut out = Vec::new();
@@ -250,7 +254,7 @@ fn test_security_context_length_is_validated() {
         0x74, 0x3a, 0x73, 0x30, 0x00,
     ];
 
-    let ctx = SecurityCtx::parse(&payload).unwrap();
+    let ctx = XfrmSecurityCtx::parse(&payload).unwrap();
     assert_eq!(ctx.len, 41);
     assert_eq!(ctx.ctx_len, 33);
     assert_eq!(ctx.ctx_str, b"system_u:object_r:ipsec_spd_t:s0\0");
@@ -259,7 +263,7 @@ fn test_security_context_length_is_validated() {
     ctx.emit(&mut out).unwrap();
     assert_eq!(out, payload);
 
-    let mut built = SecurityCtx::default();
+    let mut built = XfrmSecurityCtx::default();
     built.context(b"system_u:object_r:ipsec_spd_t:s0");
     assert_eq!(built.len, 41);
     assert_eq!(built.ctx_len, 33);
@@ -278,7 +282,7 @@ fn test_security_context_length_is_validated() {
     let mut no_nul_payload = payload[..40].to_vec();
     no_nul_payload[0..2].copy_from_slice(&40u16.to_ne_bytes());
     no_nul_payload[6..8].copy_from_slice(&32u16.to_ne_bytes());
-    let ctx = SecurityCtx::parse(&no_nul_payload).unwrap();
+    let ctx = XfrmSecurityCtx::parse(&no_nul_payload).unwrap();
     assert_eq!(ctx.ctx_str, b"system_u:object_r:ipsec_spd_t:s0");
     let mut out = Vec::new();
     ctx.emit(&mut out).unwrap();
@@ -286,16 +290,16 @@ fn test_security_context_length_is_validated() {
 
     let mut bad = payload.clone();
     bad[6..8].copy_from_slice(&32u16.to_ne_bytes());
-    assert!(SecurityCtx::parse(&bad).is_err());
+    assert!(XfrmSecurityCtx::parse(&bad).is_err());
 
     let mut bad = payload.clone();
     bad[0..2].copy_from_slice(&40u16.to_ne_bytes());
-    assert!(SecurityCtx::parse(&bad).is_err());
+    assert!(XfrmSecurityCtx::parse(&bad).is_err());
 }
 
 #[test]
 fn test_security_context_builder_keeps_nul_terminator() {
-    let mut ctx = SecurityCtx::default();
+    let mut ctx = XfrmSecurityCtx::default();
     ctx.context(&[b'x'; 256]);
     assert_eq!(ctx.len, 264);
     assert_eq!(ctx.ctx_len, 256);
@@ -322,7 +326,7 @@ fn test_algorithm_key_length_is_validated() {
     }
 
     let valid = alg_payload(b"cbc(aes)", 128, &[0x11; 16]);
-    let alg = Alg::parse(&valid).unwrap();
+    let alg = XfrmAlg::parse(&valid).unwrap();
     assert_eq!(alg.alg_key, vec![0x11; 16]);
     let mut out = Vec::new();
     alg.emit(&mut out).unwrap();
@@ -330,8 +334,10 @@ fn test_algorithm_key_length_is_validated() {
     let mut invalid = alg.clone();
     invalid.alg_key.pop();
     assert!(invalid.emit(&mut Vec::new()).is_err());
-    assert!(Alg::parse(&alg_payload(b"cbc(aes)", 128, &[0x11; 8])).is_err());
-    assert!(Alg::parse(&alg_payload(b"cbc(aes)", 128, &[0x11; 17])).is_err());
+    assert!(XfrmAlg::parse(&alg_payload(b"cbc(aes)", 128, &[0x11; 8])).is_err());
+    assert!(
+        XfrmAlg::parse(&alg_payload(b"cbc(aes)", 128, &[0x11; 17])).is_err()
+    );
 
     fn algo_auth_payload(
         name: &[u8],
@@ -348,7 +354,7 @@ fn test_algorithm_key_length_is_validated() {
     }
 
     let valid = algo_auth_payload(b"hmac(sha1)", 160, 96, &[0x22; 20]);
-    let alg = AlgAuth::parse(&valid).unwrap();
+    let alg = XfrmAlgAuth::parse(&valid).unwrap();
     assert_eq!(alg.alg_key, vec![0x22; 20]);
     let mut out = Vec::new();
     alg.emit(&mut out).unwrap();
@@ -356,14 +362,14 @@ fn test_algorithm_key_length_is_validated() {
     let mut invalid = alg.clone();
     invalid.alg_key.pop();
     assert!(invalid.emit(&mut Vec::new()).is_err());
-    assert!(AlgAuth::parse(&algo_auth_payload(
+    assert!(XfrmAlgAuth::parse(&algo_auth_payload(
         b"hmac(sha1)",
         160,
         96,
         &[0x22; 8]
     ))
     .is_err());
-    assert!(AlgAuth::parse(&algo_auth_payload(
+    assert!(XfrmAlgAuth::parse(&algo_auth_payload(
         b"hmac(sha1)",
         160,
         96,
@@ -386,7 +392,7 @@ fn test_algorithm_key_length_is_validated() {
     }
 
     let valid = algo_aead_payload(b"rfc4106(gcm(aes))", 160, 128, &[0x33; 20]);
-    let alg = AlgAead::parse(&valid).unwrap();
+    let alg = XfrmAlgAead::parse(&valid).unwrap();
     assert_eq!(alg.alg_key, vec![0x33; 20]);
     let mut out = Vec::new();
     alg.emit(&mut out).unwrap();
@@ -394,14 +400,14 @@ fn test_algorithm_key_length_is_validated() {
     let mut invalid = alg.clone();
     invalid.alg_key.pop();
     assert!(invalid.emit(&mut Vec::new()).is_err());
-    assert!(AlgAead::parse(&algo_aead_payload(
+    assert!(XfrmAlgAead::parse(&algo_aead_payload(
         b"rfc4106(gcm(aes))",
         160,
         128,
         &[0x33; 19]
     ))
     .is_err());
-    assert!(AlgAead::parse(&algo_aead_payload(
+    assert!(XfrmAlgAead::parse(&algo_aead_payload(
         b"rfc4106(gcm(aes))",
         160,
         128,
@@ -478,10 +484,10 @@ fn test_replay_esn_rejects_partial_bitmap_word() {
     // words. A payload with a partial trailing word must not be silently
     // truncated.
     let payload = vec![0u8; 24 + 3];
-    assert!(crate::ReplayEsn::parse(&payload).is_err());
+    assert!(crate::XfrmReplayEsn::parse(&payload).is_err());
 
     let payload = vec![0u8; 24 + 4];
-    assert!(crate::ReplayEsn::parse(&payload).is_ok());
+    assert!(crate::XfrmReplayEsn::parse(&payload).is_ok());
 }
 
 #[test]
@@ -774,58 +780,63 @@ fn test_dump_request_attribute_tail_is_parsed_to_end() {
 
 #[test]
 fn test_algorithm_name_and_constructors() {
-    let name: AlgName = "cbc(aes)".parse().unwrap();
+    let name: XfrmAlgName = "cbc(aes)".parse().unwrap();
     assert_eq!(name.to_string(), "cbc(aes)");
     assert_eq!(name.as_str(), Some("cbc(aes)"));
     assert_eq!(name.as_bytes()[8], 0);
-    assert_eq!(AlgName::from(*name.as_bytes()), name);
-    assert!("".parse::<AlgName>().is_err());
-    assert!("bad\0name".parse::<AlgName>().is_err());
-    assert!(format!("a{}", "b".repeat(63)).parse::<AlgName>().is_err());
+    assert_eq!(XfrmAlgName::from(*name.as_bytes()), name);
+    assert!("".parse::<XfrmAlgName>().is_err());
+    assert!("bad\0name".parse::<XfrmAlgName>().is_err());
+    assert!(format!("a{}", "b".repeat(63))
+        .parse::<XfrmAlgName>()
+        .is_err());
 
     let key = [0x11; 16];
-    let alg = Alg::new("cbc(aes)", &key).unwrap();
+    let alg = XfrmAlg::new("cbc(aes)", &key).unwrap();
     assert_eq!(alg.alg_name, name);
     assert_eq!(alg.alg_key_len, 128);
     assert_eq!(alg.alg_key, key);
     let mut out = Vec::new();
     alg.emit(&mut out).unwrap();
-    assert_eq!(Alg::parse(&out).unwrap(), alg);
+    assert_eq!(XfrmAlg::parse(&out).unwrap(), alg);
 
-    let auth = AlgAuth::new("hmac(sha1)", &key, 96).unwrap();
+    let auth = XfrmAlgAuth::new("hmac(sha1)", &key, 96).unwrap();
     assert_eq!(auth.alg_key_len, 128);
     assert_eq!(auth.alg_trunc_len, 96);
     let mut out = Vec::new();
     auth.emit(&mut out).unwrap();
-    assert_eq!(AlgAuth::parse(&out).unwrap(), auth);
+    assert_eq!(XfrmAlgAuth::parse(&out).unwrap(), auth);
 
-    let aead = AlgAead::new("rfc4106(gcm(aes))", &key, 128).unwrap();
+    let aead = XfrmAlgAead::new("rfc4106(gcm(aes))", &key, 128).unwrap();
     assert_eq!(aead.alg_key_len, 128);
     assert_eq!(aead.alg_icv_len, 128);
     let mut out = Vec::new();
     aead.emit(&mut out).unwrap();
-    assert_eq!(AlgAead::parse(&out).unwrap(), aead);
+    assert_eq!(XfrmAlgAead::parse(&out).unwrap(), aead);
 }
 
 #[test]
 fn test_address_display_and_from_str() {
-    let ipv4: Address = "192.0.2.1".parse().unwrap();
+    let ipv4: XfrmAddress = "192.0.2.1".parse().unwrap();
     assert_eq!(ipv4.to_ipv4(), Ipv4Addr::new(192, 0, 2, 1));
     assert_eq!(ipv4.to_string(), "192.0.2.1");
-    assert_eq!(Address::from(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1))), ipv4);
+    assert_eq!(
+        XfrmAddress::from(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1))),
+        ipv4
+    );
 
-    let ipv6: Address = "2001:db8::1".parse().unwrap();
+    let ipv6: XfrmAddress = "2001:db8::1".parse().unwrap();
     assert_eq!(ipv6.to_ipv6(), Ipv6Addr::from_str("2001:db8::1").unwrap());
     assert_eq!(ipv6.to_string(), "2001:db8::1");
 
-    assert!("not-an-address".parse::<Address>().is_err());
+    assert!("not-an-address".parse::<XfrmAddress>().is_err());
 }
 
 #[test]
 fn test_selector_and_info_constructors() {
     let saddr = IpAddr::V4(Ipv4Addr::new(192, 0, 2, 0));
     let daddr = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 0));
-    let selector = Selector::new(saddr, 24, daddr, 24)
+    let selector = XfrmSelector::new(saddr, 24, daddr, 24)
         .unwrap()
         .with_protocol(IPPROTO_TCP)
         .with_source_port(12345)
@@ -839,8 +850,8 @@ fn test_selector_and_info_constructors() {
     assert_eq!(selector.sport_mask, u16::MAX);
     assert_eq!(selector.dport, 443);
     assert_eq!(selector.dport_mask, u16::MAX);
-    assert!(Selector::new(saddr, 33, daddr, 24).is_err());
-    assert!(Selector::new(
+    assert!(XfrmSelector::new(saddr, 33, daddr, 24).is_err());
+    assert!(XfrmSelector::new(
         saddr,
         24,
         IpAddr::V6(Ipv6Addr::from_str("2001:db8::1").unwrap()),
@@ -848,7 +859,7 @@ fn test_selector_and_info_constructors() {
     )
     .is_err());
 
-    let sa = UserSaInfo::new(saddr, daddr)
+    let sa = XfrmUserSaInfo::new(saddr, daddr)
         .unwrap()
         .with_spi(0x1234)
         .with_proto(IPPROTO_ESP)
@@ -864,13 +875,13 @@ fn test_selector_and_info_constructors() {
     assert_eq!(sa.mode, XfrmMode::Tunnel);
     assert_eq!(sa.reqid, 7);
     assert_eq!(sa.selector, selector);
-    assert!(UserSaInfo::new(
+    assert!(XfrmUserSaInfo::new(
         saddr,
         IpAddr::V6(Ipv6Addr::from_str("2001:db8::1").unwrap())
     )
     .is_err());
 
-    let policy = UserPolicyInfo::new(selector)
+    let policy = XfrmUserPolicyInfo::new(selector)
         .with_direction(XfrmPolicyDirection::Out)
         .with_action(XfrmPolicyAction::Allow)
         .with_priority(100)
@@ -946,7 +957,7 @@ fn test_message_variant_helpers() {
         XfrmMessage::MigrateState(Default::default())
     );
 
-    let other = XfrmMessage::Other(OpaqueMessage::new(0xffff, Vec::new()));
+    let other = XfrmMessage::Other(XfrmOpaqueMessage::new(0xffff, Vec::new()));
     assert!(other.is_other());
     assert!(!other.is_new_sa());
 

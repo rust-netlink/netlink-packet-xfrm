@@ -7,20 +7,20 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed_with_padding, UserSaId, UserSaIdBuffer,
-    XfrmAttribute,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, UserSaIdBuffer,
+    XfrmAttribute, XfrmUserSaId,
 };
 /// An `XFRM_MSG_DELSA` or `XFRM_MSG_GETSA` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct StateDelGetMessage {
+pub struct XfrmStateDelGetMessage {
     /// Identifier of the security association.
-    pub user_sa_id: UserSaId,
+    pub user_sa_id: XfrmUserSaId,
     /// Additional attributes.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl Emitable for StateDelGetMessage {
+impl Emitable for XfrmStateDelGetMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         self.user_sa_id.emit(out)?;
         self.nlas.as_slice().emit(out)?;
@@ -28,11 +28,11 @@ impl Emitable for StateDelGetMessage {
     }
 }
 
-impl Parseable<[u8]> for StateDelGetMessage {
+impl Parseable<[u8]> for XfrmStateDelGetMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserSaIdBuffer>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
-        let user_sa_id = UserSaId::parse(header)
+        let user_sa_id = XfrmUserSaId::parse(header)
             .context("failed to parse state delget message user sa id")?;
         Ok(Self {
             user_sa_id,

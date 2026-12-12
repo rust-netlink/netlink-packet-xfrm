@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::AcquireMessage;
+pub use self::message::XfrmAcquireMessage;

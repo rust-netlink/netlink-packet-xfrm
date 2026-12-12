@@ -9,20 +9,20 @@ use netlink_packet_core::{
 
 use crate::{
     nlas::VecXfrmAttribute,
-    policy::spdinfo::{nlas::VecSpdInfoAttrs, SpdInfoAttrs},
+    policy::spdinfo::{nlas::VecSpdInfoAttrs, XfrmSpdInfoAttrs},
     split_fixed_with_padding, XfrmAttribute,
 };
 /// An `XFRM_MSG_NEWSPDINFO` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct NewSpdInfoMessage {
+pub struct XfrmNewSpdInfoMessage {
     /// SPD info flags.
     pub flags: u32,
     /// SPD info attributes.
-    pub nlas: Vec<SpdInfoAttrs>,
+    pub nlas: Vec<XfrmSpdInfoAttrs>,
 }
 
-impl Emitable for NewSpdInfoMessage {
+impl Emitable for XfrmNewSpdInfoMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);
         self.nlas.as_slice().emit(out)?;
@@ -30,7 +30,7 @@ impl Emitable for NewSpdInfoMessage {
     }
 }
 
-impl Parseable<[u8]> for NewSpdInfoMessage {
+impl Parseable<[u8]> for XfrmNewSpdInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<u32>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
@@ -48,14 +48,14 @@ impl Parseable<[u8]> for NewSpdInfoMessage {
 /// An `XFRM_MSG_GETSPDINFO` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct GetSpdInfoMessage {
+pub struct XfrmGetSpdInfoMessage {
     /// SPD info flags.
     pub flags: u32,
     /// Additional attributes.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl GetSpdInfoMessage {
+impl XfrmGetSpdInfoMessage {
     /// Create an SPD info query from its flags.
     pub fn new(flags: u32) -> Self {
         Self {
@@ -65,7 +65,7 @@ impl GetSpdInfoMessage {
     }
 }
 
-impl Emitable for GetSpdInfoMessage {
+impl Emitable for XfrmGetSpdInfoMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);
         self.nlas.as_slice().emit(out)?;
@@ -73,7 +73,7 @@ impl Emitable for GetSpdInfoMessage {
     }
 }
 
-impl Parseable<[u8]> for GetSpdInfoMessage {
+impl Parseable<[u8]> for XfrmGetSpdInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<u32>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;

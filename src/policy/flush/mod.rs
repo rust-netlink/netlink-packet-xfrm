@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::PolicyFlushMessage;
+pub use self::message::XfrmPolicyFlushMessage;

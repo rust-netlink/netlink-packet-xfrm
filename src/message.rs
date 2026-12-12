@@ -7,21 +7,22 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    get_dump::GetDumpMessage,
+    get_dump::XfrmGetDumpMessage,
     message_type::XfrmMessageType,
     monitor::{
-        AcquireMessage, ExpireMessage, GetAsyncEventMessage, MappingMessage,
-        MigrateMessage, NewAsyncEventMessage, PolicyExpireMessage,
-        ReportMessage,
+        XfrmAcquireMessage, XfrmExpireMessage, XfrmGetAsyncEventMessage,
+        XfrmMappingMessage, XfrmMigrateMessage, XfrmNewAsyncEventMessage,
+        XfrmPolicyExpireMessage, XfrmReportMessage,
     },
     policy::{
-        DefaultMessage, GetSpdInfoMessage, NewSpdInfoMessage,
-        PolicyDelGetMessage, PolicyFlushMessage, PolicyModifyMessage,
+        XfrmDefaultMessage, XfrmGetSpdInfoMessage, XfrmNewSpdInfoMessage,
+        XfrmPolicyDelGetMessage, XfrmPolicyFlushMessage,
+        XfrmPolicyModifyMessage,
     },
     state::{
-        AllocSpiMessage, GetSadInfoMessage, MigrateStateMessage,
-        NewSadInfoMessage, StateDelGetMessage, StateFlushMessage,
-        StateModifyMessage,
+        XfrmAllocSpiMessage, XfrmGetSadInfoMessage, XfrmMigrateStateMessage,
+        XfrmNewSadInfoMessage, XfrmStateDelGetMessage, XfrmStateFlushMessage,
+        XfrmStateModifyMessage,
     },
 };
 
@@ -31,12 +32,12 @@ use crate::{
 /// inspected or emitted unchanged.
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
-pub struct OpaqueMessage {
+pub struct XfrmOpaqueMessage {
     message_type: u16,
     payload: Vec<u8>,
 }
 
-impl OpaqueMessage {
+impl XfrmOpaqueMessage {
     /// Create an opaque message from its raw message type and payload.
     pub fn new(message_type: u16, payload: Vec<u8>) -> Self {
         Self {
@@ -61,7 +62,7 @@ impl OpaqueMessage {
     }
 }
 
-impl Emitable for OpaqueMessage {
+impl Emitable for XfrmOpaqueMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         append_bytes(out, &self.payload);
         Ok(())
@@ -76,64 +77,64 @@ impl Emitable for OpaqueMessage {
 #[non_exhaustive]
 pub enum XfrmMessage {
     /// Create a security policy (`XFRM_MSG_NEWPOLICY`).
-    NewPolicy(PolicyModifyMessage),
+    NewPolicy(XfrmPolicyModifyMessage),
     /// Delete a security policy (`XFRM_MSG_DELPOLICY`).
-    DelPolicy(PolicyDelGetMessage),
+    DelPolicy(XfrmPolicyDelGetMessage),
     /// Query a single security policy (`XFRM_MSG_GETPOLICY`).
-    GetPolicy(PolicyDelGetMessage),
+    GetPolicy(XfrmPolicyDelGetMessage),
     /// Dump security policies (`XFRM_MSG_GETPOLICY` with `NLM_F_DUMP`).
-    GetDumpPolicy(GetDumpMessage),
+    GetDumpPolicy(XfrmGetDumpMessage),
     /// Query SPD information (`XFRM_MSG_GETSPDINFO`).
-    GetSpdInfo(GetSpdInfoMessage),
+    GetSpdInfo(XfrmGetSpdInfoMessage),
     /// Update SPD information (`XFRM_MSG_NEWSPDINFO`).
-    NewSpdInfo(NewSpdInfoMessage),
+    NewSpdInfo(XfrmNewSpdInfoMessage),
     /// Update a security policy (`XFRM_MSG_UPDPOLICY`).
-    SetPolicy(PolicyModifyMessage),
+    SetPolicy(XfrmPolicyModifyMessage),
     /// Flush security policies (`XFRM_MSG_FLUSHPOLICY`).
-    FlushPolicy(PolicyFlushMessage),
+    FlushPolicy(XfrmPolicyFlushMessage),
     /// Set the default policy actions (`XFRM_MSG_SETDEFAULT`).
-    SetPolicyDefault(DefaultMessage),
+    SetPolicyDefault(XfrmDefaultMessage),
     /// Query the default policy actions (`XFRM_MSG_GETDEFAULT`).
-    GetPolicyDefault(DefaultMessage),
+    GetPolicyDefault(XfrmDefaultMessage),
     /// Create a security association (`XFRM_MSG_NEWSA`).
-    NewSa(StateModifyMessage),
+    NewSa(XfrmStateModifyMessage),
     /// Allocate an SPI for a security association (`XFRM_MSG_ALLOCSPI`).
-    AllocSpi(AllocSpiMessage),
+    AllocSpi(XfrmAllocSpiMessage),
     /// Delete a security association (`XFRM_MSG_DELSA`).
-    DelSa(StateDelGetMessage),
+    DelSa(XfrmStateDelGetMessage),
     /// Flush security associations (`XFRM_MSG_FLUSHSA`).
-    FlushSa(StateFlushMessage),
+    FlushSa(XfrmStateFlushMessage),
     /// Query a single security association (`XFRM_MSG_GETSA`).
-    GetSa(StateDelGetMessage),
+    GetSa(XfrmStateDelGetMessage),
     /// Dump security associations (`XFRM_MSG_GETSA` with `NLM_F_DUMP`).
-    GetDumpSa(GetDumpMessage),
+    GetDumpSa(XfrmGetDumpMessage),
     /// Query SAD information (`XFRM_MSG_GETSADINFO`).
-    GetSadInfo(GetSadInfoMessage),
+    GetSadInfo(XfrmGetSadInfoMessage),
     /// Update SAD information (`XFRM_MSG_NEWSADINFO`).
-    NewSadInfo(NewSadInfoMessage),
+    NewSadInfo(XfrmNewSadInfoMessage),
     /// Update a security association (`XFRM_MSG_UPDSA`).
-    SetSa(StateModifyMessage),
+    SetSa(XfrmStateModifyMessage),
     /// An IPsec acquire notification (`XFRM_MSG_ACQUIRE`).
-    Acquire(AcquireMessage),
+    Acquire(XfrmAcquireMessage),
     /// A security association expiration notification (`XFRM_MSG_EXPIRE`).
-    Expire(ExpireMessage),
+    Expire(XfrmExpireMessage),
     /// Query the async event configuration (`XFRM_MSG_GETAE`).
-    GetAsyncEvent(GetAsyncEventMessage),
+    GetAsyncEvent(XfrmGetAsyncEventMessage),
     /// Update the async event configuration (`XFRM_MSG_NEWAE`).
-    NewAsyncEvent(NewAsyncEventMessage),
+    NewAsyncEvent(XfrmNewAsyncEventMessage),
     /// A security policy expiration notification (`XFRM_MSG_POLEXPIRE`).
-    PolicyExpire(PolicyExpireMessage),
+    PolicyExpire(XfrmPolicyExpireMessage),
     /// An IPsec report notification (`XFRM_MSG_REPORT`).
-    Report(ReportMessage),
+    Report(XfrmReportMessage),
     /// A NAT-T mapping notification (`XFRM_MSG_MAPPING`).
-    Mapping(MappingMessage),
+    Mapping(XfrmMappingMessage),
     /// A migrate request (`XFRM_MSG_MIGRATE`).
-    Migrate(MigrateMessage),
+    Migrate(XfrmMigrateMessage),
     /// A migrate-state request or notification
     /// (`XFRM_MSG_MIGRATE_STATE`).
-    MigrateState(MigrateStateMessage),
+    MigrateState(XfrmMigrateStateMessage),
     /// A message whose type is unknown to this crate.
-    Other(OpaqueMessage),
+    Other(XfrmOpaqueMessage),
 }
 
 impl XfrmMessage {
@@ -150,14 +151,14 @@ impl XfrmMessage {
         if flags & NLM_F_DUMP != 0 {
             match XfrmMessageType::from(message_type) {
                 XfrmMessageType::GetSa => {
-                    return GetDumpMessage::parse(buf)
+                    return XfrmGetDumpMessage::parse(buf)
                         .map(XfrmMessage::GetDumpSa)
                         .context(
                             "failed to parse XFRM_MSG_GETSA dump request",
                         );
                 }
                 XfrmMessageType::GetPolicy => {
-                    return GetDumpMessage::parse(buf)
+                    return XfrmGetDumpMessage::parse(buf)
                         .map(XfrmMessage::GetDumpPolicy)
                         .context(
                             "failed to parse XFRM_MSG_GETPOLICY dump request",
@@ -362,136 +363,136 @@ impl ParseableParametrized<[u8], u16> for XfrmMessage {
         let message = match message_type {
             XfrmMessageType::NewSa => {
                 let err = "failed to parse XFRM_MSG_NEWSA message";
-                let msg = StateModifyMessage::parse(buf).context(err)?;
+                let msg = XfrmStateModifyMessage::parse(buf).context(err)?;
                 NewSa(msg)
             }
             XfrmMessageType::DelSa => {
                 let err = "failed to parse XFRM_MSG_DELSA message";
-                let msg = StateDelGetMessage::parse(buf).context(err)?;
+                let msg = XfrmStateDelGetMessage::parse(buf).context(err)?;
                 DelSa(msg)
             }
             XfrmMessageType::GetSa => {
                 let err = "failed to parse XFRM_MSG_GETSA message";
-                let msg = StateDelGetMessage::parse(buf).context(err)?;
+                let msg = XfrmStateDelGetMessage::parse(buf).context(err)?;
                 GetSa(msg)
             }
             XfrmMessageType::NewPolicy => {
                 let err = "failed to parse XFRM_MSG_NEWPOLICY message";
-                let msg = PolicyModifyMessage::parse(buf).context(err)?;
+                let msg = XfrmPolicyModifyMessage::parse(buf).context(err)?;
                 NewPolicy(msg)
             }
             XfrmMessageType::DelPolicy => {
                 let err = "failed to parse XFRM_MSG_DELPOLICY message";
-                let msg = PolicyDelGetMessage::parse(buf).context(err)?;
+                let msg = XfrmPolicyDelGetMessage::parse(buf).context(err)?;
                 DelPolicy(msg)
             }
             XfrmMessageType::GetPolicy => {
                 let err = "failed to parse XFRM_MSG_GETPOLICY message";
-                let msg = PolicyDelGetMessage::parse(buf).context(err)?;
+                let msg = XfrmPolicyDelGetMessage::parse(buf).context(err)?;
                 GetPolicy(msg)
             }
             XfrmMessageType::AllocSpi => {
                 let err = "failed to parse XFRM_MSG_ALLOCSPI message";
-                let msg = AllocSpiMessage::parse(buf).context(err)?;
+                let msg = XfrmAllocSpiMessage::parse(buf).context(err)?;
                 AllocSpi(msg)
             }
             XfrmMessageType::Acquire => {
                 let err = "failed to parse XFRM_MSG_ACQUIRE message";
-                let msg = AcquireMessage::parse(buf).context(err)?;
+                let msg = XfrmAcquireMessage::parse(buf).context(err)?;
                 Acquire(msg)
             }
             XfrmMessageType::Expire => {
                 let err = "failed to parse XFRM_MSG_EXPIRE message";
-                let msg = ExpireMessage::parse(buf).context(err)?;
+                let msg = XfrmExpireMessage::parse(buf).context(err)?;
                 Expire(msg)
             }
             XfrmMessageType::SetPolicy => {
                 let err = "failed to parse XFRM_MSG_UPDPOLICY message";
-                let msg = PolicyModifyMessage::parse(buf).context(err)?;
+                let msg = XfrmPolicyModifyMessage::parse(buf).context(err)?;
                 SetPolicy(msg)
             }
             XfrmMessageType::SetSa => {
                 let err = "failed to parse XFRM_MSG_UPDSA message";
-                let msg = StateModifyMessage::parse(buf).context(err)?;
+                let msg = XfrmStateModifyMessage::parse(buf).context(err)?;
                 SetSa(msg)
             }
             XfrmMessageType::PolicyExpire => {
                 let err = "failed to parse XFRM_MSG_POLEXPIRE message";
-                let msg = PolicyExpireMessage::parse(buf).context(err)?;
+                let msg = XfrmPolicyExpireMessage::parse(buf).context(err)?;
                 PolicyExpire(msg)
             }
             XfrmMessageType::FlushSa => {
                 let err = "failed to parse XFRM_MSG_FLUSHSA message";
-                let msg = StateFlushMessage::parse(buf).context(err)?;
+                let msg = XfrmStateFlushMessage::parse(buf).context(err)?;
                 FlushSa(msg)
             }
             XfrmMessageType::FlushPolicy => {
                 let err = "failed to parse XFRM_MSG_FLUSHPOLICY message";
-                let msg = PolicyFlushMessage::parse(buf).context(err)?;
+                let msg = XfrmPolicyFlushMessage::parse(buf).context(err)?;
                 FlushPolicy(msg)
             }
             XfrmMessageType::NewAsyncEvent => {
                 let err = "failed to parse XFRM_MSG_NEWAE message";
-                let msg = NewAsyncEventMessage::parse(buf).context(err)?;
+                let msg = XfrmNewAsyncEventMessage::parse(buf).context(err)?;
                 NewAsyncEvent(msg)
             }
             XfrmMessageType::GetAsyncEvent => {
                 let err = "failed to parse XFRM_MSG_GETAE message";
-                let msg = GetAsyncEventMessage::parse(buf).context(err)?;
+                let msg = XfrmGetAsyncEventMessage::parse(buf).context(err)?;
                 GetAsyncEvent(msg)
             }
             XfrmMessageType::Report => {
                 let err = "failed to parse XFRM_MSG_REPORT message";
-                let msg = ReportMessage::parse(buf).context(err)?;
+                let msg = XfrmReportMessage::parse(buf).context(err)?;
                 Report(msg)
             }
             XfrmMessageType::Migrate => {
                 let err = "failed to parse XFRM_MSG_MIGRATE message";
-                let msg = MigrateMessage::parse(buf).context(err)?;
+                let msg = XfrmMigrateMessage::parse(buf).context(err)?;
                 Migrate(msg)
             }
             XfrmMessageType::MigrateState => {
                 let err = "failed to parse XFRM_MSG_MIGRATE_STATE message";
-                let msg = MigrateStateMessage::parse(buf).context(err)?;
+                let msg = XfrmMigrateStateMessage::parse(buf).context(err)?;
                 MigrateState(msg)
             }
             XfrmMessageType::NewSadInfo => {
                 let err = "failed to parse XFRM_MSG_NEWSADINFO message";
-                let msg = NewSadInfoMessage::parse(buf).context(err)?;
+                let msg = XfrmNewSadInfoMessage::parse(buf).context(err)?;
                 NewSadInfo(msg)
             }
             XfrmMessageType::GetSadInfo => {
                 let err = "failed to parse XFRM_MSG_GETSADINFO message";
-                let msg = GetSadInfoMessage::parse(buf).context(err)?;
+                let msg = XfrmGetSadInfoMessage::parse(buf).context(err)?;
                 GetSadInfo(msg)
             }
             XfrmMessageType::NewSpdInfo => {
                 let err = "failed to parse XFRM_MSG_NEWSPDINFO message";
-                let msg = NewSpdInfoMessage::parse(buf).context(err)?;
+                let msg = XfrmNewSpdInfoMessage::parse(buf).context(err)?;
                 NewSpdInfo(msg)
             }
             XfrmMessageType::GetSpdInfo => {
                 let err = "failed to parse XFRM_MSG_GETSPDINFO message";
-                let msg = GetSpdInfoMessage::parse(buf).context(err)?;
+                let msg = XfrmGetSpdInfoMessage::parse(buf).context(err)?;
                 GetSpdInfo(msg)
             }
             XfrmMessageType::Mapping => {
                 let err = "failed to parse XFRM_MSG_MAPPING message";
-                let msg = MappingMessage::parse(buf).context(err)?;
+                let msg = XfrmMappingMessage::parse(buf).context(err)?;
                 Mapping(msg)
             }
             XfrmMessageType::SetDefault => {
                 let err = "failed to parse XFRM_MSG_SETDEFAULT message";
-                let msg = DefaultMessage::parse(buf).context(err)?;
+                let msg = XfrmDefaultMessage::parse(buf).context(err)?;
                 SetPolicyDefault(msg)
             }
             XfrmMessageType::GetDefault => {
                 let err = "failed to parse XFRM_MSG_GETDEFAULT message";
-                let msg = DefaultMessage::parse(buf).context(err)?;
+                let msg = XfrmDefaultMessage::parse(buf).context(err)?;
                 GetPolicyDefault(msg)
             }
             XfrmMessageType::Other(i) => {
-                Other(OpaqueMessage::new(i, buf.to_vec()))
+                Other(XfrmOpaqueMessage::new(i, buf.to_vec()))
             }
         };
         Ok(message)

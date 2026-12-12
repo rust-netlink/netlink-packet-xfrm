@@ -7,13 +7,15 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Selector, SelectorBuffer, XfrmPolicyDirection, XFRM_SELECTOR_LEN};
+use crate::{
+    SelectorBuffer, XfrmPolicyDirection, XfrmSelector, XFRM_SELECTOR_LEN,
+};
 /// The fixed `xfrm_userpolicy_id` payload used to identify a policy.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
-pub struct UserPolicyId {
+pub struct XfrmUserPolicyId {
     /// Policy selector.
-    pub selector: Selector,
+    pub selector: XfrmSelector,
     /// Policy index.
     pub index: u32,
     /// Policy direction.
@@ -39,7 +41,7 @@ pub(crate) struct UserPolicyIdBuffer {
     padding: [u8; 3],
 }
 
-impl UserPolicyId {
+impl XfrmUserPolicyId {
     /// Parse a policy identifier from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -49,7 +51,7 @@ impl UserPolicyId {
                     size_of::<UserPolicyIdBuffer>(),
                 )
             })?;
-        let selector = Selector::parse(&raw.selector[..])
+        let selector = XfrmSelector::parse(&raw.selector[..])
             .context("failed to parse selector")?;
         Ok(Self {
             selector,
@@ -59,8 +61,8 @@ impl UserPolicyId {
     }
 }
 
-impl From<&UserPolicyId> for UserPolicyIdBuffer {
-    fn from(value: &UserPolicyId) -> Self {
+impl From<&XfrmUserPolicyId> for UserPolicyIdBuffer {
+    fn from(value: &XfrmUserPolicyId) -> Self {
         let mut selector = [0u8; XFRM_SELECTOR_LEN];
         selector
             .copy_from_slice(SelectorBuffer::from(&value.selector).as_bytes());
@@ -73,7 +75,7 @@ impl From<&UserPolicyId> for UserPolicyIdBuffer {
     }
 }
 
-impl Emitable for UserPolicyId {
+impl Emitable for XfrmUserPolicyId {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         let raw = UserPolicyIdBuffer::from(self);
         append_bytes(out, raw.as_bytes());

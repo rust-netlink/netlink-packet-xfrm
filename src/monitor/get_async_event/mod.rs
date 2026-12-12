@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::GetAsyncEventMessage;
+pub use self::message::XfrmGetAsyncEventMessage;

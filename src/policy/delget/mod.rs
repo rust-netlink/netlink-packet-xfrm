@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::PolicyDelGetMessage;
+pub use self::message::XfrmPolicyDelGetMessage;

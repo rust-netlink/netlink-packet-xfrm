@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::MigrateStateMessage;
+pub use self::message::XfrmMigrateStateMessage;
