@@ -20,7 +20,7 @@ use crate::{
     },
     Address, AddressFilter, Alg, AlgAead, AlgAuth, AsyncEventId, EncapTmpl,
     GetAsyncEventMessage, GetDumpMessage, Id, Lifetime, LifetimeConfig,
-    MappingMessage, Mark, MigrateMessage, ReportMessage, Selector,
+    MappingMessage, Mark, MigrateMessage, ReportMessage, SecurityCtx, Selector,
     UserKmAddress, UserMapping, UserMigrate, UserPolicyDefault, UserPolicyId,
     UserPolicyInfo, UserPolicyType, UserReport, UserSaId, UserTemplate,
     XfrmAttrs, XfrmMessage, XFRM_MODE_TUNNEL, XFRM_POLICY_ALLOW,
@@ -1681,6 +1681,35 @@ fn test_xfrm_migrate() {
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
     assert_eq!(buf, raw);
+}
+
+#[test]
+fn test_security_context_length_is_validated() {
+    // Captured XFRMA_SEC_CTX for:
+    // ip xfrm state add ... ctx "system_u:object_r:ipsec_spd_t:s0"
+    let payload: Vec<u8> = vec![
+        0x29, 0x00, 0x08, 0x00, 0x01, 0x01, 0x21, 0x00, 0x73, 0x79, 0x73, 0x74,
+        0x65, 0x6d, 0x5f, 0x75, 0x3a, 0x6f, 0x62, 0x6a, 0x65, 0x63, 0x74, 0x5f,
+        0x72, 0x3a, 0x69, 0x70, 0x73, 0x65, 0x63, 0x5f, 0x73, 0x70, 0x64, 0x5f,
+        0x74, 0x3a, 0x73, 0x30, 0x00,
+    ];
+
+    let ctx = SecurityCtx::parse(&payload).unwrap();
+    assert_eq!(ctx.len, 41);
+    assert_eq!(ctx.ctx_len, 33);
+    assert_eq!(ctx.ctx_str, b"system_u:object_r:ipsec_spd_t:s0\0");
+
+    let mut out = Vec::new();
+    ctx.emit(&mut out).unwrap();
+    assert_eq!(out, payload);
+
+    let mut bad = payload.clone();
+    bad[6..8].copy_from_slice(&32u16.to_ne_bytes());
+    assert!(SecurityCtx::parse(&bad).is_err());
+
+    let mut bad = payload.clone();
+    bad[0..2].copy_from_slice(&40u16.to_ne_bytes());
+    assert!(SecurityCtx::parse(&bad).is_err());
 }
 
 #[test]
