@@ -326,12 +326,25 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttrs {
                 SecurityCtx::parse(payload).context("invalid XFRMA_SEC_CTX")?,
             ),
             XFRMA_SRCADDR => SrcAddr(
-                Address::parse(payload).context("invalid XFRMA_COADDR")?,
+                Address::parse(payload).context("invalid XFRMA_SRCADDR")?,
             ),
             XFRMA_TMPL => {
-                let mut tmpls: Vec<UserTemplate> = vec![];
-                let (chunks, _) = payload.as_chunks::<XFRM_USER_TEMPLATE_LEN>();
-
+                if payload.is_empty() {
+                    return Err(DecodeError::from(
+                        "XFRMA_TMPL requires at least one template",
+                    ));
+                }
+                let (chunks, remainder) =
+                    payload.as_chunks::<XFRM_USER_TEMPLATE_LEN>();
+                if !remainder.is_empty() {
+                    return Err(
+                        DecodeError::from(
+                            "XFRMA_TMPL payload is not a multiple of the \
+                             template                          size",
+                        ),
+                    );
+                }
+                let mut tmpls = Vec::with_capacity(chunks.len());
                 for t in chunks {
                     let tmpl =
                         UserTemplate::parse(t).context("invalid XFRMA_TMPL")?;

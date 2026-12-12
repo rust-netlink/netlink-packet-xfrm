@@ -1629,6 +1629,30 @@ fn test_xfrm_migrate() {
 }
 
 #[test]
+fn test_xfrm_template_payload_length_is_validated() {
+    fn parse_template_payload(
+        payload_len: usize,
+    ) -> Result<XfrmAttrs, DecodeError> {
+        let nla_len = (4 + payload_len) as u16;
+        let mut buf = vec![0u8; nla_len as usize];
+        buf[0..2].copy_from_slice(&nla_len.to_ne_bytes());
+        buf[2..4].copy_from_slice(&5u16.to_ne_bytes()); // XFRMA_TMPL
+        let nla = NlaBuffer::new(&buf)?;
+        XfrmAttrs::parse(&nla)
+    }
+
+    for len in [0, 1, 63, 65, 127] {
+        assert!(
+            parse_template_payload(len).is_err(),
+            "XFRMA_TMPL with {len} payload bytes should fail"
+        );
+    }
+
+    assert!(parse_template_payload(64).is_ok());
+    assert!(parse_template_payload(128).is_ok());
+}
+
+#[test]
 fn test_replay_esn_rejects_partial_bitmap_word() {
     // The replay ESN header is 24 bytes followed by a bitmap made of u32
     // words. A payload with a partial trailing word must not be silently
