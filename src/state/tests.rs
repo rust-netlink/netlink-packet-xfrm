@@ -365,7 +365,9 @@ fn test_xfrm_state_add_all_supported_attrs() {
                     ..
                 })
             )));
-            assert!(msg.nlas.contains(&XfrmAttribute::ExtraFlags(1)));
+            assert!(msg.nlas.contains(&XfrmAttribute::ExtraFlags(
+                XfrmSaExtraFlags::DontEncapDscp
+            )));
             assert!(msg.nlas.contains(&XfrmAttribute::Mark(Mark {
                 value: 8,
                 mask: 0xffff,

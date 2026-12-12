@@ -2,6 +2,7 @@
 
 use std::{mem::size_of, net::IpAddr};
 
+use bitflags::bitflags;
 use netlink_packet_core::{
     append_bytes, DecodeError, DecodeErrorKind, Emitable, EncodeError,
     ErrorContext,
@@ -33,22 +34,42 @@ pub const XFRM_MODE_IPTFS: u8 = 5;
 /// Maximum valid XFRM mode value plus one.
 pub const XFRM_MODE_MAX: u8 = 6;
 
-/// Disable ECN header copying.
-pub const XFRM_STATE_NOECN: u8 = 1;
-/// Decapsulate and copy the DSCP value.
-pub const XFRM_STATE_DECAP_DSCP: u8 = 2;
-/// Disable path MTU discovery.
-pub const XFRM_STATE_NOPMTUDISC: u8 = 4;
-/// Accept packets with a wildcard receive address.
-pub const XFRM_STATE_WILDRECV: u8 = 8;
-/// Request ICMP feedback.
-pub const XFRM_STATE_ICMP: u8 = 16;
-/// The state address family is unspecified.
-pub const XFRM_STATE_AF_UNSPEC: u8 = 32;
-/// Align the state to a four-byte boundary.
-pub const XFRM_STATE_ALIGN4: u8 = 64;
-/// Enable extended sequence numbers.
-pub const XFRM_STATE_ESN: u8 = 128;
+const XFRM_STATE_NOECN: u8 = 1;
+const XFRM_STATE_DECAP_DSCP: u8 = 2;
+const XFRM_STATE_NOPMTUDISC: u8 = 4;
+const XFRM_STATE_WILDRECV: u8 = 8;
+const XFRM_STATE_ICMP: u8 = 16;
+const XFRM_STATE_AF_UNSPEC: u8 = 32;
+const XFRM_STATE_ALIGN4: u8 = 64;
+const XFRM_STATE_ESN: u8 = 128;
+
+bitflags! {
+    /// Flags describing an XFRM state.
+    ///
+    /// This corresponds to the kernel's `XFRM_STATE_*` flags. Unknown
+    /// flags are preserved when parsing.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+    #[non_exhaustive]
+    pub struct XfrmStateFlags: u8 {
+        /// Disable ECN header copying.
+        const NoEcn = XFRM_STATE_NOECN;
+        /// Decapsulate and copy the DSCP value.
+        const DecapDscp = XFRM_STATE_DECAP_DSCP;
+        /// Disable path MTU discovery.
+        const NoPmtuDisc = XFRM_STATE_NOPMTUDISC;
+        /// Accept packets with a wildcard receive address.
+        const WildRecv = XFRM_STATE_WILDRECV;
+        /// Request ICMP feedback.
+        const Icmp = XFRM_STATE_ICMP;
+        /// The state address family is unspecified.
+        const AfUnspec = XFRM_STATE_AF_UNSPEC;
+        /// Align the state to a four-byte boundary.
+        const Align4 = XFRM_STATE_ALIGN4;
+        /// Enable extended sequence numbers.
+        const Esn = XFRM_STATE_ESN;
+        const _ = !0;
+    }
+}
 
 /// Inbound SA direction.
 pub const XFRM_SA_DIR_IN: u8 = 1;
@@ -84,8 +105,8 @@ pub struct UserSaInfo {
     pub mode: u8,
     /// Replay window size.
     pub replay_window: u8,
-    /// State flags, a combination of the `XFRM_STATE_*` constants.
-    pub flags: u8,
+    /// State flags.
+    pub flags: XfrmStateFlags,
 }
 
 pub(crate) const XFRM_USER_SA_INFO_LEN: usize = 224;
@@ -151,7 +172,7 @@ impl UserSaInfo {
             family: raw.family,
             mode: raw.mode,
             replay_window: raw.replay_window,
-            flags: raw.flags,
+            flags: XfrmStateFlags::from_bits_retain(raw.flags),
         })
     }
 }
@@ -187,7 +208,7 @@ impl From<&UserSaInfo> for UserSaInfoBuffer {
             family: value.family,
             mode: value.mode,
             replay_window: value.replay_window,
-            flags: value.flags,
+            flags: value.flags.bits(),
             padding: [0; 7],
         }
     }
@@ -264,7 +285,7 @@ impl UserSaInfo {
     }
 
     /// Set the state flags.
-    pub fn with_flags(mut self, flags: u8) -> Self {
+    pub fn with_flags(mut self, flags: XfrmStateFlags) -> Self {
         self.flags = flags;
         self
     }
