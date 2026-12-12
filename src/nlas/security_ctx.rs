@@ -7,6 +7,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 const XFRMA_SEC_CTX: u16 = 8;
 const XFRM_SEC_CTX_HEADER_LEN: usize = 8;
+const XFRM_SEC_CTX_MAX_STR_LEN: usize = 256;
 /// Reserved security context DOI.
 pub const XFRM_SC_DOI_RESERVED: u8 = 0;
 /// LSM security context DOI.
@@ -123,14 +124,19 @@ impl Emitable for SecurityCtx {
 
 impl SecurityCtx {
     /// Set the security context string and update the length fields.
+    ///
+    /// The context is stored with a NUL terminator. An existing trailing NUL
+    /// is not duplicated, and the total context length including the
+    /// terminator is limited to 256 bytes.
     pub fn context(&mut self, secctx: &[u8]) {
-        // The kernel limits the length of the security context
-        // string to the page size, which is commonly 4096.
-        // iproute2 limits it to 256 when parsing from the cli.
-        // Keeping it at 256 should be plenty, but if it needs to
-        // be a little more generous, it can be raised.
-        let mut ctx_str = secctx.to_vec();
-        ctx_str.truncate(256);
+        // The kernel limits the security context string to the page size,
+        // which is commonly 4096. iproute2 uses a 256-byte buffer including
+        // the NUL terminator, so keep the more restrictive bound.
+        let secctx = secctx.strip_suffix(&[0]).unwrap_or(secctx);
+        let secctx = &secctx[..secctx.len().min(XFRM_SEC_CTX_MAX_STR_LEN - 1)];
+        let mut ctx_str = Vec::with_capacity(secctx.len() + 1);
+        ctx_str.extend_from_slice(secctx);
+        ctx_str.push(0);
         self.ctx_len = ctx_str.len() as u16;
         self.ctx_str = ctx_str;
         self.len = XFRM_SEC_CTX_HEADER_LEN as u16 + self.ctx_len;

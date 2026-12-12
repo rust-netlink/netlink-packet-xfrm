@@ -60,6 +60,8 @@
    SAD info and SPD info fixed headers instead of silently dropping them.
  - Emit canonical NLMSG alignment padding and accept request messages that
    omit it, matching both kernel-generated and iproute2-generated layouts.
+ - Make `SecurityCtx::context()` emit a NUL-terminated context string,
+   matching iproute2 and kernel-generated packets.
  - Use real nlmon packets for state expiration and default policy tests.
  - Remove live netlink socket calls from unit tests.
 
