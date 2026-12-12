@@ -556,8 +556,7 @@ fn test_xfrm_policy_get_spd_info() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetSpdInfo(GetSpdInfoMessage { flags: 0xffff_ffff })
-            .into(),
+        XfrmMessage::GetSpdInfo(GetSpdInfoMessage::new(0xffff_ffff)).into(),
     );
 
     assert_eq!(
@@ -636,7 +635,7 @@ fn test_policy_default_message_constructor() {
     };
     let message = DefaultMessage::new(user_policy);
     assert_eq!(message.user_policy, user_policy);
-    assert!(message.trailing().is_empty());
+    assert!(message.nlas.is_empty());
 }
 
 #[test]
@@ -663,9 +662,15 @@ fn test_xfrm_policy_get_default() {
         NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap()
     );
 
+    // iproute2 omits the NLMSG alignment padding in requests. The emitter
+    // always produces the kernel's padded form for the three-byte struct.
+    let mut canonical = raw.clone();
+    canonical[..4].copy_from_slice(&((raw.len() + 1) as u32).to_ne_bytes());
+    canonical.push(0);
+
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
-    assert_eq!(buf, raw);
+    assert_eq!(buf, canonical);
 }
 
 #[test]
@@ -685,14 +690,11 @@ fn test_xfrm_policy_get_default_response() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetPolicyDefault(DefaultMessage {
-            user_policy: UserPolicyDefault {
-                input: 2,
-                forward: 2,
-                output: 1,
-            },
-            trailing: vec![0],
-        })
+        XfrmMessage::GetPolicyDefault(DefaultMessage::new(UserPolicyDefault {
+            input: 2,
+            forward: 2,
+            output: 1,
+        }))
         .into(),
     );
 
@@ -735,9 +737,15 @@ fn test_xfrm_policy_set_default() {
         NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap()
     );
 
+    // See test_xfrm_policy_get_default: the request omits the alignment
+    // padding, while emission uses the canonical padded layout.
+    let mut canonical = raw.clone();
+    canonical[..4].copy_from_slice(&((raw.len() + 1) as u32).to_ne_bytes());
+    canonical.push(0);
+
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
-    assert_eq!(buf, raw);
+    assert_eq!(buf, canonical);
 }
 
 #[test]

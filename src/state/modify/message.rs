@@ -7,8 +7,8 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed, UserSaInfo, UserSaInfoBuffer,
-    XfrmAttribute,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, UserSaInfo,
+    UserSaInfoBuffer, XfrmAttribute,
 };
 /// An `XFRM_MSG_NEWSA` or `XFRM_MSG_UPDSA` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
@@ -31,7 +31,7 @@ impl Emitable for ModifyMessage {
 impl Parseable<[u8]> for ModifyMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserSaInfoBuffer>();
-        let (header, tail) = split_fixed(buf, header_len)?;
+        let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         let user_sa_info = UserSaInfo::parse(header)
             .context("failed to parse state modify message user sa info")?;
         Ok(Self {

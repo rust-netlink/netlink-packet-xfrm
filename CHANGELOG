@@ -9,8 +9,16 @@
    `message_type()` and `payload()`.
  - `XfrmAttribute::Pad()` now carries the raw attribute payload so non-empty PAD
    attributes round-trip.
- - `policy::DefaultMessage` now stores trailing bytes and has a `new()`
-   constructor. This preserves the padding byte in GETDEFAULT responses.
+ - `policy::DefaultMessage` now exposes parsed attributes through `nlas` and
+   has a `new()` constructor. The NLMSG alignment padding after the
+   three-byte default policy structure is no longer stored as message data.
+ - `monitor::ExpireMessage`, `monitor::GetAsyncEventMessage`,
+   `state::FlushMessage`, `state::GetSadInfoMessage` and
+   `policy::GetSpdInfoMessage` now expose parsed attribute lists through
+   `nlas` instead of raw trailing bytes. Use the new `new()` constructors
+   when building these messages.
+ - `monitor::MappingMessage` no longer accepts trailing bytes; the kernel
+   does not define attributes for this message.
  - `XfrmMessage::parse_with_flags()` is now the dump-aware parsing entry
    point.
  - Rename `XfrmAttrs` to `XfrmAttribute`.
@@ -48,7 +56,10 @@
  - Return `DecodeError` instead of panicking when a message payload is
    shorter than its fixed header.
  - Reject malformed `XFRMA_TMPL`, `XFRMA_SEC_CTX` and algorithm attributes.
- - Preserve trailing bytes in policy default messages.
+ - Parse attributes after expire, async event, default policy, state flush,
+   SAD info and SPD info fixed headers instead of silently dropping them.
+ - Emit canonical NLMSG alignment padding and accept request messages that
+   omit it, matching both kernel-generated and iproute2-generated layouts.
  - Use real nlmon packets for state expiration and default policy tests.
  - Remove live netlink socket calls from unit tests.
 

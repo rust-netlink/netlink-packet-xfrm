@@ -365,6 +365,7 @@ fn test_short_message_payloads_return_errors() {
         (0x26, 64),  // XFRM_MSG_MAPPING
         (0x27, 3),   // XFRM_MSG_SETDEFAULT
         (0x28, 3),   // XFRM_MSG_GETDEFAULT
+        (0x29, 132), // XFRM_MSG_MIGRATE_STATE
     ];
 
     for (message_type, min_len) in cases {
@@ -376,6 +377,204 @@ fn test_short_message_payloads_return_errors() {
                  should return an error"
             );
         }
+    }
+}
+
+/// Return the number of parsed attributes of a message, if it has an
+/// attribute list.
+fn message_nla_count(message: &XfrmMessage) -> Option<usize> {
+    use XfrmMessage::*;
+    match message {
+        NewPolicy(message) => Some(message.nlas.len()),
+        DelPolicy(message) => Some(message.nlas.len()),
+        GetPolicy(message) => Some(message.nlas.len()),
+        GetDumpPolicy(message) | GetDumpSa(message) => Some(message.nlas.len()),
+        GetSpdInfo(message) => Some(message.nlas.len()),
+        NewSpdInfo(message) => Some(message.nlas.len()),
+        SetPolicy(message) => Some(message.nlas.len()),
+        FlushPolicy(message) => Some(message.nlas.len()),
+        SetPolicyDefault(message) | GetPolicyDefault(message) => {
+            Some(message.nlas.len())
+        }
+        NewSa(message) => Some(message.nlas.len()),
+        AllocSpi(message) => Some(message.nlas.len()),
+        DelSa(message) => Some(message.nlas.len()),
+        FlushSa(message) => Some(message.nlas.len()),
+        GetSa(message) => Some(message.nlas.len()),
+        GetSadInfo(message) => Some(message.nlas.len()),
+        NewSadInfo(message) => Some(message.nlas.len()),
+        SetSa(message) => Some(message.nlas.len()),
+        Acquire(message) => Some(message.nlas.len()),
+        Expire(message) => Some(message.nlas.len()),
+        GetAsyncEvent(message) => Some(message.nlas.len()),
+        NewAsyncEvent(message) => Some(message.nlas.len()),
+        PolicyExpire(message) => Some(message.nlas.len()),
+        Report(message) => Some(message.nlas.len()),
+        Migrate(message) => Some(message.nlas.len()),
+        MigrateState(message) => Some(message.nlas.len()),
+        Mapping(_) | Other(_) => None,
+    }
+}
+
+#[test]
+fn test_attribute_tail_messages_parse_to_end_of_payload() {
+    // Messages with an attribute list after their fixed header must consume
+    // every trailing byte. A complete NLA round-trips, while a partial or
+    // malformed tail is rejected instead of being silently ignored. The
+    // payload also contains the NLMSG alignment padding between the fixed
+    // header and the attribute area.
+    // Unknown attribute kind 0x1234 with a four-byte value.
+    let valid_nla = [0x08, 0x00, 0x34, 0x12, 0xaa, 0xbb, 0xcc, 0xdd];
+    let invalid_tail = [0xde, 0xad, 0xbe, 0xef];
+    // (message type, fixed header length)
+    let cases = [
+        (0x10, 224), // XFRM_MSG_NEWSA
+        (0x11, 24),  // XFRM_MSG_DELSA
+        (0x12, 24),  // XFRM_MSG_GETSA
+        (0x13, 168), // XFRM_MSG_NEWPOLICY
+        (0x14, 64),  // XFRM_MSG_DELPOLICY
+        (0x15, 64),  // XFRM_MSG_GETPOLICY
+        (0x16, 232), // XFRM_MSG_ALLOCSPI
+        (0x17, 280), // XFRM_MSG_ACQUIRE
+        (0x18, 232), // XFRM_MSG_EXPIRE
+        (0x19, 168), // XFRM_MSG_UPDPOLICY
+        (0x1a, 224), // XFRM_MSG_UPDSA
+        (0x1b, 176), // XFRM_MSG_POLEXPIRE
+        (0x1c, 1),   // XFRM_MSG_FLUSHSA
+        (0x1d, 0),   // XFRM_MSG_FLUSHPOLICY
+        (0x1e, 48),  // XFRM_MSG_NEWAE
+        (0x1f, 48),  // XFRM_MSG_GETAE
+        (0x20, 60),  // XFRM_MSG_REPORT
+        (0x21, 64),  // XFRM_MSG_MIGRATE
+        (0x22, 4),   // XFRM_MSG_NEWSADINFO
+        (0x23, 4),   // XFRM_MSG_GETSADINFO
+        (0x24, 4),   // XFRM_MSG_NEWSPDINFO
+        (0x25, 4),   // XFRM_MSG_GETSPDINFO
+        (0x27, 3),   // XFRM_MSG_SETDEFAULT
+        (0x28, 3),   // XFRM_MSG_GETDEFAULT
+        (0x29, 132), // XFRM_MSG_MIGRATE_STATE
+    ];
+
+    for (message_type, header_len) in cases {
+        let padding = (4 - header_len % 4) % 4;
+
+        let payload = vec![0u8; header_len + padding];
+        let message =
+            XfrmMessage::parse_with_param(&payload, message_type).unwrap();
+        assert_eq!(
+            message_nla_count(&message),
+            Some(0),
+            "message type {message_type:#x} should have an empty NLA list"
+        );
+        let mut emitted = Vec::new();
+        message.emit(&mut emitted).unwrap();
+        assert_eq!(
+            emitted, payload,
+            "message type {message_type:#x} did not emit header padding"
+        );
+
+        let mut payload = vec![0u8; header_len + padding];
+        payload.extend_from_slice(&invalid_tail);
+        assert!(
+            XfrmMessage::parse_with_param(&payload, message_type).is_err(),
+            "message type {message_type:#x} ignored malformed trailing bytes"
+        );
+
+        let mut payload = vec![0u8; header_len + padding];
+        payload.extend_from_slice(&valid_nla);
+        let message =
+            XfrmMessage::parse_with_param(&payload, message_type).unwrap();
+        assert_eq!(
+            message_nla_count(&message),
+            Some(1),
+            "message type {message_type:#x} did not parse its NLA tail"
+        );
+        let mut emitted = Vec::new();
+        message.emit(&mut emitted).unwrap();
+        assert_eq!(
+            emitted, payload,
+            "message type {message_type:#x} did not round-trip its attribute \
+             tail"
+        );
+    }
+}
+
+#[test]
+fn test_unaligned_header_accepts_omitted_padding() {
+    // iproute2 sends the short form without NLMSG alignment padding when
+    // there are no attributes. Both the short form and the padded kernel
+    // form parse to the same message and emit in the canonical padded form.
+    let cases = [
+        (0x1c, 1), // XFRM_MSG_FLUSHSA
+        (0x27, 3), // XFRM_MSG_SETDEFAULT
+        (0x28, 3), // XFRM_MSG_GETDEFAULT
+    ];
+
+    for (message_type, header_len) in cases {
+        let padding = (4 - header_len % 4) % 4;
+        let short = vec![0u8; header_len];
+        let padded = vec![0u8; header_len + padding];
+
+        let short_message =
+            XfrmMessage::parse_with_param(&short, message_type).unwrap();
+        let padded_message =
+            XfrmMessage::parse_with_param(&padded, message_type).unwrap();
+        assert_eq!(short_message, padded_message);
+        assert_eq!(message_nla_count(&short_message), Some(0));
+
+        let mut emitted = Vec::new();
+        short_message.emit(&mut emitted).unwrap();
+        assert_eq!(emitted, padded);
+    }
+}
+
+#[test]
+fn test_mapping_message_rejects_trailing_bytes() {
+    let header_len = 64;
+    let valid_nla = [0x08, 0x00, 0x34, 0x12, 0xaa, 0xbb, 0xcc, 0xdd];
+    let invalid_tail = [0xde, 0xad, 0xbe, 0xef];
+
+    for trailing in [valid_nla.as_slice(), invalid_tail.as_slice()] {
+        let mut payload = vec![0u8; header_len];
+        payload.extend_from_slice(trailing);
+        assert!(
+            XfrmMessage::parse_with_param(&payload, 0x26).is_err(),
+            "XFRM_MSG_MAPPING must not silently accept trailing bytes"
+        );
+    }
+
+    let payload = vec![0u8; header_len];
+    let message = XfrmMessage::parse_with_param(&payload, 0x26).unwrap();
+    let mut emitted = Vec::new();
+    message.emit(&mut emitted).unwrap();
+    assert_eq!(emitted, payload);
+}
+
+#[test]
+fn test_dump_request_attribute_tail_is_parsed_to_end() {
+    let dump_flags = NLM_F_REQUEST | NLM_F_DUMP;
+    let valid_nla = [0x08, 0x00, 0x34, 0x12, 0xaa, 0xbb, 0xcc, 0xdd];
+    let invalid_tail = [0xde, 0xad, 0xbe, 0xef];
+
+    for message_type in [
+        u16::from(XfrmMessageType::GetSa),
+        u16::from(XfrmMessageType::GetPolicy),
+    ] {
+        let mut payload = valid_nla.to_vec();
+        let message =
+            XfrmMessage::parse_with_flags(&payload, message_type, dump_flags)
+                .unwrap();
+        let mut emitted = Vec::new();
+        message.emit(&mut emitted).unwrap();
+        assert_eq!(emitted, payload);
+
+        payload.extend_from_slice(&invalid_tail);
+        assert!(XfrmMessage::parse_with_flags(
+            &payload,
+            message_type,
+            dump_flags
+        )
+        .is_err());
     }
 }
 
