@@ -12,8 +12,10 @@ use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
 #[non_exhaustive]
 pub struct EncapTmpl {
     pub encap_type: u16,
-    pub encap_sport: u16, // big-endian
-    pub encap_dport: u16, // big-endian
+    /// Encapsulation source port in host byte order.
+    pub encap_sport: u16,
+    /// Encapsulation destination port in host byte order.
+    pub encap_dport: u16,
     pub encap_oa: Address,
 }
 

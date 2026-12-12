@@ -12,7 +12,8 @@ use crate::{Address, XFRM_ADDRESS_LEN};
 #[non_exhaustive]
 pub struct Id {
     pub daddr: Address,
-    pub spi: u32, // big-endian
+    /// Security Parameter Index in host byte order.
+    pub spi: u32,
     pub proto: u8,
 }
 

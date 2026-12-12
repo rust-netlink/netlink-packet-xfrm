@@ -31,10 +31,14 @@ pub const IPSEC_PROTO_ANY: u8 = u8::MAX;
 pub struct Selector {
     pub daddr: Address,
     pub saddr: Address,
-    pub dport: u16,      // big-endian
-    pub dport_mask: u16, // big-endian
-    pub sport: u16,      // big-endian
-    pub sport_mask: u16, // big-endian
+    /// Destination port in host byte order.
+    pub dport: u16,
+    /// Destination port mask in host byte order.
+    pub dport_mask: u16,
+    /// Source port in host byte order.
+    pub sport: u16,
+    /// Source port mask in host byte order.
+    pub sport_mask: u16,
     pub family: u16,
     pub prefixlen_d: u8,
     pub prefixlen_s: u8,
