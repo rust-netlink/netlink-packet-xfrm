@@ -52,7 +52,10 @@ impl ReplayEsn {
         if !bmp.len().is_multiple_of(4) {
             return Err(DecodeError::from("invalid ReplayEsnBuffer bmp"));
         }
-        let bmp = bmp.chunks(4).map(|v| parse_u32(v).unwrap()).collect();
+        let bmp = bmp
+            .chunks_exact(4)
+            .map(parse_u32)
+            .collect::<Result<Vec<u32>, DecodeError>>()?;
 
         Ok(Self {
             bmp_len: raw.bmp_len,

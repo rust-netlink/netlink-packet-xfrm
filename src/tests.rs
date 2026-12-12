@@ -1629,6 +1629,18 @@ fn test_xfrm_migrate() {
 }
 
 #[test]
+fn test_replay_esn_rejects_partial_bitmap_word() {
+    // The replay ESN header is 24 bytes followed by a bitmap made of u32
+    // words. A payload with a partial trailing word must not be silently
+    // truncated.
+    let payload = vec![0u8; 24 + 3];
+    assert!(crate::ReplayEsn::parse(&payload).is_err());
+
+    let payload = vec![0u8; 24 + 4];
+    assert!(crate::ReplayEsn::parse(&payload).is_ok());
+}
+
+#[test]
 fn test_short_message_payloads_return_errors() {
     // (message type, minimum payload length required by the kernel struct)
     let cases = [
