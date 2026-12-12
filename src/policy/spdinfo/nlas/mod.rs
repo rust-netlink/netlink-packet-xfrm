@@ -2,13 +2,12 @@
 
 mod spd_info;
 use netlink_packet_core::{
-    append_bytes, DecodeError, DefaultNla, Emitable, EncodeError, ErrorContext,
-    Nla, NlaBuffer, NlasIterator, Parseable,
+    DecodeError, DefaultNla, Emitable, EncodeError, ErrorContext, Nla,
+    NlaBuffer, NlasIterator, Parseable,
 };
 
 pub use self::spd_info::{SpdHInfo, SpdHThresh, SpdInfo};
 
-const XFRMA_SPD_UNSPEC: u16 = 0;
 const XFRMA_SPD_INFO: u16 = 1;
 const XFRMA_SPD_HINFO: u16 = 2;
 const XFRMA_SPD_IPV4_HTHRESH: u16 = 3;
@@ -30,8 +29,6 @@ impl Parseable<[u8]> for VecSpdInfoAttrs {
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
 pub enum SpdInfoAttrs {
-    /// `XFRMA_SPD_UNSPEC`.
-    Unspec(Vec<u8>),
     /// `XFRMA_SPD_INFO`.
     SpdInfo(spd_info::SpdInfo),
     /// `XFRMA_SPD_HINFO`.
@@ -49,7 +46,6 @@ impl Nla for SpdInfoAttrs {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         use self::SpdInfoAttrs::*;
         match *self {
-            Unspec(ref bytes) => append_bytes(out, bytes.as_slice()),
             SpdInfo(ref v) => v.emit(out)?,
             SpdHInfo(ref v) => v.emit(out)?,
             SpdIpv4HThresh(ref v) => v.emit(out)?,
@@ -63,7 +59,6 @@ impl Nla for SpdInfoAttrs {
     fn kind(&self) -> u16 {
         use self::SpdInfoAttrs::*;
         match *self {
-            Unspec(_) => XFRMA_SPD_UNSPEC,
             SpdInfo(_) => XFRMA_SPD_INFO,
             SpdHInfo(_) => XFRMA_SPD_HINFO,
             SpdIpv4HThresh(_) => XFRMA_SPD_IPV4_HTHRESH,
@@ -78,7 +73,6 @@ impl<'a> Parseable<NlaBuffer<'a>> for SpdInfoAttrs {
         use self::SpdInfoAttrs::*;
         let payload = buf.value();
         Ok(match buf.kind() {
-            XFRMA_SPD_UNSPEC => Unspec(payload.to_vec()),
             XFRMA_SPD_INFO => SpdInfo(
                 spd_info::SpdInfo::parse(payload)
                     .context("invalid XFRMA_SPD_INFO")?,
