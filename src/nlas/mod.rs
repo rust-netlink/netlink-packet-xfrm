@@ -125,7 +125,7 @@ pub enum XfrmAttrs {
     Migrate(UserMigrate),
     NatKeepaliveInterval(u32),
     OffloadDevice(UserOffloadDev),
-    Pad(),
+    Pad(Vec<u8>),
     PolicyInfo(UserPolicyInfo),
     PolicyType(UserPolicyType),
     Proto(u8),
@@ -170,9 +170,7 @@ impl Nla for XfrmAttrs {
             Migrate(ref v) => v.emit(out)?,
             NatKeepaliveInterval(ref v) => append_u32(out, *v),
             OffloadDevice(ref v) => v.emit(out)?,
-            Pad() =>
-                /* ignore */
-                {}
+            Pad(ref bytes) => append_bytes(out, bytes.as_slice()),
             PolicyInfo(ref v) => v.emit(out)?,
             PolicyType(ref v) => v.emit(out)?,
             Proto(ref v) => out.push(*v),
@@ -222,7 +220,7 @@ impl Nla for XfrmAttrs {
             Migrate(_) => XFRMA_MIGRATE,
             NatKeepaliveInterval(_) => XFRMA_NAT_KEEPALIVE_INTERVAL,
             OffloadDevice(_) => XFRMA_OFFLOAD_DEV,
-            Pad() => XFRMA_PAD,
+            Pad(_) => XFRMA_PAD,
             PolicyInfo(_) => XFRMA_POLICY,
             PolicyType(_) => XFRMA_POLICY_TYPE,
             Proto(_) => XFRMA_PROTO,
@@ -316,7 +314,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttrs {
                 UserOffloadDev::parse(payload)
                     .context("invalid XFRMA_OFFLOAD_DEV")?,
             ),
-            XFRMA_PAD => Pad(),
+            XFRMA_PAD => Pad(payload.to_vec()),
             XFRMA_POLICY => PolicyInfo(
                 UserPolicyInfo::parse(payload)
                     .context("invalid XFRMA_POLICY")?,
