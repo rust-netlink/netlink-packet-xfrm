@@ -564,7 +564,7 @@ fn test_xfrm_state_flush() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::FlushSa(StateFlushMessage { protocol: 0x32 }).into(),
+        XfrmMessage::FlushSa(StateFlushMessage::new(0x32)).into(),
     );
 
     assert_eq!(
@@ -572,9 +572,15 @@ fn test_xfrm_state_flush() {
         NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap()
     );
 
+    // iproute2 omits the NLMSG alignment padding in requests. The emitter
+    // always produces the kernel's padded form for the one-byte struct.
+    let mut canonical = raw.clone();
+    canonical[..4].copy_from_slice(&((raw.len() + 3) as u32).to_ne_bytes());
+    canonical.extend_from_slice(&[0, 0, 0]);
+
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
-    assert_eq!(buf, raw);
+    assert_eq!(buf, canonical);
 }
 
 #[test]
@@ -595,8 +601,7 @@ fn test_xfrm_state_get_sad_info() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetSadInfo(GetSadInfoMessage { flags: 0xffff_ffff })
-            .into(),
+        XfrmMessage::GetSadInfo(GetSadInfoMessage::new(0xffff_ffff)).into(),
     );
 
     assert_eq!(

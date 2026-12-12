@@ -7,7 +7,7 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed, UserMigrateState,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, UserMigrateState,
     UserMigrateStateBuffer, XfrmAttribute,
 };
 
@@ -32,7 +32,7 @@ impl Emitable for MigrateStateMessage {
 impl Parseable<[u8]> for MigrateStateMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserMigrateStateBuffer>();
-        let (header, tail) = split_fixed(buf, header_len)?;
+        let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         let user_migrate_state = UserMigrateState::parse(header)
             .context("failed to parse migrate state message payload")?;
         Ok(Self {

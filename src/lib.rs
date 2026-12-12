@@ -16,7 +16,10 @@
 //! [`XfrmAttribute`]. Unknown attributes are preserved as
 //! [`XfrmAttribute::Other`], and unknown message types are preserved as
 //! [`XfrmMessage::Other`] with an [`OpaqueMessage`] so they can be emitted
-//! unchanged. State and policy dump requests share [`GetDumpMessage`].
+//! unchanged. Bytes after a message's fixed header are parsed into that
+//! message's attribute list. Netlink message alignment padding is treated as
+//! wire framing and is never exposed as message data. State and policy dump
+//! requests share [`GetDumpMessage`].
 //!
 //! # Example
 //!
@@ -141,7 +144,7 @@ pub use self::{
 pub(crate) use self::{
     address::{AddressBuffer, XFRM_ADDRESS_LEN},
     async_event_id::AsyncEventIdBuffer,
-    buffer::split_fixed,
+    buffer::{append_nlmsg_padding, split_fixed_with_padding},
     id::{IdBuffer, XFRM_ID_LEN},
     lifetime::{
         LifetimeBuffer, LifetimeConfigBuffer, XFRM_LIFETIME_CONFIG_LEN,

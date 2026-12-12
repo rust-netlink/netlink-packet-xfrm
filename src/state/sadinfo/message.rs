@@ -8,8 +8,10 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    split_fixed,
+    nlas::VecXfrmAttribute,
+    split_fixed_with_padding,
     state::sadinfo::{nlas::VecSadInfoAttrs, SadInfoAttrs},
+    XfrmAttribute,
 };
 /// An `XFRM_MSG_NEWSADINFO` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
@@ -32,7 +34,7 @@ impl Emitable for NewSadInfoMessage {
 impl Parseable<[u8]> for NewSadInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<u32>();
-        let (header, tail) = split_fixed(buf, header_len)?;
+        let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         let flags = parse_u32(header)
             .context("failed to parse state new SAD info message flags")?;
         Ok(Self {
@@ -50,11 +52,24 @@ impl Parseable<[u8]> for NewSadInfoMessage {
 pub struct GetSadInfoMessage {
     /// SAD info flags.
     pub flags: u32,
+    /// Additional attributes.
+    pub nlas: Vec<XfrmAttribute>,
+}
+
+impl GetSadInfoMessage {
+    /// Create a SAD info query from its flags.
+    pub fn new(flags: u32) -> Self {
+        Self {
+            flags,
+            nlas: Vec::new(),
+        }
+    }
 }
 
 impl Emitable for GetSadInfoMessage {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);
+        self.nlas.as_slice().emit(out)?;
         Ok(())
     }
 }
@@ -62,10 +77,13 @@ impl Emitable for GetSadInfoMessage {
 impl Parseable<[u8]> for GetSadInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<u32>();
-        let (header, _) = split_fixed(buf, header_len)?;
+        let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         Ok(Self {
             flags: parse_u32(header)
                 .context("failed to parse state get SAD info message flags")?,
+            nlas: VecXfrmAttribute::parse(tail)
+                .context("failed to parse state get SAD info message NLAs")?
+                .0,
         })
     }
 }

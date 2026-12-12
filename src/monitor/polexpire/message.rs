@@ -7,7 +7,7 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed, UserPolicyExpire,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, UserPolicyExpire,
     UserPolicyExpireBuffer, XfrmAttribute,
 };
 /// An `XFRM_MSG_POLEXPIRE` notification.
@@ -31,7 +31,7 @@ impl Emitable for PolicyExpireMessage {
 impl Parseable<[u8]> for PolicyExpireMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserPolicyExpireBuffer>();
-        let (header, tail) = split_fixed(buf, header_len)?;
+        let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         let expire = UserPolicyExpire::parse(header)
             .context("failed to parse monitor policy expire message info")?;
         Ok(Self {

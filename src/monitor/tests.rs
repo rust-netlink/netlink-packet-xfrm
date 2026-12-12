@@ -197,23 +197,19 @@ fn test_xfrm_get_async_event() {
         0x00, 0x00, 0x00, 0x00,
     ];
 
-    let get_async_payload = GetAsyncEventMessage {
-        id: AsyncEventId {
-            sa_id: UserSaId {
-                daddr: Address::from_ipv4(
-                    &Ipv4Addr::from_str("172.16.1.1").unwrap(),
-                ),
-                spi: 0x12345678,
-                family: AF_INET,
-                proto: IPPROTO_ESP,
-            },
-            saddr: Address::from_ipv4(
-                &Ipv4Addr::from_str("10.10.10.1").unwrap(),
+    let get_async_payload = GetAsyncEventMessage::new(AsyncEventId {
+        sa_id: UserSaId {
+            daddr: Address::from_ipv4(
+                &Ipv4Addr::from_str("172.16.1.1").unwrap(),
             ),
-            flags: 255,
-            reqid: 0,
+            spi: 0x12345678,
+            family: AF_INET,
+            proto: IPPROTO_ESP,
         },
-    };
+        saddr: Address::from_ipv4(&Ipv4Addr::from_str("10.10.10.1").unwrap()),
+        flags: 255,
+        reqid: 0,
+    });
 
     let mut nl_hdr = NetlinkHeader::default();
     nl_hdr.sequence_number = 0;

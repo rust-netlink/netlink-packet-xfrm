@@ -7,8 +7,8 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed, UserAcquire, UserAcquireBuffer,
-    XfrmAttribute,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, UserAcquire,
+    UserAcquireBuffer, XfrmAttribute,
 };
 /// An `XFRM_MSG_ACQUIRE` notification.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
@@ -31,7 +31,7 @@ impl Emitable for AcquireMessage {
 impl Parseable<[u8]> for AcquireMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserAcquireBuffer>();
-        let (header, tail) = split_fixed(buf, header_len)?;
+        let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         let acquire = UserAcquire::parse(header)
             .context("failed to parse monitor acquire message info")?;
         Ok(Self {

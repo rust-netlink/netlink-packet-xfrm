@@ -7,8 +7,8 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed, UserPolicyId, UserPolicyIdBuffer,
-    XfrmAttribute,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, UserPolicyId,
+    UserPolicyIdBuffer, XfrmAttribute,
 };
 /// An `XFRM_MSG_MIGRATE` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
@@ -31,7 +31,7 @@ impl Emitable for MigrateMessage {
 impl Parseable<[u8]> for MigrateMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserPolicyIdBuffer>();
-        let (header, tail) = split_fixed(buf, header_len)?;
+        let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         let user_policy_id = UserPolicyId::parse(header)
             .context("failed to parse migrate message user policy id")?;
         Ok(Self {

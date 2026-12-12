@@ -7,8 +7,8 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed, UserSpiInfo, UserSpiInfoBuffer,
-    XfrmAttribute,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, UserSpiInfo,
+    UserSpiInfoBuffer, XfrmAttribute,
 };
 /// An `XFRM_MSG_ALLOCSPI` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
@@ -31,7 +31,7 @@ impl Emitable for AllocSpiMessage {
 impl Parseable<[u8]> for AllocSpiMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserSpiInfoBuffer>();
-        let (header, tail) = split_fixed(buf, header_len)?;
+        let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         let spi_info = UserSpiInfo::parse(header)
             .context("failed to parse state allocspi message spi info")?;
         Ok(Self {

@@ -7,7 +7,7 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed, UserSaId, UserSaIdBuffer,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, UserSaId, UserSaIdBuffer,
     XfrmAttribute,
 };
 /// An `XFRM_MSG_DELSA` or `XFRM_MSG_GETSA` request.
@@ -31,7 +31,7 @@ impl Emitable for DelGetMessage {
 impl Parseable<[u8]> for DelGetMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserSaIdBuffer>();
-        let (header, tail) = split_fixed(buf, header_len)?;
+        let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         let user_sa_id = UserSaId::parse(header)
             .context("failed to parse state delget message user sa id")?;
         Ok(Self {

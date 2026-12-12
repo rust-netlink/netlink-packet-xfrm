@@ -7,8 +7,8 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute, split_fixed, UserReport, UserReportBuffer,
-    XfrmAttribute,
+    nlas::VecXfrmAttribute, split_fixed_with_padding, UserReport,
+    UserReportBuffer, XfrmAttribute,
 };
 /// An `XFRM_MSG_REPORT` notification.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
@@ -31,7 +31,7 @@ impl Emitable for ReportMessage {
 impl Parseable<[u8]> for ReportMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserReportBuffer>();
-        let (header, tail) = split_fixed(buf, header_len)?;
+        let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         let report = UserReport::parse(header)
             .context("failed to parse monitor report message info")?;
         Ok(Self {
