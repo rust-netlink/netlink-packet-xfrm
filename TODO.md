@@ -2,8 +2,6 @@
 
 ## Real packet tests
 
-- Capture a real `XFRM_MSG_REPORT` event. The current test uses a locally
-  emitted packet.
 - Capture a real `XFRM_MSG_MAPPING` event from a NAT-T mapping change. This
   needs an ESP-in-UDP setup with valid SAs and packets from more than one
   source port.
