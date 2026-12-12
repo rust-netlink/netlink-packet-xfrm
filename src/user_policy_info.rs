@@ -30,15 +30,14 @@ pub struct UserPolicyInfo {
     pub priority: u32,
     /// Policy index.
     pub index: u32,
-    /// Policy direction, one of `XFRM_POLICY_IN`, `XFRM_POLICY_OUT` or
-    /// `XFRM_POLICY_FWD`.
-    pub direction: u8,
-    /// Policy action, either `XFRM_POLICY_ALLOW` or `XFRM_POLICY_BLOCK`.
-    pub action: u8,
+    /// Policy direction.
+    pub direction: XfrmPolicyDirection,
+    /// Policy action.
+    pub action: XfrmPolicyAction,
     /// Policy flags.
     pub flags: XfrmPolicyFlags,
-    /// Sharing mode, one of the `XFRM_SHARE_*` constants.
-    pub share: u8,
+    /// Sharing mode.
+    pub share: XfrmPolicyShare,
 }
 
 pub(crate) const XFRM_USER_POLICY_INFO_LEN: usize = 168;
@@ -68,21 +67,82 @@ pub(crate) struct UserPolicyInfoBuffer {
     padding: [u8; 4],
 }
 
-/// Inbound policy direction.
-pub const XFRM_POLICY_IN: u8 = 0;
-/// Outbound policy direction.
-pub const XFRM_POLICY_OUT: u8 = 1;
-/// Forwarded policy direction.
-pub const XFRM_POLICY_FWD: u8 = 2;
-/// Mask used to extract a policy direction.
-pub const XFRM_POLICY_MASK: u8 = 3;
-/// Maximum valid policy direction.
-pub const XFRM_POLICY_MAX: u8 = 3;
+const XFRM_POLICY_IN: u8 = 0;
+const XFRM_POLICY_OUT: u8 = 1;
+const XFRM_POLICY_FWD: u8 = 2;
 
-/// Allow packets matched by the policy.
-pub const XFRM_POLICY_ALLOW: u8 = 0;
-/// Block packets matched by the policy.
-pub const XFRM_POLICY_BLOCK: u8 = 1;
+/// Direction of an XFRM policy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub enum XfrmPolicyDirection {
+    /// Inbound policy direction.
+    #[default]
+    In,
+    /// Outbound policy direction.
+    Out,
+    /// Forwarded policy direction.
+    Forward,
+    /// A direction unknown to this crate.
+    Other(u8),
+}
+
+impl From<u8> for XfrmPolicyDirection {
+    fn from(value: u8) -> Self {
+        match value {
+            XFRM_POLICY_IN => Self::In,
+            XFRM_POLICY_OUT => Self::Out,
+            XFRM_POLICY_FWD => Self::Forward,
+            value => Self::Other(value),
+        }
+    }
+}
+
+impl From<XfrmPolicyDirection> for u8 {
+    fn from(value: XfrmPolicyDirection) -> Self {
+        match value {
+            XfrmPolicyDirection::In => XFRM_POLICY_IN,
+            XfrmPolicyDirection::Out => XFRM_POLICY_OUT,
+            XfrmPolicyDirection::Forward => XFRM_POLICY_FWD,
+            XfrmPolicyDirection::Other(value) => value,
+        }
+    }
+}
+
+const XFRM_POLICY_ALLOW: u8 = 0;
+const XFRM_POLICY_BLOCK: u8 = 1;
+
+/// Action taken by an XFRM policy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub enum XfrmPolicyAction {
+    /// Allow packets matched by the policy.
+    #[default]
+    Allow,
+    /// Block packets matched by the policy.
+    Block,
+    /// An action unknown to this crate.
+    Other(u8),
+}
+
+impl From<u8> for XfrmPolicyAction {
+    fn from(value: u8) -> Self {
+        match value {
+            XFRM_POLICY_ALLOW => Self::Allow,
+            XFRM_POLICY_BLOCK => Self::Block,
+            value => Self::Other(value),
+        }
+    }
+}
+
+impl From<XfrmPolicyAction> for u8 {
+    fn from(value: XfrmPolicyAction) -> Self {
+        match value {
+            XfrmPolicyAction::Allow => XFRM_POLICY_ALLOW,
+            XfrmPolicyAction::Block => XFRM_POLICY_BLOCK,
+            XfrmPolicyAction::Other(value) => value,
+        }
+    }
+}
 
 const XFRM_POLICY_LOCALOK: u8 = 1;
 const XFRM_POLICY_ICMP: u8 = 2;
@@ -106,14 +166,51 @@ bitflags! {
     }
 }
 
-/// Share one SA among all users.
-pub const XFRM_SHARE_ANY: u8 = 0;
-/// Share one SA per session.
-pub const XFRM_SHARE_SESSION: u8 = 1;
-/// Share one SA per user.
-pub const XFRM_SHARE_USER: u8 = 2;
-/// Use a unique SA for each policy.
-pub const XFRM_SHARE_UNIQUE: u8 = 3;
+const XFRM_SHARE_ANY: u8 = 0;
+const XFRM_SHARE_SESSION: u8 = 1;
+const XFRM_SHARE_USER: u8 = 2;
+const XFRM_SHARE_UNIQUE: u8 = 3;
+
+/// Sharing mode of an XFRM security association.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub enum XfrmPolicyShare {
+    /// Share one SA among all users.
+    #[default]
+    Any,
+    /// Share one SA per session.
+    Session,
+    /// Share one SA per user.
+    User,
+    /// Use a unique SA for each policy.
+    Unique,
+    /// A sharing mode unknown to this crate.
+    Other(u8),
+}
+
+impl From<u8> for XfrmPolicyShare {
+    fn from(value: u8) -> Self {
+        match value {
+            XFRM_SHARE_ANY => Self::Any,
+            XFRM_SHARE_SESSION => Self::Session,
+            XFRM_SHARE_USER => Self::User,
+            XFRM_SHARE_UNIQUE => Self::Unique,
+            value => Self::Other(value),
+        }
+    }
+}
+
+impl From<XfrmPolicyShare> for u8 {
+    fn from(value: XfrmPolicyShare) -> Self {
+        match value {
+            XfrmPolicyShare::Any => XFRM_SHARE_ANY,
+            XfrmPolicyShare::Session => XFRM_SHARE_SESSION,
+            XfrmPolicyShare::User => XFRM_SHARE_USER,
+            XfrmPolicyShare::Unique => XFRM_SHARE_UNIQUE,
+            XfrmPolicyShare::Other(value) => value,
+        }
+    }
+}
 
 impl UserPolicyInfo {
     /// Create a policy description from a selector.
@@ -125,13 +222,13 @@ impl UserPolicyInfo {
     }
 
     /// Set the policy direction.
-    pub fn with_direction(mut self, direction: u8) -> Self {
+    pub fn with_direction(mut self, direction: XfrmPolicyDirection) -> Self {
         self.direction = direction;
         self
     }
 
     /// Set the policy action.
-    pub fn with_action(mut self, action: u8) -> Self {
+    pub fn with_action(mut self, action: XfrmPolicyAction) -> Self {
         self.action = action;
         self
     }
@@ -143,7 +240,7 @@ impl UserPolicyInfo {
     }
 
     /// Set the sharing mode.
-    pub fn with_share(mut self, share: u8) -> Self {
+    pub fn with_share(mut self, share: XfrmPolicyShare) -> Self {
         self.share = share;
         self
     }
@@ -193,10 +290,10 @@ impl UserPolicyInfo {
             lifetime_cur,
             priority: raw.priority,
             index: raw.index,
-            direction: raw.direction,
-            action: raw.action,
+            direction: XfrmPolicyDirection::from(raw.direction),
+            action: XfrmPolicyAction::from(raw.action),
             flags: XfrmPolicyFlags::from_bits_retain(raw.flags),
-            share: raw.share,
+            share: XfrmPolicyShare::from(raw.share),
         })
     }
 }
@@ -220,10 +317,10 @@ impl From<&UserPolicyInfo> for UserPolicyInfoBuffer {
             lifetime_cur,
             priority: value.priority,
             index: value.index,
-            direction: value.direction,
-            action: value.action,
+            direction: value.direction.into(),
+            action: value.action.into(),
             flags: value.flags.bits(),
-            share: value.share,
+            share: value.share.into(),
             padding: [0; 4],
         }
     }

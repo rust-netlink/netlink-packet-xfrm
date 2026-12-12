@@ -8,8 +8,8 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserPolicyType {
-    /// Policy type, one of the `XFRM_POLICY_TYPE_*` constants.
-    pub ptype: u8,
+    /// Policy type.
+    pub ptype: XfrmPolicyType,
     /// Reserved field.
     pub reserved1: u16,
     /// Reserved field.
@@ -36,14 +36,46 @@ pub(crate) struct UserPolicyTypeBuffer {
     padding2: [u8; 1],
 }
 
-/// Main policy type.
-pub const XFRM_POLICY_TYPE_MAIN: u8 = 0;
-/// Sub-policy type.
-pub const XFRM_POLICY_TYPE_SUB: u8 = 1;
-/// Maximum valid policy type plus one.
-pub const XFRM_POLICY_TYPE_MAX: u8 = 2;
-/// Wildcard policy type.
-pub const XFRM_POLICY_TYPE_ANY: u8 = 255;
+const XFRM_POLICY_TYPE_MAIN: u8 = 0;
+const XFRM_POLICY_TYPE_SUB: u8 = 1;
+const XFRM_POLICY_TYPE_ANY: u8 = 255;
+
+/// Type of an XFRM policy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
+pub enum XfrmPolicyType {
+    /// Main policy type.
+    #[default]
+    Main,
+    /// Sub-policy type.
+    Sub,
+    /// Wildcard policy type.
+    Any,
+    /// A policy type unknown to this crate.
+    Other(u8),
+}
+
+impl From<u8> for XfrmPolicyType {
+    fn from(value: u8) -> Self {
+        match value {
+            XFRM_POLICY_TYPE_MAIN => Self::Main,
+            XFRM_POLICY_TYPE_SUB => Self::Sub,
+            XFRM_POLICY_TYPE_ANY => Self::Any,
+            value => Self::Other(value),
+        }
+    }
+}
+
+impl From<XfrmPolicyType> for u8 {
+    fn from(value: XfrmPolicyType) -> Self {
+        match value {
+            XfrmPolicyType::Main => XFRM_POLICY_TYPE_MAIN,
+            XfrmPolicyType::Sub => XFRM_POLICY_TYPE_SUB,
+            XfrmPolicyType::Any => XFRM_POLICY_TYPE_ANY,
+            XfrmPolicyType::Other(value) => value,
+        }
+    }
+}
 
 impl UserPolicyType {
     /// Parse a policy type from its netlink payload.
@@ -56,7 +88,7 @@ impl UserPolicyType {
                 )
             })?;
         Ok(Self {
-            ptype: raw.ptype,
+            ptype: XfrmPolicyType::from(raw.ptype),
             reserved1: raw.reserved1,
             reserved2: raw.reserved2,
         })
@@ -66,7 +98,7 @@ impl UserPolicyType {
 impl From<&UserPolicyType> for UserPolicyTypeBuffer {
     fn from(value: &UserPolicyType) -> Self {
         Self {
-            ptype: value.ptype,
+            ptype: value.ptype.into(),
             padding1: [0; 1],
             reserved1: value.reserved1,
             reserved2: value.reserved2,

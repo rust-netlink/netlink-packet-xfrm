@@ -8,7 +8,8 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    Address, AddressBuffer, Id, IdBuffer, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
+    Address, AddressBuffer, Id, IdBuffer, XfrmMode, XfrmPolicyShare,
+    XFRM_ADDRESS_LEN, XFRM_ID_LEN,
 };
 
 const AF_INET: u16 = libc::AF_INET as u16;
@@ -26,9 +27,9 @@ pub struct UserTemplate {
     /// Replay request ID.
     pub reqid: u32,
     /// XFRM mode.
-    pub mode: u8,
+    pub mode: XfrmMode,
     /// Sharing mode.
-    pub share: u8,
+    pub share: XfrmPolicyShare,
     /// Non-zero if the template is optional.
     pub optional: u8,
     /// Allowed authentication algorithms.
@@ -75,8 +76,8 @@ impl Default for UserTemplate {
             family: 0,
             saddr: Address::default(),
             reqid: 0,
-            mode: 0,
-            share: 0,
+            mode: XfrmMode::Transport,
+            share: XfrmPolicyShare::Any,
             optional: 0,
             aalgos: u32::MAX,
             ealgos: u32::MAX,
@@ -104,8 +105,8 @@ impl UserTemplate {
             family: raw.family,
             saddr,
             reqid: raw.reqid,
-            mode: raw.mode,
-            share: raw.share,
+            mode: XfrmMode::from(raw.mode),
+            share: XfrmPolicyShare::from(raw.share),
             optional: raw.optional,
             aalgos: raw.aalgos,
             ealgos: raw.ealgos,
@@ -126,8 +127,8 @@ impl From<&UserTemplate> for UserTemplateBuffer {
             padding1: [0; 2],
             saddr,
             reqid: value.reqid,
-            mode: value.mode,
-            share: value.share,
+            mode: value.mode.into(),
+            share: value.share.into(),
             optional: value.optional,
             padding2: [0; 1],
             aalgos: value.aalgos,
@@ -183,13 +184,8 @@ impl UserTemplate {
         self.id.proto = proto;
     }
 
-    /// Sets the transform mode. Should be one of:
-    ///   XFRM_MODE_TRANSPORT (0)
-    ///   XFRM_MODE_TUNNEL (1)
-    ///   XFRM_MODE_ROUTEOPTIMIZATION (2)
-    ///   XFRM_MODE_IN_TRIGGER (3)
-    ///   XFRM_MODE_BEET (4)
-    pub fn mode(&mut self, mode: u8) {
+    /// Sets the transform mode.
+    pub fn mode(&mut self, mode: XfrmMode) {
         self.mode = mode;
     }
 

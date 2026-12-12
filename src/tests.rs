@@ -9,11 +9,13 @@ use netlink_packet_core::*;
 
 use crate::{
     Address, Alg, AlgAead, AlgAuth, AlgName, EncapTmpl, Id, OpaqueMessage,
-    SecurityCtx, Selector, UserMapping, UserOffloadDev, UserPolicyInfo,
-    UserSaInfo, XfrmAttribute, XfrmMessage, XfrmMessageType,
-    XfrmMulticastGroup, XfrmOffloadFlags, XfrmPolicyFlags, XfrmSaExtraFlags,
-    XfrmStateFlags, XFRM_MODE_TUNNEL, XFRM_POLICY_ALLOW, XFRM_POLICY_OUT,
-    XFRM_SHARE_ANY,
+    SecurityCtx, Selector, UserMapping, UserOffloadDev, UserPolicyDefault,
+    UserPolicyId, UserPolicyInfo, UserPolicyType, UserSaInfo, UserTemplate,
+    XfrmAttribute, XfrmEncapType, XfrmMessage, XfrmMessageType, XfrmMode,
+    XfrmMulticastGroup, XfrmOffloadFlags, XfrmPolicyAction,
+    XfrmPolicyDirection, XfrmPolicyFlags, XfrmPolicyShare, XfrmPolicyType,
+    XfrmSaDirection, XfrmSaExtraFlags, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi,
+    XfrmStateFlags, XfrmUserPolicyDefaultAction,
 };
 
 pub(crate) const AF_INET: u16 = libc::AF_INET as u16;
@@ -72,6 +74,114 @@ fn test_xfrm_flags_preserve_unknown_bits() {
     let extra_flags = XfrmSaExtraFlags::DontEncapDscp
         | XfrmSaExtraFlags::from_bits_retain(0x8000_0000);
     let attr = XfrmAttribute::ExtraFlags(extra_flags);
+    let mut raw = Vec::new();
+    attr.emit(&mut raw).unwrap();
+    let parsed = XfrmAttribute::parse(&NlaBuffer::new(&raw).unwrap()).unwrap();
+    assert_eq!(parsed, attr);
+}
+
+#[test]
+fn test_xfrm_wire_enums_preserve_unknown_values() {
+    assert_eq!(u8::from(XfrmMode::Transport), 0);
+    assert_eq!(u8::from(XfrmMode::Iptfs), 5);
+    assert_eq!(XfrmMode::from(0xfe), XfrmMode::Other(0xfe));
+    assert_eq!(u8::from(XfrmMode::Other(0xfe)), 0xfe);
+
+    assert_eq!(u8::from(XfrmPolicyDirection::Out), 1);
+    assert_eq!(
+        XfrmPolicyDirection::from(0xfd),
+        XfrmPolicyDirection::Other(0xfd)
+    );
+    assert_eq!(u8::from(XfrmPolicyAction::Block), 1);
+    assert_eq!(XfrmPolicyAction::from(0xfc), XfrmPolicyAction::Other(0xfc));
+    assert_eq!(u8::from(XfrmPolicyShare::Unique), 3);
+    assert_eq!(XfrmPolicyShare::from(0xfb), XfrmPolicyShare::Other(0xfb));
+    assert_eq!(u8::from(XfrmPolicyType::Any), 255);
+    assert_eq!(XfrmPolicyType::from(0xfa), XfrmPolicyType::Other(0xfa));
+    assert_eq!(
+        XfrmUserPolicyDefaultAction::from(0xf9),
+        XfrmUserPolicyDefaultAction::Other(0xf9)
+    );
+    assert_eq!(u8::from(XfrmSaDirection::Outbound), 2);
+    assert_eq!(XfrmSaDirection::from(0xf8), XfrmSaDirection::Other(0xf8));
+    assert_eq!(u16::from(XfrmEncapType::TcpEspInTcp), 7);
+    assert_eq!(XfrmEncapType::from(0xfffe), XfrmEncapType::Other(0xfffe));
+    assert_eq!(u8::from(XfrmSecurityCtxDoi::Lsm), 1);
+    assert_eq!(
+        XfrmSecurityCtxDoi::from(0xf7),
+        XfrmSecurityCtxDoi::Other(0xf7)
+    );
+    assert_eq!(u8::from(XfrmSecurityCtxAlg::Selinux), 1);
+    assert_eq!(
+        XfrmSecurityCtxAlg::from(0xf6),
+        XfrmSecurityCtxAlg::Other(0xf6)
+    );
+
+    let sa = UserSaInfo::default().with_mode(XfrmMode::Other(0xfe));
+    let mut raw = Vec::new();
+    sa.emit(&mut raw).unwrap();
+    assert_eq!(UserSaInfo::parse(&raw).unwrap(), sa);
+
+    let policy = UserPolicyInfo::new(Selector::default())
+        .with_direction(XfrmPolicyDirection::Other(0xfd))
+        .with_action(XfrmPolicyAction::Other(0xfc))
+        .with_share(XfrmPolicyShare::Other(0xfb));
+    let mut raw = Vec::new();
+    policy.emit(&mut raw).unwrap();
+    assert_eq!(UserPolicyInfo::parse(&raw).unwrap(), policy);
+
+    let policy_id = UserPolicyId {
+        direction: XfrmPolicyDirection::Other(0xfa),
+        ..Default::default()
+    };
+    let mut raw = Vec::new();
+    policy_id.emit(&mut raw).unwrap();
+    assert_eq!(UserPolicyId::parse(&raw).unwrap(), policy_id);
+
+    let policy_type = UserPolicyType {
+        ptype: XfrmPolicyType::Other(0xf9),
+        ..Default::default()
+    };
+    let mut raw = Vec::new();
+    policy_type.emit(&mut raw).unwrap();
+    assert_eq!(UserPolicyType::parse(&raw).unwrap(), policy_type);
+
+    let policy_default = UserPolicyDefault {
+        input: XfrmUserPolicyDefaultAction::Other(0xf8),
+        forward: XfrmUserPolicyDefaultAction::Other(0xf7),
+        output: XfrmUserPolicyDefaultAction::Other(0xf6),
+    };
+    let mut raw = Vec::new();
+    policy_default.emit(&mut raw).unwrap();
+    assert_eq!(UserPolicyDefault::parse(&raw).unwrap(), policy_default);
+
+    let encap = EncapTmpl {
+        encap_type: XfrmEncapType::Other(0xfffe),
+        ..Default::default()
+    };
+    let mut raw = Vec::new();
+    encap.emit(&mut raw).unwrap();
+    assert_eq!(EncapTmpl::parse(&raw).unwrap(), encap);
+
+    let ctx = SecurityCtx {
+        ctx_alg: XfrmSecurityCtxAlg::Other(0xf5),
+        ctx_doi: XfrmSecurityCtxDoi::Other(0xf4),
+        ..Default::default()
+    };
+    let mut raw = Vec::new();
+    ctx.emit(&mut raw).unwrap();
+    assert_eq!(SecurityCtx::parse(&raw).unwrap(), ctx);
+
+    let template = UserTemplate {
+        mode: XfrmMode::Other(0xf3),
+        share: XfrmPolicyShare::Other(0xf2),
+        ..Default::default()
+    };
+    let mut raw = Vec::new();
+    template.emit(&mut raw).unwrap();
+    assert_eq!(UserTemplate::parse(&raw).unwrap(), template);
+
+    let attr = XfrmAttribute::SaDir(XfrmSaDirection::Other(0xf1));
     let mut raw = Vec::new();
     attr.emit(&mut raw).unwrap();
     let parsed = XfrmAttribute::parse(&NlaBuffer::new(&raw).unwrap()).unwrap();
@@ -742,7 +852,7 @@ fn test_selector_and_info_constructors() {
         .unwrap()
         .with_spi(0x1234)
         .with_proto(IPPROTO_ESP)
-        .with_mode(XFRM_MODE_TUNNEL)
+        .with_mode(XfrmMode::Tunnel)
         .with_reqid(7)
         .with_seq(9)
         .with_replay_window(32)
@@ -751,7 +861,7 @@ fn test_selector_and_info_constructors() {
     assert_eq!(sa.family, AF_INET);
     assert_eq!(sa.id.spi, 0x1234);
     assert_eq!(sa.id.proto, IPPROTO_ESP);
-    assert_eq!(sa.mode, XFRM_MODE_TUNNEL);
+    assert_eq!(sa.mode, XfrmMode::Tunnel);
     assert_eq!(sa.reqid, 7);
     assert_eq!(sa.selector, selector);
     assert!(UserSaInfo::new(
@@ -761,14 +871,14 @@ fn test_selector_and_info_constructors() {
     .is_err());
 
     let policy = UserPolicyInfo::new(selector)
-        .with_direction(XFRM_POLICY_OUT)
-        .with_action(XFRM_POLICY_ALLOW)
+        .with_direction(XfrmPolicyDirection::Out)
+        .with_action(XfrmPolicyAction::Allow)
         .with_priority(100)
         .with_index(1)
-        .with_share(XFRM_SHARE_ANY);
+        .with_share(XfrmPolicyShare::Any);
     assert_eq!(policy.selector, selector);
-    assert_eq!(policy.direction, XFRM_POLICY_OUT);
-    assert_eq!(policy.action, XFRM_POLICY_ALLOW);
+    assert_eq!(policy.direction, XfrmPolicyDirection::Out);
+    assert_eq!(policy.action, XfrmPolicyAction::Allow);
     assert_eq!(policy.priority, 100);
     assert_eq!(policy.index, 1);
 }

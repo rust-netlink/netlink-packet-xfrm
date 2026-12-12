@@ -7,7 +7,7 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
+use crate::{Address, AddressBuffer, XfrmMode, XFRM_ADDRESS_LEN};
 /// An `XFRMA_MIGRATE` migration attribute.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
@@ -23,7 +23,7 @@ pub struct UserMigrate {
     /// IPsec protocol.
     pub proto: u8,
     /// XFRM mode.
-    pub mode: u8,
+    pub mode: XfrmMode,
     /// Reserved field.
     pub reserved: u16,
     /// Replay request ID.
@@ -83,7 +83,7 @@ impl UserMigrate {
             new_daddr,
             new_saddr,
             proto: raw.proto,
-            mode: raw.mode,
+            mode: XfrmMode::from(raw.mode),
             reserved: raw.reserved,
             reqid: raw.reqid,
             old_family: raw.old_family,
@@ -112,7 +112,7 @@ impl From<&UserMigrate> for UserMigrateBuffer {
             new_daddr,
             new_saddr,
             proto: value.proto,
-            mode: value.mode,
+            mode: value.mode.into(),
             reserved: value.reserved,
             reqid: value.reqid,
             old_family: value.old_family,

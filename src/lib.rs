@@ -82,11 +82,9 @@ pub use self::{
     nlas::{
         AddressFilter, Alg, AlgAead, AlgAuth, AlgName, EncapTmpl, Mark, Replay,
         ReplayEsn, SecurityCtx, UserKmAddress, UserMigrate, UserOffloadDev,
-        UserTemplate, XfrmAttribute, XfrmOffloadFlags, XfrmSaExtraFlags,
-        TCP_ENCAP_ESPINTCP, UDP_ENCAP_ESPINUDP, UDP_ENCAP_ESPINUDP_NON_IKE,
+        UserTemplate, XfrmAttribute, XfrmEncapType, XfrmOffloadFlags,
+        XfrmSaExtraFlags, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi,
         XFRM_ALG_AEAD_NAME_LEN, XFRM_ALG_AUTH_NAME_LEN, XFRM_ALG_NAME_LEN,
-        XFRM_SC_ALG_RESERVED, XFRM_SC_ALG_SELINUX, XFRM_SC_DOI_LSM,
-        XFRM_SC_DOI_RESERVED,
     },
     policy::{
         DefaultMessage, GetSpdInfoMessage, NewSpdInfoMessage,
@@ -110,28 +108,16 @@ pub use self::{
     user_mapping::UserMapping,
     user_migrate_state::{UserMigrateState, XfrmMigrateStateFlags},
     user_polexpire::UserPolicyExpire,
-    user_policy_default::{
-        UserPolicyDefault, XFRM_USERPOLICY_ACCEPT, XFRM_USERPOLICY_BLOCK,
-        XFRM_USERPOLICY_UNSPEC,
-    },
+    user_policy_default::{UserPolicyDefault, XfrmUserPolicyDefaultAction},
     user_policy_id::UserPolicyId,
     user_policy_info::{
-        UserPolicyInfo, XfrmPolicyFlags, XFRM_POLICY_ALLOW, XFRM_POLICY_BLOCK,
-        XFRM_POLICY_FWD, XFRM_POLICY_IN, XFRM_POLICY_MASK, XFRM_POLICY_MAX,
-        XFRM_POLICY_OUT, XFRM_SHARE_ANY, XFRM_SHARE_SESSION, XFRM_SHARE_UNIQUE,
-        XFRM_SHARE_USER,
+        UserPolicyInfo, XfrmPolicyAction, XfrmPolicyDirection, XfrmPolicyFlags,
+        XfrmPolicyShare,
     },
-    user_policy_type::{
-        UserPolicyType, XFRM_POLICY_TYPE_ANY, XFRM_POLICY_TYPE_MAIN,
-        XFRM_POLICY_TYPE_MAX, XFRM_POLICY_TYPE_SUB,
-    },
+    user_policy_type::{UserPolicyType, XfrmPolicyType},
     user_report::UserReport,
     user_sa_id::UserSaId,
-    user_sa_info::{
-        UserSaInfo, XfrmStateFlags, XFRM_MODE_BEET, XFRM_MODE_IN_TRIGGER,
-        XFRM_MODE_IPTFS, XFRM_MODE_MAX, XFRM_MODE_ROUTEOPTIMIZATION,
-        XFRM_MODE_TRANSPORT, XFRM_MODE_TUNNEL, XFRM_SA_DIR_IN, XFRM_SA_DIR_OUT,
-    },
+    user_sa_info::{UserSaInfo, XfrmMode, XfrmSaDirection, XfrmStateFlags},
     user_spi_info::UserSpiInfo,
 };
 pub(crate) use self::{

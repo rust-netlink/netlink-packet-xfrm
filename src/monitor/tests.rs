@@ -174,8 +174,8 @@ fn test_xfrm_acquire() {
     assert_eq!(msg.acquire.selector.proto, IPPROTO_UDP);
     assert_eq!(msg.acquire.selector.sport, 41485);
     assert_eq!(msg.acquire.selector.dport, 1025);
-    assert_eq!(msg.acquire.policy.direction, XFRM_POLICY_OUT);
-    assert_eq!(msg.acquire.policy.action, XFRM_POLICY_ALLOW);
+    assert_eq!(msg.acquire.policy.direction, XfrmPolicyDirection::Out);
+    assert_eq!(msg.acquire.policy.action, XfrmPolicyAction::Allow);
     assert!(msg.nlas.iter().any(
         |nla| matches!(nla, XfrmAttribute::Template(templates) if templates.len() == 1)
     ));
@@ -423,7 +423,7 @@ fn test_xfrm_migrate() {
         panic!("expected MIGRATE");
     };
     assert_eq!(msg.user_policy_id.index, 0);
-    assert_eq!(msg.user_policy_id.direction, XFRM_POLICY_OUT);
+    assert_eq!(msg.user_policy_id.direction, XfrmPolicyDirection::Out);
     assert_eq!(msg.user_policy_id.selector.family, AF_INET);
     assert_eq!(
         msg.user_policy_id.selector.saddr.to_ipv4(),
@@ -444,7 +444,7 @@ fn test_xfrm_migrate() {
                 && migrate.new_daddr.to_ipv4()
                     == Ipv4Addr::new(10, 23, 0, 4)
                 && migrate.proto == IPPROTO_ESP
-                && migrate.mode == XFRM_MODE_TRANSPORT
+                && migrate.mode == XfrmMode::Transport
                 && migrate.reqid == 1
                 && migrate.old_family == AF_INET
                 && migrate.new_family == AF_INET
@@ -459,7 +459,7 @@ fn test_xfrm_migrate() {
     assert!(msg.nlas.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::PolicyType(ptype)
-            if ptype.ptype == XFRM_POLICY_TYPE_MAIN
+            if ptype.ptype == XfrmPolicyType::Main
     )));
 
     let mut buf = Vec::new();
