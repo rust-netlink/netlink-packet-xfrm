@@ -2,9 +2,6 @@
 
 ## Real packet tests
 
-- Capture a real kernel-generated `XFRM_MSG_ACQUIRE` event with nlmon and
-  document the capture command. The current `test_xfrm_acquire` fixture has no
-  capture notes.
 - Capture a real `XFRM_MSG_REPORT` event. The current test uses a locally
   emitted packet.
 - Capture a real `XFRM_MSG_MAPPING` event from a NAT-T mapping change. This
