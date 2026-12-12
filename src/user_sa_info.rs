@@ -22,6 +22,8 @@ pub const XFRM_MODE_TUNNEL: u8 = 1;
 pub const XFRM_MODE_ROUTEOPTIMIZATION: u8 = 2;
 pub const XFRM_MODE_IN_TRIGGER: u8 = 3;
 pub const XFRM_MODE_BEET: u8 = 4;
+pub const XFRM_MODE_IPTFS: u8 = 5;
+pub const XFRM_MODE_MAX: u8 = 6;
 
 pub const XFRM_STATE_NOECN: u8 = 1;
 pub const XFRM_STATE_DECAP_DSCP: u8 = 2;
@@ -31,6 +33,9 @@ pub const XFRM_STATE_ICMP: u8 = 16;
 pub const XFRM_STATE_AF_UNSPEC: u8 = 32;
 pub const XFRM_STATE_ALIGN4: u8 = 64;
 pub const XFRM_STATE_ESN: u8 = 128;
+
+pub const XFRM_SA_DIR_IN: u8 = 1;
+pub const XFRM_SA_DIR_OUT: u8 = 2;
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserSaInfo {
