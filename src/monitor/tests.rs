@@ -207,7 +207,14 @@ fn test_xfrm_get_async_event() {
             proto: IPPROTO_ESP,
         },
         saddr: Address::from_ipv4(&Ipv4Addr::from_str("10.10.10.1").unwrap()),
-        flags: 255,
+        flags: XfrmAsyncEventFlags::ReplayThreshold
+            | XfrmAsyncEventFlags::ReplayValue
+            | XfrmAsyncEventFlags::LifetimeValue
+            | XfrmAsyncEventFlags::ExpiryTimerThreshold
+            | XfrmAsyncEventFlags::ReplayUpdate
+            | XfrmAsyncEventFlags::TimerExpiry
+            | XfrmAsyncEventFlags::PolicyUpdate
+            | XfrmAsyncEventFlags::from_bits_retain(0x80),
         reqid: 0,
     });
 

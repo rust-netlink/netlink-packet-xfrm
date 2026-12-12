@@ -67,10 +67,7 @@ mod user_spi_info;
 
 pub use self::{
     address::Address,
-    async_event_id::{
-        AsyncEventId, XFRM_AE_CE, XFRM_AE_CR, XFRM_AE_CU, XFRM_AE_ETHR,
-        XFRM_AE_LVAL, XFRM_AE_RTHR, XFRM_AE_RVAL, XFRM_AE_UNSPEC,
-    },
+    async_event_id::{AsyncEventId, XfrmAsyncEventFlags},
     get_dump::GetDumpMessage,
     id::Id,
     lifetime::{Lifetime, LifetimeConfig, XFRM_INF},

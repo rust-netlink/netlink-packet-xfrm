@@ -2,6 +2,7 @@
 
 use std::mem::size_of;
 
+use bitflags::bitflags;
 use netlink_packet_core::{
     append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
 };
@@ -19,8 +20,8 @@ pub struct AsyncEventId {
     pub sa_id: UserSaId,
     /// Source address.
     pub saddr: Address,
-    /// Async event flags, a combination of the `XFRM_AE_*` constants.
-    pub flags: u32,
+    /// Async event flags.
+    pub flags: XfrmAsyncEventFlags,
     /// Replay request ID.
     pub reqid: u32,
 }
@@ -44,22 +45,31 @@ pub(crate) struct AsyncEventIdBuffer {
     reqid: u32,
 }
 
-/// No async event flag.
-pub const XFRM_AE_UNSPEC: u32 = 0;
-/// Replay threshold event.
-pub const XFRM_AE_RTHR: u32 = 1;
-/// Replay value event.
-pub const XFRM_AE_RVAL: u32 = 2;
-/// Life value event.
-pub const XFRM_AE_LVAL: u32 = 4;
-/// Event timer threshold event.
-pub const XFRM_AE_ETHR: u32 = 8;
-/// Replay counter event.
-pub const XFRM_AE_CR: u32 = 16;
-/// Counter event.
-pub const XFRM_AE_CE: u32 = 32;
-/// Counter update event.
-pub const XFRM_AE_CU: u32 = 64;
+bitflags! {
+    /// Flags describing an asynchronous XFRM event.
+    ///
+    /// This corresponds to the kernel's `XFRM_AE_*` flags. Unknown flags are
+    /// preserved when parsing.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+    #[non_exhaustive]
+    pub struct XfrmAsyncEventFlags: u32 {
+        /// Replay threshold event (`XFRM_AE_RTHR`).
+        const ReplayThreshold = 1;
+        /// Replay value event (`XFRM_AE_RVAL`).
+        const ReplayValue = 2;
+        /// Lifetime value event (`XFRM_AE_LVAL`).
+        const LifetimeValue = 4;
+        /// Expiry timer threshold event (`XFRM_AE_ETHR`).
+        const ExpiryTimerThreshold = 8;
+        /// Replay update event (`XFRM_AE_CR`).
+        const ReplayUpdate = 16;
+        /// Timer expiry event (`XFRM_AE_CE`).
+        const TimerExpiry = 32;
+        /// Policy update event (`XFRM_AE_CU`).
+        const PolicyUpdate = 64;
+        const _ = !0;
+    }
+}
 
 impl AsyncEventId {
     /// Parse an async event identity from its netlink payload.
@@ -78,7 +88,7 @@ impl AsyncEventId {
         Ok(Self {
             sa_id,
             saddr,
-            flags: raw.flags,
+            flags: XfrmAsyncEventFlags::from_bits_retain(raw.flags),
             reqid: raw.reqid,
         })
     }
@@ -93,7 +103,7 @@ impl From<&AsyncEventId> for AsyncEventIdBuffer {
         Self {
             sa_id,
             saddr,
-            flags: value.flags,
+            flags: value.flags.bits(),
             reqid: value.reqid,
         }
     }
