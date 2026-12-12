@@ -3,13 +3,12 @@
 mod sad_info;
 
 use netlink_packet_core::{
-    append_bytes, append_u32, parse_u32, DecodeError, DefaultNla, Emitable,
-    EncodeError, ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
+    append_u32, parse_u32, DecodeError, DefaultNla, Emitable, EncodeError,
+    ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
 };
 
 pub use self::sad_info::SadHInfo;
 
-const XFRMA_SAD_UNSPEC: u16 = 0;
 const XFRMA_SAD_CNT: u16 = 1;
 const XFRMA_SAD_HINFO: u16 = 2;
 
@@ -29,8 +28,6 @@ impl Parseable<[u8]> for VecSadInfoAttrs {
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
 pub enum SadInfoAttrs {
-    /// `XFRMA_SAD_UNSPEC`.
-    Unspec(Vec<u8>),
     /// `XFRMA_SAD_CNT`.
     SadCount(u32),
     /// `XFRMA_SAD_HINFO`.
@@ -44,7 +41,6 @@ impl Nla for SadInfoAttrs {
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
         use self::SadInfoAttrs::*;
         match *self {
-            Unspec(ref bytes) => append_bytes(out, bytes.as_slice()),
             SadCount(ref value) => append_u32(out, *value),
             SadHInfo(ref v) => v.emit(out)?,
             Other(ref attr) => return attr.emit_value(out),
@@ -56,7 +52,6 @@ impl Nla for SadInfoAttrs {
     fn kind(&self) -> u16 {
         use self::SadInfoAttrs::*;
         match *self {
-            Unspec(_) => XFRMA_SAD_UNSPEC,
             SadCount(_) => XFRMA_SAD_CNT,
             SadHInfo(_) => XFRMA_SAD_HINFO,
             Other(ref nla) => nla.kind(),
@@ -69,7 +64,6 @@ impl<'a> Parseable<NlaBuffer<'a>> for SadInfoAttrs {
         use self::SadInfoAttrs::*;
         let payload = buf.value();
         Ok(match buf.kind() {
-            XFRMA_SAD_UNSPEC => Unspec(payload.to_vec()),
             XFRMA_SAD_CNT => SadCount(
                 parse_u32(payload).context("invalid XFRMA_SAD_CNT value")?,
             ),

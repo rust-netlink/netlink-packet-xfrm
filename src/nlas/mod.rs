@@ -48,7 +48,6 @@ pub use self::{
 };
 use crate::{Address, Lifetime, UserPolicyInfo, UserPolicyType, UserSaInfo};
 
-const XFRMA_UNSPEC: u16 = 0;
 const XFRMA_ALG_AUTH: u16 = 1;
 const XFRMA_ALG_CRYPT: u16 = 2;
 const XFRMA_ALG_COMP: u16 = 3;
@@ -197,8 +196,6 @@ pub enum XfrmAttribute {
     Template(Vec<UserTemplate>),
     /// `XFRMA_TFCPAD`.
     TfcPadding(u32),
-    /// `XFRMA_UNSPEC`.
-    Unspec(Vec<u8>),
     /// An attribute that is unknown to this crate.
     Other(DefaultNla),
 }
@@ -253,8 +250,6 @@ impl Nla for XfrmAttribute {
                 }
             }
             TfcPadding(ref v) => append_u32(out, *v),
-            Unspec(ref bytes) => append_bytes(out, bytes.as_slice()),
-
             Other(ref attr) => return attr.emit_value(out),
         }
         Ok(())
@@ -305,7 +300,6 @@ impl Nla for XfrmAttribute {
             SrcAddr(_) => XFRMA_SRCADDR,
             Template(_) => XFRMA_TMPL,
             TfcPadding(_) => XFRMA_TFCPAD,
-            Unspec(_) => XFRMA_UNSPEC,
 
             Other(ref nla) => nla.kind(),
         }
@@ -468,7 +462,6 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
             XFRMA_TFCPAD => {
                 TfcPadding(parse_u32(payload).context("invalid XFRMA_TFCPAD")?)
             }
-            XFRMA_UNSPEC => Unspec(payload.to_vec()),
 
             kind => Other(
                 DefaultNla::parse(buf)
