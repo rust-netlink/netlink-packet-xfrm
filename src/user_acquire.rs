@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -87,20 +87,23 @@ impl XfrmUserAcquire {
     }
 }
 
-impl From<&XfrmUserAcquire> for UserAcquireBuffer {
-    fn from(value: &XfrmUserAcquire) -> Self {
+impl TryFrom<&XfrmUserAcquire> for UserAcquireBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserAcquire) -> Result<Self, Self::Error> {
         let mut id = [0u8; XFRM_ID_LEN];
-        id.copy_from_slice(IdBuffer::from(&value.id).as_bytes());
+        id.copy_from_slice(IdBuffer::try_from(&value.id)?.as_bytes());
         let mut saddr = [0u8; XFRM_ADDRESS_LEN];
         saddr.copy_from_slice(AddressBuffer::from(&value.saddr).as_bytes());
         let mut selector = [0u8; XFRM_SELECTOR_LEN];
-        selector
-            .copy_from_slice(SelectorBuffer::from(&value.selector).as_bytes());
+        selector.copy_from_slice(
+            SelectorBuffer::try_from(&value.selector)?.as_bytes(),
+        );
         let mut policy = [0u8; XFRM_USER_POLICY_INFO_LEN];
         policy.copy_from_slice(
-            UserPolicyInfoBuffer::from(&value.policy).as_bytes(),
+            UserPolicyInfoBuffer::try_from(&value.policy)?.as_bytes(),
         );
-        Self {
+        Ok(Self {
             id,
             saddr,
             selector,
@@ -109,13 +112,13 @@ impl From<&XfrmUserAcquire> for UserAcquireBuffer {
             ealgos: value.ealgos,
             calgos: value.calgos,
             seq: value.seq,
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserAcquire {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserAcquireBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserAcquireBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }

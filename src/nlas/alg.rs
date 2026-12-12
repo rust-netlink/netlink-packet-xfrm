@@ -3,8 +3,8 @@
 use std::{fmt, mem::size_of, str::FromStr};
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, DecodeErrorKind, Emitable, EncodeError,
-    EncodeErrorKind,
+    append_bytes, DecodeError, DecodeErrorKind, EmitWriter, Emitable,
+    EncodeError, EncodeErrorKind,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -189,7 +189,7 @@ impl From<&XfrmAlg> for AlgBuffer {
 }
 
 impl Emitable for XfrmAlg {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let expected_key_len = (self.alg_key_len as usize).div_ceil(8);
         if self.alg_key.len() != expected_key_len {
             return Err(EncodeError::new(

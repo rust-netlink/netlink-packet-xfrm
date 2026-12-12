@@ -4,13 +4,13 @@ use std::{mem::size_of, net::IpAddr};
 
 use bitflags::bitflags;
 use netlink_packet_core::{
-    append_bytes, DecodeError, DecodeErrorKind, Emitable, EncodeError,
-    ErrorContext,
+    append_bytes, DecodeError, DecodeErrorKind, EmitWriter, Emitable,
+    EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    AddressBuffer, IdBuffer, LifetimeBuffer, LifetimeConfigBuffer,
+    AddressBuffer, IdBuffer, IpProtocol, LifetimeBuffer, LifetimeConfigBuffer,
     SelectorBuffer, StatsBuffer, XfrmAddress, XfrmId, XfrmLifetime,
     XfrmLifetimeConfig, XfrmSelector, XfrmStats, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
     XFRM_LIFETIME_CONFIG_LEN, XFRM_LIFETIME_LEN, XFRM_SELECTOR_LEN,
@@ -249,13 +249,16 @@ impl XfrmUserSaInfo {
     }
 }
 
-impl From<&XfrmUserSaInfo> for UserSaInfoBuffer {
-    fn from(value: &XfrmUserSaInfo) -> Self {
+impl TryFrom<&XfrmUserSaInfo> for UserSaInfoBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserSaInfo) -> Result<Self, Self::Error> {
         let mut selector = [0u8; XFRM_SELECTOR_LEN];
-        selector
-            .copy_from_slice(SelectorBuffer::from(&value.selector).as_bytes());
+        selector.copy_from_slice(
+            SelectorBuffer::try_from(&value.selector)?.as_bytes(),
+        );
         let mut id = [0u8; XFRM_ID_LEN];
-        id.copy_from_slice(IdBuffer::from(&value.id).as_bytes());
+        id.copy_from_slice(IdBuffer::try_from(&value.id)?.as_bytes());
         let mut saddr = [0u8; XFRM_ADDRESS_LEN];
         saddr.copy_from_slice(AddressBuffer::from(&value.saddr).as_bytes());
         let mut lifetime_cfg = [0u8; XFRM_LIFETIME_CONFIG_LEN];
@@ -268,7 +271,7 @@ impl From<&XfrmUserSaInfo> for UserSaInfoBuffer {
         );
         let mut stats = [0u8; XFRM_STATS_LEN];
         stats.copy_from_slice(StatsBuffer::from(&value.stats).as_bytes());
-        Self {
+        Ok(Self {
             selector,
             id,
             saddr,
@@ -282,13 +285,13 @@ impl From<&XfrmUserSaInfo> for UserSaInfoBuffer {
             replay_window: value.replay_window,
             flags: value.flags.bits(),
             padding: [0; 7],
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserSaInfo {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserSaInfoBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserSaInfoBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }
@@ -327,7 +330,7 @@ impl XfrmUserSaInfo {
     }
 
     /// Set the IPsec protocol.
-    pub fn with_proto(mut self, proto: u8) -> Self {
+    pub fn with_proto(mut self, proto: IpProtocol) -> Self {
         self.id.proto = proto;
         self
     }

@@ -3,13 +3,13 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{UserSaInfoBuffer, XfrmUserSaInfo, XFRM_USER_SA_INFO_LEN};
-
-const IPPROTO_COMP: u8 = libc::IPPROTO_COMP as u8;
+use crate::{
+    IpProtocol, UserSaInfoBuffer, XfrmUserSaInfo, XFRM_USER_SA_INFO_LEN,
+};
 /// The fixed `xfrm_userspi_info` payload of an SPI allocation request.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
@@ -71,21 +71,25 @@ impl XfrmUserSpiInfo {
     }
 }
 
-impl From<&XfrmUserSpiInfo> for UserSpiInfoBuffer {
-    fn from(value: &XfrmUserSpiInfo) -> Self {
+impl TryFrom<&XfrmUserSpiInfo> for UserSpiInfoBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserSpiInfo) -> Result<Self, Self::Error> {
         let mut info = [0u8; XFRM_USER_SA_INFO_LEN];
-        info.copy_from_slice(UserSaInfoBuffer::from(&value.info).as_bytes());
-        Self {
+        info.copy_from_slice(
+            UserSaInfoBuffer::try_from(&value.info)?.as_bytes(),
+        );
+        Ok(Self {
             info,
             min: value.min,
             max: value.max,
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserSpiInfo {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserSpiInfoBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserSpiInfoBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }
@@ -93,17 +97,17 @@ impl Emitable for XfrmUserSpiInfo {
 
 impl XfrmUserSpiInfo {
     /// Set the IPsec protocol and adjust the SPI range for compression.
-    pub fn protocol(&mut self, protocol: u8) {
+    pub fn protocol(&mut self, protocol: IpProtocol) {
         self.info.id.proto = protocol;
-        // IPPROTO_COMP spi is 16-bit
-        if (protocol == IPPROTO_COMP) && (self.max > 0xffff) {
+        // The IPComp SPI is 16-bit.
+        if (protocol == IpProtocol::Comp) && (self.max > 0xffff) {
             self.max = 0xffff;
         }
     }
     /// Set the SPI range.
     pub fn spi_range(&mut self, spi_min: u32, spi_max: u32) {
         self.min = spi_min;
-        if (self.info.id.proto == IPPROTO_COMP) && (spi_max > 0xffff) {
+        if (self.info.id.proto == IpProtocol::Comp) && (spi_max > 0xffff) {
             self.max = 0xffff;
         } else {
             self.max = spi_max;

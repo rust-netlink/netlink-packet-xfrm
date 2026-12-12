@@ -11,18 +11,20 @@
    now named `PolicyDelGetMessage`, `PolicyFlushMessage`,
    `PolicyModifyMessage`, `StateDelGetMessage`, `StateFlushMessage` and
    `StateModifyMessage`.
- - `XfrmMessage::message_type()` and `OpaqueMessage::message_type()` now
-   return the `XfrmMessageType` enum. Use `u16::from()` or
-   `OpaqueMessage::raw_message_type()` for the numeric wire value.
+ - `XfrmMessage::message_type()` now returns the `XfrmMessageType` enum.
+   Use `u16::from()` for the numeric wire value. Unknown message types are
+   stored as `netlink_packet_core::DefaultMessage`, whose `message_type()`
+   returns the raw numeric value.
  - `XFRM_ALG_NAME_LEN`, `XFRM_ALG_AEAD_NAME_LEN` and
    `XFRM_ALG_AUTH_NAME_LEN` are no longer public. Use `XfrmAlgName::LEN` for
    the fixed algorithm-name buffer size.
- - Replace `XfrmMessage::Other((u16, Vec<u8>))` with
-   `XfrmMessage::Other(OpaqueMessage)`. The new type exposes
+ - Replace `XfrmOpaqueMessage` with
+   `netlink_packet_core::DefaultMessage`, which is re-exported from this
+   crate. `XfrmMessage::Other` now stores the shared type, which exposes
    `message_type()` and `payload()`.
  - `XfrmAttribute::Pad()` now carries the raw attribute payload so non-empty PAD
    attributes round-trip.
- - `DefaultMessage` now exposes parsed attributes through `nlas` and
+ - `XfrmDefaultMessage` now exposes parsed attributes through `nlas` and
    has a `new()` constructor. The NLMSG alignment padding after the
    three-byte default policy structure is no longer stored as message data.
  - `ExpireMessage`, `GetAsyncEventMessage`, `StateFlushMessage`,
@@ -42,6 +44,18 @@
    by state and policy dump requests.
  - Change the `alg_name` field of `Alg`, `AlgAead` and `AlgAuth` from a raw
    byte array to `AlgName`.
+ - Use `netlink_packet_core::IpProtocol` for protocol fields and remove the
+   `IPPROTO_*` constants. `IPSEC_PROTO_ANY` remains available as
+   `IpProtocol::Other(255)` so the XFRM wildcard stays distinct from
+   `IpProtocol::Raw`. Public constructors and builders such as
+   `XfrmSelector::with_protocol()` now take `IpProtocol`, and
+   `XfrmAttribute::Proto` carries an `IpProtocol`.
+ - Update to netlink-packet-core 1.0.0-rc3. `Emitable` and `Nla`
+   implementations now write through `EmitWriter`, and nested values are
+   emitted with `emit_nested()`. Attribute type dispatch uses
+   `Nla::kind_bare()`, while unknown attributes keep their raw type word and
+   flag bits. The blanket `NetlinkPayload` conversion in
+   netlink-packet-core replaces the crate-local conversion.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
@@ -55,7 +69,8 @@
  - Parse and emit `XFRMA_SA_DIR`, `XFRMA_SA_PCPU` and
    `XFRMA_NAT_KEEPALIVE_INTERVAL`.
  - Add newer XFRM mode, policy, SA direction and offload constants.
- - Add `OpaqueMessage` for unknown XFRM message types.
+ - Preserve unknown XFRM message types with the shared
+   `netlink_packet_core::DefaultMessage`.
  - Add `is_*` helper methods for every `XfrmMessage` variant.
  - Add `Alg::new`, `AlgAead::new`, `AlgAuth::new`, `Selector::new`,
    `UserSaInfo::new` and `UserPolicyInfo::new` constructors, plus builder

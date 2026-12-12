@@ -3,51 +3,24 @@
 use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, DecodeErrorKind, Emitable, EncodeError,
-    ErrorContext,
+    append_bytes, DecodeError, DecodeErrorKind, EmitWriter, Emitable,
+    EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{XfrmAddress, XFRM_ADDRESS_LEN};
+use crate::{
+    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress, XFRM_ADDRESS_LEN,
+};
 
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
-
-/// IP protocol number for ICMP.
-pub const IPPROTO_ICMP: u8 = libc::IPPROTO_ICMP as u8;
-/// IP protocol number for TCP.
-pub const IPPROTO_TCP: u8 = libc::IPPROTO_TCP as u8;
-/// IP protocol number for UDP.
-pub const IPPROTO_UDP: u8 = libc::IPPROTO_UDP as u8;
-/// IP protocol number for DCCP.
-pub const IPPROTO_DCCP: u8 = libc::IPPROTO_DCCP as u8;
-/// IP protocol number for GRE.
-pub const IPPROTO_GRE: u8 = libc::IPPROTO_GRE as u8;
-/// IP protocol number for ICMPv6.
-pub const IPPROTO_ICMPV6: u8 = libc::IPPROTO_ICMPV6 as u8;
-/// IP protocol number for SCTP.
-pub const IPPROTO_SCTP: u8 = libc::IPPROTO_SCTP as u8;
-/// IP protocol number for Mobility Header.
-pub const IPPROTO_MH: u8 = libc::IPPROTO_MH as u8;
-/// IP protocol number for IPv6 routing headers.
-pub const IPPROTO_ROUTING: u8 = libc::IPPROTO_ROUTING as u8;
-/// IP protocol number for ESP.
-pub const IPPROTO_ESP: u8 = libc::IPPROTO_ESP as u8;
-/// IP protocol number for AH.
-pub const IPPROTO_AH: u8 = libc::IPPROTO_AH as u8;
-/// IP protocol number for IPv6 destination options.
-pub const IPPROTO_DSTOPTS: u8 = libc::IPPROTO_DSTOPTS as u8;
-/// IP protocol number for IPComp.
-pub const IPPROTO_COMP: u8 = libc::IPPROTO_COMP as u8;
-/// Wildcard value matching any IPsec protocol.
-pub const IPSEC_PROTO_ANY: u8 = u8::MAX;
 
 /// An XFRM selector.
 ///
 /// A selector describes which packets an SA or policy applies to. All
 /// addresses and port fields use host byte order; the conversion to network
 /// byte order is performed when the value is emitted.
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Default, Hash)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmSelector {
     /// Destination address.
@@ -68,12 +41,51 @@ pub struct XfrmSelector {
     pub prefixlen_d: u8,
     /// Source prefix length.
     pub prefixlen_s: u8,
-    /// IP protocol number, or [`IPSEC_PROTO_ANY`] to match any protocol.
-    pub proto: u8,
+    /// IP protocol number, or [`crate::IPSEC_PROTO_ANY`] to match any
+    /// IPsec protocol. The zero protocol matches every protocol.
+    pub proto: IpProtocol,
     /// Interface index, or zero to match any interface.
     pub ifindex: i32,
     /// UID of the socket that created the selector, or zero.
     pub user: u32,
+}
+
+impl Default for XfrmSelector {
+    fn default() -> Self {
+        Self {
+            daddr: XfrmAddress::default(),
+            saddr: XfrmAddress::default(),
+            dport: 0,
+            dport_mask: 0,
+            sport: 0,
+            sport_mask: 0,
+            family: 0,
+            prefixlen_d: 0,
+            prefixlen_s: 0,
+            // Preserve the historical wire default of zero. In XFRM, zero
+            // matches every protocol.
+            proto: IpProtocol::from(0u8),
+            ifindex: 0,
+            user: 0,
+        }
+    }
+}
+
+impl std::hash::Hash for XfrmSelector {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.daddr.hash(state);
+        self.saddr.hash(state);
+        self.dport.hash(state);
+        self.dport_mask.hash(state);
+        self.sport.hash(state);
+        self.sport_mask.hash(state);
+        self.family.hash(state);
+        self.prefixlen_d.hash(state);
+        self.prefixlen_s.hash(state);
+        i32::from(self.proto).hash(state);
+        self.ifindex.hash(state);
+        self.user.hash(state);
+    }
 }
 
 pub(crate) const XFRM_SELECTOR_LEN: usize = 56;
@@ -130,16 +142,18 @@ impl XfrmSelector {
             family: raw.family,
             prefixlen_d: raw.prefixlen_d,
             prefixlen_s: raw.prefixlen_s,
-            proto: raw.proto,
+            proto: protocol_from_u8(raw.proto),
             ifindex: raw.ifindex,
             user: raw.user,
         })
     }
 }
 
-impl From<&XfrmSelector> for SelectorBuffer {
-    fn from(value: &XfrmSelector) -> Self {
-        Self {
+impl TryFrom<&XfrmSelector> for SelectorBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmSelector) -> Result<Self, Self::Error> {
+        Ok(Self {
             daddr: value.daddr.addr,
             saddr: value.saddr.addr,
             dport: value.dport.to_be(),
@@ -149,17 +163,17 @@ impl From<&XfrmSelector> for SelectorBuffer {
             family: value.family,
             prefixlen_d: value.prefixlen_d,
             prefixlen_s: value.prefixlen_s,
-            proto: value.proto,
+            proto: protocol_to_u8(value.proto)?,
             padding: [0; 3],
             ifindex: value.ifindex,
             user: value.user,
-        }
+        })
     }
 }
 
 impl Emitable for XfrmSelector {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = SelectorBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = SelectorBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }
@@ -201,7 +215,7 @@ impl XfrmSelector {
     }
 
     /// Set the selector protocol.
-    pub fn with_protocol(mut self, proto: u8) -> Self {
+    pub fn with_protocol(mut self, proto: IpProtocol) -> Self {
         self.proto = proto;
         self
     }

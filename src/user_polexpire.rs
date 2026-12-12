@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -57,21 +57,25 @@ impl XfrmUserPolicyExpire {
     }
 }
 
-impl From<&XfrmUserPolicyExpire> for UserPolicyExpireBuffer {
-    fn from(value: &XfrmUserPolicyExpire) -> Self {
+impl TryFrom<&XfrmUserPolicyExpire> for UserPolicyExpireBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserPolicyExpire) -> Result<Self, Self::Error> {
         let mut pol = [0u8; XFRM_USER_POLICY_INFO_LEN];
-        pol.copy_from_slice(UserPolicyInfoBuffer::from(&value.pol).as_bytes());
-        Self {
+        pol.copy_from_slice(
+            UserPolicyInfoBuffer::try_from(&value.pol)?.as_bytes(),
+        );
+        Ok(Self {
             pol,
             hard: value.hard,
             padding: [0; 7],
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserPolicyExpire {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserPolicyExpireBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserPolicyExpireBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }

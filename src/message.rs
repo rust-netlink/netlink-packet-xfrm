@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
-    NetlinkDeserializable, NetlinkHeader, NetlinkMessagePayload,
-    NetlinkPayload, Parseable, ParseableParametrized, NLM_F_DUMP,
+    DecodeError, DefaultMessage, EmitWriter, Emitable, EncodeError,
+    ErrorContext, NetlinkDeserializable, NetlinkHeader, NetlinkMessagePayload,
+    Parseable, ParseableParametrized, NLM_F_DUMP,
 };
 
 use crate::{
@@ -25,49 +25,6 @@ use crate::{
         XfrmStateModifyMessage,
     },
 };
-
-/// An XFRM message whose type is unknown to this crate.
-///
-/// The raw message type and payload are preserved so the message can be
-/// inspected or emitted unchanged.
-#[derive(Debug, PartialEq, Eq, Clone)]
-#[non_exhaustive]
-pub struct XfrmOpaqueMessage {
-    message_type: u16,
-    payload: Vec<u8>,
-}
-
-impl XfrmOpaqueMessage {
-    /// Create an opaque message from its raw message type and payload.
-    pub fn new(message_type: u16, payload: Vec<u8>) -> Self {
-        Self {
-            message_type,
-            payload,
-        }
-    }
-
-    /// Return the XFRM message type.
-    pub fn message_type(&self) -> XfrmMessageType {
-        XfrmMessageType::from(self.message_type)
-    }
-
-    /// Return the raw XFRM message type value.
-    pub fn raw_message_type(&self) -> u16 {
-        self.message_type
-    }
-
-    /// Return the raw message payload.
-    pub fn payload(&self) -> &[u8] {
-        &self.payload
-    }
-}
-
-impl Emitable for XfrmOpaqueMessage {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        append_bytes(out, &self.payload);
-        Ok(())
-    }
-}
 
 /// A decoded XFRM netlink message.
 ///
@@ -134,7 +91,10 @@ pub enum XfrmMessage {
     /// (`XFRM_MSG_MIGRATE_STATE`).
     MigrateState(XfrmMigrateStateMessage),
     /// A message whose type is unknown to this crate.
-    Other(XfrmOpaqueMessage),
+    ///
+    /// The shared [`netlink_packet_core::DefaultMessage`] preserves the raw
+    /// message type and payload.
+    Other(DefaultMessage),
 }
 
 impl XfrmMessage {
@@ -348,7 +308,7 @@ impl XfrmMessage {
             Mapping(_) => XfrmMessageType::Mapping,
             Migrate(_) => XfrmMessageType::Migrate,
             MigrateState(_) => XfrmMessageType::MigrateState,
-            Other(message) => message.message_type(),
+            Other(message) => XfrmMessageType::from(message.message_type()),
         }
     }
 }
@@ -492,7 +452,7 @@ impl ParseableParametrized<[u8], u16> for XfrmMessage {
                 GetPolicyDefault(msg)
             }
             XfrmMessageType::Other(i) => {
-                Other(XfrmOpaqueMessage::new(i, buf.to_vec()))
+                Other(DefaultMessage::new(i, buf.to_vec()))
             }
         };
         Ok(message)
@@ -500,39 +460,39 @@ impl ParseableParametrized<[u8], u16> for XfrmMessage {
 }
 
 impl Emitable for XfrmMessage {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         use self::XfrmMessage::*;
 
         match self {
-            NewPolicy(ref msg) => msg.emit(out)?,
-            DelPolicy(ref msg) => msg.emit(out)?,
-            GetPolicy(ref msg) => msg.emit(out)?,
-            GetDumpPolicy(ref msg) => msg.emit(out)?,
-            GetSpdInfo(ref msg) => msg.emit(out)?,
-            NewSpdInfo(ref msg) => msg.emit(out)?,
-            SetPolicy(ref msg) => msg.emit(out)?,
-            FlushPolicy(ref msg) => msg.emit(out)?,
-            SetPolicyDefault(ref msg) => msg.emit(out)?,
-            GetPolicyDefault(ref msg) => msg.emit(out)?,
-            NewSa(ref msg) => msg.emit(out)?,
-            AllocSpi(ref msg) => msg.emit(out)?,
-            DelSa(ref msg) => msg.emit(out)?,
-            FlushSa(ref msg) => msg.emit(out)?,
-            GetSa(ref msg) => msg.emit(out)?,
-            GetDumpSa(ref msg) => msg.emit(out)?,
-            GetSadInfo(ref msg) => msg.emit(out)?,
-            NewSadInfo(ref msg) => msg.emit(out)?,
-            SetSa(ref msg) => msg.emit(out)?,
-            Acquire(ref msg) => msg.emit(out)?,
-            Expire(ref msg) => msg.emit(out)?,
-            GetAsyncEvent(ref msg) => msg.emit(out)?,
-            NewAsyncEvent(ref msg) => msg.emit(out)?,
-            PolicyExpire(ref msg) => msg.emit(out)?,
-            Report(ref msg) => msg.emit(out)?,
-            Mapping(ref msg) => msg.emit(out)?,
-            Migrate(ref msg) => msg.emit(out)?,
-            MigrateState(ref msg) => msg.emit(out)?,
-            Other(message) => message.emit(out)?,
+            NewPolicy(ref msg) => msg.emit_nested(out)?,
+            DelPolicy(ref msg) => msg.emit_nested(out)?,
+            GetPolicy(ref msg) => msg.emit_nested(out)?,
+            GetDumpPolicy(ref msg) => msg.emit_nested(out)?,
+            GetSpdInfo(ref msg) => msg.emit_nested(out)?,
+            NewSpdInfo(ref msg) => msg.emit_nested(out)?,
+            SetPolicy(ref msg) => msg.emit_nested(out)?,
+            FlushPolicy(ref msg) => msg.emit_nested(out)?,
+            SetPolicyDefault(ref msg) => msg.emit_nested(out)?,
+            GetPolicyDefault(ref msg) => msg.emit_nested(out)?,
+            NewSa(ref msg) => msg.emit_nested(out)?,
+            AllocSpi(ref msg) => msg.emit_nested(out)?,
+            DelSa(ref msg) => msg.emit_nested(out)?,
+            FlushSa(ref msg) => msg.emit_nested(out)?,
+            GetSa(ref msg) => msg.emit_nested(out)?,
+            GetDumpSa(ref msg) => msg.emit_nested(out)?,
+            GetSadInfo(ref msg) => msg.emit_nested(out)?,
+            NewSadInfo(ref msg) => msg.emit_nested(out)?,
+            SetSa(ref msg) => msg.emit_nested(out)?,
+            Acquire(ref msg) => msg.emit_nested(out)?,
+            Expire(ref msg) => msg.emit_nested(out)?,
+            GetAsyncEvent(ref msg) => msg.emit_nested(out)?,
+            NewAsyncEvent(ref msg) => msg.emit_nested(out)?,
+            PolicyExpire(ref msg) => msg.emit_nested(out)?,
+            Report(ref msg) => msg.emit_nested(out)?,
+            Mapping(ref msg) => msg.emit_nested(out)?,
+            Migrate(ref msg) => msg.emit_nested(out)?,
+            MigrateState(ref msg) => msg.emit_nested(out)?,
+            Other(message) => message.emit_nested(out)?,
         }
         Ok(())
     }
@@ -550,11 +510,5 @@ impl NetlinkDeserializable for XfrmMessage {
         payload: &[u8],
     ) -> Result<Self, DecodeError> {
         Self::parse_with_flags(payload, header.message_type, header.flags)
-    }
-}
-
-impl From<XfrmMessage> for NetlinkPayload<XfrmMessage> {
-    fn from(message: XfrmMessage) -> Self {
-        NetlinkPayload::InnerMessage(message)
     }
 }

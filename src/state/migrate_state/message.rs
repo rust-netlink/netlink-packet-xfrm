@@ -3,7 +3,7 @@
 use core::mem::size_of;
 
 use netlink_packet_core::{
-    DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
+    DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
 use crate::{
@@ -22,9 +22,9 @@ pub struct XfrmMigrateStateMessage {
 }
 
 impl Emitable for XfrmMigrateStateMessage {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        self.user_migrate_state.emit(out)?;
-        self.nlas.as_slice().emit(out)?;
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        self.user_migrate_state.emit_nested(out)?;
+        self.nlas.as_slice().emit_nested(out)?;
         Ok(())
     }
 }

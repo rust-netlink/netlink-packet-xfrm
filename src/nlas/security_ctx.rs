@@ -2,7 +2,9 @@
 
 use std::mem::size_of;
 
-use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
+use netlink_packet_core::{
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 const XFRMA_SEC_CTX: u16 = 8;
@@ -175,7 +177,7 @@ impl From<&XfrmSecurityCtx> for SecurityCtxBuffer {
 }
 
 impl Emitable for XfrmSecurityCtx {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let raw = SecurityCtxBuffer::from(self);
         let _header_len = size_of::<SecurityCtxBuffer>();
         append_bytes(out, raw.as_bytes());

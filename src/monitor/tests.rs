@@ -8,7 +8,7 @@ use std::{
 use netlink_packet_core::*;
 
 use crate::{
-    tests::{AF_INET, AF_INET6, IPPROTO_ESP},
+    tests::{AF_INET, AF_INET6},
     *,
 };
 
@@ -160,7 +160,7 @@ fn test_xfrm_acquire() {
     };
     assert_eq!(msg.acquire.id.daddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 2));
     assert_eq!(msg.acquire.id.spi, 0);
-    assert_eq!(msg.acquire.id.proto, IPPROTO_ESP);
+    assert_eq!(msg.acquire.id.proto, IpProtocol::Esp);
     assert_eq!(msg.acquire.saddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 1));
     assert_eq!(msg.acquire.selector.family, AF_INET);
     assert_eq!(
@@ -171,7 +171,7 @@ fn test_xfrm_acquire() {
         msg.acquire.selector.daddr.to_ipv4(),
         Ipv4Addr::new(10, 23, 0, 2)
     );
-    assert_eq!(msg.acquire.selector.proto, IPPROTO_UDP);
+    assert_eq!(msg.acquire.selector.proto, IpProtocol::Udp);
     assert_eq!(msg.acquire.selector.sport, 41485);
     assert_eq!(msg.acquire.selector.dport, 1025);
     assert_eq!(msg.acquire.policy.direction, XfrmPolicyDirection::Out);
@@ -204,7 +204,7 @@ fn test_xfrm_get_async_event() {
             ),
             spi: 0x12345678,
             family: AF_INET,
-            proto: IPPROTO_ESP,
+            proto: IpProtocol::Esp,
         },
         saddr: XfrmAddress::from_ipv4(
             &Ipv4Addr::from_str("10.10.10.1").unwrap(),
@@ -279,7 +279,7 @@ fn test_xfrm_report() {
     //
     //   modprobe mip6
     //   # raw NETLINK_XFRM new-SA request:
-    //   #   id.proto = IPPROTO_DSTOPTS (60)
+    //   #   id.proto = 60 (IPPROTO_DSTOPTS)
     //   #   id.daddr = 2001:db8:23::2, saddr/home = 2001:db8:23::10
     //   #   mode = XFRM_MODE_ROUTEOPTIMIZATION
     //   #   XFRMA_COADDR = 2001:db8:23::1
@@ -309,7 +309,7 @@ fn test_xfrm_report() {
     else {
         panic!("expected REPORT");
     };
-    assert_eq!(msg.report.proto, IPPROTO_DSTOPTS);
+    assert_eq!(msg.report.proto, IpProtocol::from(60u8));
     assert_eq!(msg.report.selector.family, AF_INET6);
     assert_eq!(
         msg.report.selector.saddr.to_ipv6(),
@@ -321,7 +321,7 @@ fn test_xfrm_report() {
     );
     assert_eq!(msg.report.selector.prefixlen_s, 128);
     assert_eq!(msg.report.selector.prefixlen_d, 128);
-    assert_eq!(msg.report.selector.proto, IPPROTO_UDP);
+    assert_eq!(msg.report.selector.proto, IpProtocol::Udp);
     assert_eq!(msg.report.selector.sport, 12345);
     assert_eq!(msg.report.selector.dport, 54321);
     assert_eq!(msg.report.selector.ifindex, 1);
@@ -372,7 +372,7 @@ fn test_xfrm_mapping() {
     assert_eq!(msg.map.id.daddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 2));
     assert_eq!(msg.map.id.spi, 0x100);
     assert_eq!(msg.map.id.family, AF_INET);
-    assert_eq!(msg.map.id.proto, IPPROTO_ESP);
+    assert_eq!(msg.map.id.proto, IpProtocol::Esp);
     assert_eq!(msg.map.reqid, 1);
     assert_eq!(msg.map.old_saddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 1));
     assert_eq!(msg.map.new_saddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 1));
@@ -445,7 +445,7 @@ fn test_xfrm_migrate() {
                     == Ipv4Addr::new(10, 23, 0, 3)
                 && migrate.new_daddr.to_ipv4()
                     == Ipv4Addr::new(10, 23, 0, 4)
-                && migrate.proto == IPPROTO_ESP
+                && migrate.proto == IpProtocol::Esp
                 && migrate.mode == XfrmMode::Transport
                 && migrate.reqid == 1
                 && migrate.old_family == AF_INET

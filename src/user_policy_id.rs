@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -61,23 +61,26 @@ impl XfrmUserPolicyId {
     }
 }
 
-impl From<&XfrmUserPolicyId> for UserPolicyIdBuffer {
-    fn from(value: &XfrmUserPolicyId) -> Self {
+impl TryFrom<&XfrmUserPolicyId> for UserPolicyIdBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserPolicyId) -> Result<Self, Self::Error> {
         let mut selector = [0u8; XFRM_SELECTOR_LEN];
-        selector
-            .copy_from_slice(SelectorBuffer::from(&value.selector).as_bytes());
-        Self {
+        selector.copy_from_slice(
+            SelectorBuffer::try_from(&value.selector)?.as_bytes(),
+        );
+        Ok(Self {
             selector,
             index: value.index,
             direction: value.direction.into(),
             padding: [0; 3],
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserPolicyId {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserPolicyIdBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserPolicyIdBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }

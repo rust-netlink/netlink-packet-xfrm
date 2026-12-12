@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use netlink_packet_core::{
-    DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
+    DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
 use crate::{nlas::VecXfrmAttribute, XfrmAttribute};
@@ -14,8 +14,8 @@ pub struct XfrmPolicyFlushMessage {
 }
 
 impl Emitable for XfrmPolicyFlushMessage {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        self.nlas.as_slice().emit(out)?;
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        self.nlas.as_slice().emit_nested(out)?;
         Ok(())
     }
 }

@@ -2,7 +2,9 @@
 
 use std::mem::size_of;
 
-use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
+use netlink_packet_core::{
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// A firewall mark value and mask.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
@@ -57,7 +59,7 @@ impl From<&XfrmMark> for MarkBuffer {
 }
 
 impl Emitable for XfrmMark {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let raw = MarkBuffer::from(self);
         append_bytes(out, raw.as_bytes());
         Ok(())

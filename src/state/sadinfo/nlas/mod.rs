@@ -3,8 +3,8 @@
 mod sad_info;
 
 use netlink_packet_core::{
-    append_u32, parse_u32, DecodeError, DefaultNla, Emitable, EncodeError,
-    ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
+    append_u32, parse_u32, DecodeError, DefaultNla, EmitWriter, Emitable,
+    EncodeError, ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
 };
 
 pub use self::sad_info::XfrmSadHInfo;
@@ -38,11 +38,11 @@ pub enum XfrmSadInfoAttrs {
 
 impl Nla for XfrmSadInfoAttrs {
     #[rustfmt::skip]
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         use self::XfrmSadInfoAttrs::*;
         match *self {
             SadCount(ref value) => append_u32(out, *value),
-            SadHInfo(ref v) => v.emit(out)?,
+            SadHInfo(ref v) => v.emit_nested(out)?,
             Other(ref attr) => return attr.emit_value(out),
         }
         Ok(())
@@ -63,7 +63,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmSadInfoAttrs {
     fn parse(buf: &NlaBuffer<'a>) -> Result<Self, DecodeError> {
         use self::XfrmSadInfoAttrs::*;
         let payload = buf.value();
-        Ok(match buf.kind() {
+        Ok(match buf.kind_bare() {
             XFRMA_SAD_CNT => SadCount(
                 parse_u32(payload).context("invalid XFRMA_SAD_CNT value")?,
             ),

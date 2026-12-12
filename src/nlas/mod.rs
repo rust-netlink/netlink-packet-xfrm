@@ -18,8 +18,8 @@ mod user_template;
 use bitflags::bitflags;
 use netlink_packet_core::{
     append_bytes, append_u16, append_u32, append_u64, parse_u16, parse_u32,
-    parse_u64, parse_u8, DecodeError, DefaultNla, Emitable, EncodeError,
-    ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
+    parse_u64, parse_u8, DecodeError, DefaultNla, EmitWriter, Emitable,
+    EncodeError, ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
 };
 
 use self::user_template::XFRM_USER_TEMPLATE_LEN;
@@ -39,8 +39,8 @@ pub use self::{
     user_template::XfrmUserTemplate,
 };
 use crate::{
-    XfrmAddress, XfrmLifetime, XfrmSaDirection, XfrmUserPolicyInfo,
-    XfrmUserPolicyType, XfrmUserSaInfo,
+    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress, XfrmLifetime,
+    XfrmSaDirection, XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserSaInfo,
 };
 
 const XFRMA_ALG_AUTH: u16 = 1;
@@ -184,7 +184,7 @@ pub enum XfrmAttribute {
     /// `XFRMA_POLICY_TYPE`.
     PolicyType(XfrmUserPolicyType),
     /// `XFRMA_PROTO`.
-    Proto(u8),
+    Proto(IpProtocol),
     /// `XFRMA_REPLAY_VAL` replay window sequence number state.
     ReplayState(XfrmReplay),
     /// `XFRMA_REPLAY_ESN_VAL` extended replay window state.
@@ -211,17 +211,17 @@ pub enum XfrmAttribute {
 
 impl Nla for XfrmAttribute {
     #[rustfmt::skip]
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         use self::XfrmAttribute::*;
         match *self {
-            AddressFilter(ref v) => v.emit(out)?,
-            AuthenticationAlg(ref v) => v.emit(out)?,
-            AuthenticationAlgTrunc(ref v) => v.emit(out)?,
-            CareOfAddr(ref v) => v.emit(out)?,
-            CompressionAlg(ref v) => v.emit(out)?,
-            EncapsulationTemplate(ref v) => v.emit(out)?,
-            EncryptionAlg(ref v) => v.emit(out)?,
-            EncryptionAlgAead(ref v) => v.emit(out)?,
+            AddressFilter(ref v) => v.emit_nested(out)?,
+            AuthenticationAlg(ref v) => v.emit_nested(out)?,
+            AuthenticationAlgTrunc(ref v) => v.emit_nested(out)?,
+            CareOfAddr(ref v) => v.emit_nested(out)?,
+            CompressionAlg(ref v) => v.emit_nested(out)?,
+            EncapsulationTemplate(ref v) => v.emit_nested(out)?,
+            EncryptionAlg(ref v) => v.emit_nested(out)?,
+            EncryptionAlgAead(ref v) => v.emit_nested(out)?,
             EventTimeThreshold(ref v) => append_u32(out, *v),
             ExtraFlags(ref v) => append_u32(out, v.bits()),
             IfId(ref v) => append_u32(out, *v),
@@ -231,31 +231,31 @@ impl Nla for XfrmAttribute {
             IptfsMaxQsize(ref v) => append_u32(out, *v),
             IptfsPktSize(ref v) => append_u32(out, *v),
             IptfsReorderWindow(ref v) => append_u16(out, *v),
-            KmAddress(ref v) => v.emit(out)?,
+            KmAddress(ref v) => v.emit_nested(out)?,
             LastUsed(ref v) => append_u64(out, *v),
-            LifetimeBytes(ref v) => v.emit(out)?,
+            LifetimeBytes(ref v) => v.emit_nested(out)?,
             MappingTimeThreshold(ref v) => append_u32(out, *v),
-            Mark(ref v) => v.emit(out)?,
+            Mark(ref v) => v.emit_nested(out)?,
             MarkMask(ref v) => append_u32(out, *v),
             MarkVal(ref v) => append_u32(out, *v),
-            Migrate(ref v) => v.emit(out)?,
+            Migrate(ref v) => v.emit_nested(out)?,
             NatKeepaliveInterval(ref v) => append_u32(out, *v),
-            OffloadDevice(ref v) => v.emit(out)?,
+            OffloadDevice(ref v) => v.emit_nested(out)?,
             Pad(ref bytes) => append_bytes(out, bytes.as_slice()),
-            PolicyInfo(ref v) => v.emit(out)?,
-            PolicyType(ref v) => v.emit(out)?,
-            Proto(ref v) => out.push(*v),
-            ReplayState(ref v) => v.emit(out)?,
-            ReplayStateEsn(ref v) => v.emit(out)?,
+            PolicyInfo(ref v) => v.emit_nested(out)?,
+            PolicyType(ref v) => v.emit_nested(out)?,
+            Proto(ref v) => out.push(protocol_to_u8(*v)?),
+            ReplayState(ref v) => v.emit_nested(out)?,
+            ReplayStateEsn(ref v) => v.emit_nested(out)?,
             ReplayThreshold(ref v) => append_u32(out, *v),
             SaDir(ref v) => out.push((*v).into()),
-            SaInfo(ref v) => v.emit(out)?,
+            SaInfo(ref v) => v.emit_nested(out)?,
             SaPcpu(ref v) => append_u32(out, *v),
-            SecurityContext(ref v) => v.emit(out)?,
-            SrcAddr(ref v) => v.emit(out)?,
+            SecurityContext(ref v) => v.emit_nested(out)?,
+            SrcAddr(ref v) => v.emit_nested(out)?,
             Template(ref v) => {
                 for tmpl in v {
-                    tmpl.emit(out)?;
+                    tmpl.emit_nested(out)?;
                 }
             }
             TfcPadding(ref v) => append_u32(out, *v),
@@ -319,7 +319,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
     fn parse(buf: &NlaBuffer<'a>) -> Result<Self, DecodeError> {
         use self::XfrmAttribute::*;
         let payload = buf.value();
-        Ok(match buf.kind() {
+        Ok(match buf.kind_bare() {
             XFRMA_ADDRESS_FILTER => AddressFilter(
                 address_filter::XfrmAddressFilter::parse(payload)
                     .context("invalid XFRMA_ADDRESS_FILTER")?,
@@ -427,9 +427,9 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 XfrmUserPolicyType::parse(payload)
                     .context("invalid XFRMA_POLICY_TYPE")?,
             ),
-            XFRMA_PROTO => {
-                Proto(parse_u8(payload).context("invalid XFRMA_PROTO")?)
-            }
+            XFRMA_PROTO => Proto(protocol_from_u8(
+                parse_u8(payload).context("invalid XFRMA_PROTO")?,
+            )),
             XFRMA_REPLAY_VAL => ReplayState(
                 XfrmReplay::parse(payload)
                     .context("invalid XFRMA_REPLAY_VAL")?,

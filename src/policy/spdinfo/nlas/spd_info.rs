@@ -2,7 +2,9 @@
 
 use std::mem::size_of;
 
-use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
+use netlink_packet_core::{
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// SPD counters.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
@@ -78,7 +80,7 @@ impl From<&XfrmSpdInfo> for SpdInfoBuffer {
 }
 
 impl Emitable for XfrmSpdInfo {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let raw = SpdInfoBuffer::from(self);
         append_bytes(out, raw.as_bytes());
         Ok(())
@@ -139,7 +141,7 @@ impl From<&XfrmSpdHInfo> for SpdHInfoBuffer {
 }
 
 impl Emitable for XfrmSpdHInfo {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let raw = SpdHInfoBuffer::from(self);
         append_bytes(out, raw.as_bytes());
         Ok(())
@@ -200,7 +202,7 @@ impl From<&XfrmSpdHThresh> for SpdHThreshBuffer {
 }
 
 impl Emitable for XfrmSpdHThresh {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let raw = SpdHThreshBuffer::from(self);
         append_bytes(out, raw.as_bytes());
         Ok(())

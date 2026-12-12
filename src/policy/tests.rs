@@ -8,7 +8,7 @@ use std::{
 use netlink_packet_core::*;
 
 use crate::{
-    tests::{AF_INET, AF_INET6, IPPROTO_ESP, IPPROTO_TCP},
+    tests::{AF_INET, AF_INET6},
     *,
 };
 
@@ -163,7 +163,7 @@ fn test_xfrm_policy_add_ipv4() {
                 &Ipv4Addr::from_str("198.51.100.20").unwrap(),
             ),
             spi: 0,
-            proto: IPPROTO_ESP,
+            proto: IpProtocol::Esp,
         },
         family: AF_INET,
         saddr: XfrmAddress::from_ipv4(
@@ -196,7 +196,7 @@ fn test_xfrm_policy_add_ipv4() {
                 family: AF_INET,
                 prefixlen_d: 24,
                 prefixlen_s: 24,
-                proto: IPPROTO_TCP,
+                proto: IpProtocol::Tcp,
                 ifindex: 2,
                 user: 0,
             },
@@ -345,7 +345,7 @@ fn test_xfrm_policy_add_ipv6() {
                 &Ipv6Addr::from_str("fe68::198.51.100.20").unwrap(),
             ),
             spi: 0,
-            proto: IPPROTO_ESP,
+            proto: IpProtocol::Esp,
         },
         family: AF_INET6,
         saddr: XfrmAddress::from_ipv6(
@@ -378,7 +378,7 @@ fn test_xfrm_policy_add_ipv6() {
                 family: AF_INET6,
                 prefixlen_d: 64,
                 prefixlen_s: 64,
-                proto: IPPROTO_TCP,
+                proto: IpProtocol::Tcp,
                 ifindex: 2,
                 user: 0,
             },

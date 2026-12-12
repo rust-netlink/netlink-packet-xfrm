@@ -3,13 +3,13 @@
 use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    AddressBuffer, IdBuffer, XfrmAddress, XfrmId, XfrmMode, XfrmPolicyShare,
-    XFRM_ADDRESS_LEN, XFRM_ID_LEN,
+    AddressBuffer, IdBuffer, IpProtocol, XfrmAddress, XfrmId, XfrmMode,
+    XfrmPolicyShare, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
 };
 
 const AF_INET: u16 = libc::AF_INET as u16;
@@ -115,13 +115,15 @@ impl XfrmUserTemplate {
     }
 }
 
-impl From<&XfrmUserTemplate> for UserTemplateBuffer {
-    fn from(value: &XfrmUserTemplate) -> Self {
+impl TryFrom<&XfrmUserTemplate> for UserTemplateBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserTemplate) -> Result<Self, Self::Error> {
         let mut id = [0u8; XFRM_ID_LEN];
-        id.copy_from_slice(IdBuffer::from(&value.id).as_bytes());
+        id.copy_from_slice(IdBuffer::try_from(&value.id)?.as_bytes());
         let mut saddr = [0u8; XFRM_ADDRESS_LEN];
         saddr.copy_from_slice(AddressBuffer::from(&value.saddr).as_bytes());
-        Self {
+        Ok(Self {
             id,
             family: value.family,
             padding1: [0; 2],
@@ -134,13 +136,13 @@ impl From<&XfrmUserTemplate> for UserTemplateBuffer {
             aalgos: value.aalgos,
             ealgos: value.ealgos,
             calgos: value.calgos,
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserTemplate {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserTemplateBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserTemplateBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }
@@ -173,14 +175,12 @@ impl XfrmUserTemplate {
         self.family(addr);
     }
 
-    /// Sets the transform protocol. Should be one of:
-    ///   IPPROTO_ESP (50)
-    ///   IPPROTO_AH (51)
-    ///   PPROTO_COMP (108)
-    ///   IPPROTO_ROUTING (43)
-    ///   IPPROTO_DSTOPTS (60)
-    ///   IPSEC_PROTO_ANY (255)
-    pub fn protocol(&mut self, proto: u8) {
+    /// Set the transform protocol.
+    ///
+    /// Typical values are [`IpProtocol::Esp`], [`IpProtocol::Ah`],
+    /// [`IpProtocol::Comp`], IPv6 extension header protocols represented by
+    /// [`IpProtocol::Other`], and [`crate::IPSEC_PROTO_ANY`].
+    pub fn protocol(&mut self, proto: IpProtocol) {
         self.id.proto = proto;
     }
 

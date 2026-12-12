@@ -3,16 +3,18 @@
 use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{XfrmAddress, XFRM_ADDRESS_LEN};
+use crate::{
+    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress, XFRM_ADDRESS_LEN,
+};
 
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
 /// The fixed `xfrm_usersa_id` payload used to identify a state.
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmUserSaId {
     /// Destination address.
@@ -21,8 +23,21 @@ pub struct XfrmUserSaId {
     pub spi: u32,
     /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
-    /// IPsec protocol.
-    pub proto: u8,
+    /// IPsec protocol, or [`crate::IPSEC_PROTO_ANY`] to match AH, ESP
+    /// and IPComp. The zero protocol matches every protocol.
+    pub proto: IpProtocol,
+}
+
+impl Default for XfrmUserSaId {
+    fn default() -> Self {
+        Self {
+            daddr: XfrmAddress::default(),
+            spi: 0,
+            family: 0,
+            // Preserve the historical wire default of zero.
+            proto: IpProtocol::from(0u8),
+        }
+    }
 }
 
 pub(crate) const XFRM_USER_SA_ID_LEN: usize = 24;
@@ -63,26 +78,28 @@ impl XfrmUserSaId {
             daddr,
             spi: u32::from_be(raw.spi),
             family: raw.family,
-            proto: raw.proto,
+            proto: protocol_from_u8(raw.proto),
         })
     }
 }
 
-impl From<&XfrmUserSaId> for UserSaIdBuffer {
-    fn from(value: &XfrmUserSaId) -> Self {
-        Self {
+impl TryFrom<&XfrmUserSaId> for UserSaIdBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserSaId) -> Result<Self, Self::Error> {
+        Ok(Self {
             daddr: value.daddr.addr,
             spi: value.spi.to_be(),
             family: value.family,
-            proto: value.proto,
+            proto: protocol_to_u8(value.proto)?,
             padding: [0; 1],
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserSaId {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserSaIdBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserSaIdBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }

@@ -4,7 +4,7 @@ use std::mem::size_of;
 
 use bitflags::bitflags;
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -94,24 +94,28 @@ impl XfrmAsyncEventId {
     }
 }
 
-impl From<&XfrmAsyncEventId> for AsyncEventIdBuffer {
-    fn from(value: &XfrmAsyncEventId) -> Self {
+impl TryFrom<&XfrmAsyncEventId> for AsyncEventIdBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmAsyncEventId) -> Result<Self, Self::Error> {
         let mut sa_id = [0u8; XFRM_USER_SA_ID_LEN];
-        sa_id.copy_from_slice(UserSaIdBuffer::from(&value.sa_id).as_bytes());
+        sa_id.copy_from_slice(
+            UserSaIdBuffer::try_from(&value.sa_id)?.as_bytes(),
+        );
         let mut saddr = [0u8; XFRM_ADDRESS_LEN];
         saddr.copy_from_slice(AddressBuffer::from(&value.saddr).as_bytes());
-        Self {
+        Ok(Self {
             sa_id,
             saddr,
             flags: value.flags.bits(),
             reqid: value.reqid,
-        }
+        })
     }
 }
 
 impl Emitable for XfrmAsyncEventId {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = AsyncEventIdBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = AsyncEventIdBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }

@@ -3,7 +3,7 @@
 use core::mem::size_of;
 
 use netlink_packet_core::{
-    DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
+    DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
 use crate::{
@@ -31,9 +31,9 @@ impl XfrmExpireMessage {
 }
 
 impl Emitable for XfrmExpireMessage {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        self.expire.emit(out)?;
-        self.nlas.as_slice().emit(out)?;
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        self.expire.emit_nested(out)?;
+        self.nlas.as_slice().emit_nested(out)?;
         Ok(())
     }
 }

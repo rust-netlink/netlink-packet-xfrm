@@ -10,19 +10,17 @@ use netlink_packet_core::*;
 use crate::{
     XfrmAddress, XfrmAlg, XfrmAlgAead, XfrmAlgAuth, XfrmAlgName, XfrmAttribute,
     XfrmEncapTmpl, XfrmEncapType, XfrmId, XfrmMessage, XfrmMessageType,
-    XfrmMode, XfrmMulticastGroup, XfrmOffloadFlags, XfrmOpaqueMessage,
-    XfrmPolicyAction, XfrmPolicyDirection, XfrmPolicyFlags, XfrmPolicyShare,
-    XfrmPolicyType, XfrmSaDirection, XfrmSaExtraFlags, XfrmSecurityCtx,
-    XfrmSecurityCtxAlg, XfrmSecurityCtxDoi, XfrmSelector, XfrmStateFlags,
+    XfrmMode, XfrmMulticastGroup, XfrmOffloadFlags, XfrmPolicyAction,
+    XfrmPolicyDirection, XfrmPolicyFlags, XfrmPolicyShare, XfrmPolicyType,
+    XfrmSaDirection, XfrmSaExtraFlags, XfrmSecurityCtx, XfrmSecurityCtxAlg,
+    XfrmSecurityCtxDoi, XfrmSelector, XfrmStateFlags, XfrmStateFlushMessage,
     XfrmUserMapping, XfrmUserOffloadDev, XfrmUserPolicyDefault,
     XfrmUserPolicyDefaultAction, XfrmUserPolicyId, XfrmUserPolicyInfo,
-    XfrmUserPolicyType, XfrmUserSaInfo, XfrmUserTemplate,
+    XfrmUserPolicyType, XfrmUserSaInfo, XfrmUserTemplate, IPSEC_PROTO_ANY,
 };
 
 pub(crate) const AF_INET: u16 = libc::AF_INET as u16;
 pub(crate) const AF_INET6: u16 = libc::AF_INET6 as u16;
-pub(crate) const IPPROTO_TCP: u8 = libc::IPPROTO_TCP as u8;
-pub(crate) const IPPROTO_ESP: u8 = libc::IPPROTO_ESP as u8;
 
 #[test]
 fn test_public_xfrm_protocol_types() {
@@ -491,7 +489,7 @@ fn test_replay_esn_rejects_partial_bitmap_word() {
 }
 
 #[test]
-fn test_unknown_message_is_preserved_as_opaque() {
+fn test_unknown_message_is_preserved_with_default_message() {
     let payload = vec![0xde, 0xad, 0xbe, 0xef];
     let message_type = 0xffff;
     let message =
@@ -501,8 +499,7 @@ fn test_unknown_message_is_preserved_as_opaque() {
     assert_eq!(message.message_type(), expected_type);
     match &message {
         XfrmMessage::Other(other) => {
-            assert_eq!(other.message_type(), expected_type);
-            assert_eq!(other.raw_message_type(), message_type);
+            assert_eq!(other.message_type(), u16::from(expected_type));
             assert_eq!(other.payload(), payload.as_slice());
         }
         _ => panic!("expected an opaque message"),
@@ -839,7 +836,7 @@ fn test_selector_and_info_constructors() {
     let daddr = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 0));
     let selector = XfrmSelector::new(saddr, 24, daddr, 24)
         .unwrap()
-        .with_protocol(IPPROTO_TCP)
+        .with_protocol(IpProtocol::Tcp)
         .with_source_port(12345)
         .with_destination_port(443)
         .with_ifindex(2)
@@ -863,7 +860,7 @@ fn test_selector_and_info_constructors() {
     let sa = XfrmUserSaInfo::new(saddr, daddr)
         .unwrap()
         .with_spi(0x1234)
-        .with_proto(IPPROTO_ESP)
+        .with_proto(IpProtocol::Esp)
         .with_mode(XfrmMode::Tunnel)
         .with_reqid(7)
         .with_seq(9)
@@ -872,7 +869,7 @@ fn test_selector_and_info_constructors() {
         .with_selector(selector);
     assert_eq!(sa.family, AF_INET);
     assert_eq!(sa.id.spi, 0x1234);
-    assert_eq!(sa.id.proto, IPPROTO_ESP);
+    assert_eq!(sa.id.proto, IpProtocol::Esp);
     assert_eq!(sa.mode, XfrmMode::Tunnel);
     assert_eq!(sa.reqid, 7);
     assert_eq!(sa.selector, selector);
@@ -893,6 +890,75 @@ fn test_selector_and_info_constructors() {
     assert_eq!(policy.action, XfrmPolicyAction::Allow);
     assert_eq!(policy.priority, 100);
     assert_eq!(policy.index, 1);
+}
+
+#[test]
+fn test_protocol_wildcard_is_distinct_from_raw() {
+    assert_ne!(IPSEC_PROTO_ANY, IpProtocol::Raw);
+    assert_eq!(u8::try_from(IPSEC_PROTO_ANY).unwrap(), u8::MAX);
+
+    let id = XfrmId {
+        proto: IPSEC_PROTO_ANY,
+        ..Default::default()
+    };
+    let mut buffer = Vec::new();
+    id.emit(&mut buffer).unwrap();
+    assert_eq!(XfrmId::parse(&buffer).unwrap().proto, IPSEC_PROTO_ANY);
+
+    let attribute = XfrmAttribute::Proto(IPSEC_PROTO_ANY);
+    let mut buffer = Vec::new();
+    attribute.emit(&mut buffer).unwrap();
+    let nla = NlaBuffer::new(&buffer).unwrap();
+    assert_eq!(XfrmAttribute::parse(&nla).unwrap(), attribute);
+}
+
+#[test]
+fn test_out_of_range_protocol_is_rejected() {
+    let id = XfrmId {
+        proto: IpProtocol::Mptcp,
+        ..Default::default()
+    };
+    let mut buffer = Vec::new();
+    let error = id.emit(&mut buffer).unwrap_err();
+    assert_eq!(error.kind(), EncodeErrorKind::InvalidValue);
+    assert!(buffer.is_empty());
+
+    let message = XfrmStateFlushMessage::new(IpProtocol::Other(256));
+    let mut buffer = Vec::new();
+    let error = message.emit(&mut buffer).unwrap_err();
+    assert_eq!(error.kind(), EncodeErrorKind::InvalidValue);
+    assert!(buffer.is_empty());
+}
+
+#[test]
+fn test_known_attribute_parses_with_flag_bits() {
+    let attribute = XfrmAttribute::Proto(IpProtocol::Esp);
+    let mut buffer = Vec::new();
+    attribute.emit(&mut buffer).unwrap();
+
+    let kind = u16::from_ne_bytes([buffer[2], buffer[3]]);
+    buffer[2..4].copy_from_slice(&(kind | NLA_F_NESTED).to_ne_bytes());
+
+    let nla = NlaBuffer::new(&buffer).unwrap();
+    assert_eq!(nla.kind_bare(), kind);
+    assert_eq!(XfrmAttribute::parse(&nla).unwrap(), attribute);
+}
+
+#[test]
+fn test_unknown_attribute_preserves_flag_bits() {
+    let attribute =
+        XfrmAttribute::Other(DefaultNla::new(NLA_F_NESTED | 0x1234, vec![1]));
+    let mut buffer = Vec::new();
+    attribute.emit(&mut buffer).unwrap();
+    assert_eq!(
+        u16::from_ne_bytes([buffer[2], buffer[3]]),
+        NLA_F_NESTED | 0x1234
+    );
+
+    let nla = NlaBuffer::new(&buffer).unwrap();
+    assert_eq!(nla.kind(), NLA_F_NESTED | 0x1234);
+    assert_eq!(nla.kind_bare(), 0x1234);
+    assert_eq!(XfrmAttribute::parse(&nla).unwrap(), attribute);
 }
 
 #[test]
@@ -958,7 +1024,7 @@ fn test_message_variant_helpers() {
         XfrmMessage::MigrateState(Default::default())
     );
 
-    let other = XfrmMessage::Other(XfrmOpaqueMessage::new(0xffff, Vec::new()));
+    let other = XfrmMessage::Other(DefaultMessage::new(0xffff, Vec::new()));
     assert!(other.is_other());
     assert!(!other.is_new_sa());
 

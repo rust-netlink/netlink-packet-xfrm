@@ -3,13 +3,16 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{AddressBuffer, XfrmAddress, XfrmMode, XFRM_ADDRESS_LEN};
+use crate::{
+    protocol_from_u8, protocol_to_u8, AddressBuffer, IpProtocol, XfrmAddress,
+    XfrmMode, XFRM_ADDRESS_LEN,
+};
 /// An `XFRMA_MIGRATE` migration attribute.
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmUserMigrate {
     /// Old destination address.
@@ -20,8 +23,8 @@ pub struct XfrmUserMigrate {
     pub new_daddr: XfrmAddress,
     /// New source address.
     pub new_saddr: XfrmAddress,
-    /// IPsec protocol.
-    pub proto: u8,
+    /// IPsec protocol, or [`crate::IPSEC_PROTO_ANY`].
+    pub proto: IpProtocol,
     /// XFRM mode.
     pub mode: XfrmMode,
     /// Reserved field.
@@ -32,6 +35,24 @@ pub struct XfrmUserMigrate {
     pub old_family: u16,
     /// Address family of the new addresses.
     pub new_family: u16,
+}
+
+impl Default for XfrmUserMigrate {
+    fn default() -> Self {
+        Self {
+            old_daddr: XfrmAddress::default(),
+            old_saddr: XfrmAddress::default(),
+            new_daddr: XfrmAddress::default(),
+            new_saddr: XfrmAddress::default(),
+            // Preserve the historical wire default of zero.
+            proto: IpProtocol::from(0u8),
+            mode: XfrmMode::default(),
+            reserved: 0,
+            reqid: 0,
+            old_family: 0,
+            new_family: 0,
+        }
+    }
 }
 
 #[derive(
@@ -82,7 +103,7 @@ impl XfrmUserMigrate {
             old_saddr,
             new_daddr,
             new_saddr,
-            proto: raw.proto,
+            proto: protocol_from_u8(raw.proto),
             mode: XfrmMode::from(raw.mode),
             reserved: raw.reserved,
             reqid: raw.reqid,
@@ -92,8 +113,10 @@ impl XfrmUserMigrate {
     }
 }
 
-impl From<&XfrmUserMigrate> for UserMigrateBuffer {
-    fn from(value: &XfrmUserMigrate) -> Self {
+impl TryFrom<&XfrmUserMigrate> for UserMigrateBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserMigrate) -> Result<Self, Self::Error> {
         let mut old_daddr = [0u8; XFRM_ADDRESS_LEN];
         old_daddr
             .copy_from_slice(AddressBuffer::from(&value.old_daddr).as_bytes());
@@ -106,24 +129,24 @@ impl From<&XfrmUserMigrate> for UserMigrateBuffer {
         let mut new_saddr = [0u8; XFRM_ADDRESS_LEN];
         new_saddr
             .copy_from_slice(AddressBuffer::from(&value.new_saddr).as_bytes());
-        Self {
+        Ok(Self {
             old_daddr,
             old_saddr,
             new_daddr,
             new_saddr,
-            proto: value.proto,
+            proto: protocol_to_u8(value.proto)?,
             mode: value.mode.into(),
             reserved: value.reserved,
             reqid: value.reqid,
             old_family: value.old_family,
             new_family: value.new_family,
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserMigrate {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserMigrateBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserMigrateBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }

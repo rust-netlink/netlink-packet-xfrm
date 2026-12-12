@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -55,21 +55,25 @@ impl XfrmUserExpire {
     }
 }
 
-impl From<&XfrmUserExpire> for UserExpireBuffer {
-    fn from(value: &XfrmUserExpire) -> Self {
+impl TryFrom<&XfrmUserExpire> for UserExpireBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmUserExpire) -> Result<Self, Self::Error> {
         let mut state = [0u8; XFRM_USER_SA_INFO_LEN];
-        state.copy_from_slice(UserSaInfoBuffer::from(&value.state).as_bytes());
-        Self {
+        state.copy_from_slice(
+            UserSaInfoBuffer::try_from(&value.state)?.as_bytes(),
+        );
+        Ok(Self {
             state,
             hard: value.hard,
             padding: [0; 7],
-        }
+        })
     }
 }
 
 impl Emitable for XfrmUserExpire {
-    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        let raw = UserExpireBuffer::from(self);
+    fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        let raw = UserExpireBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         Ok(())
     }
