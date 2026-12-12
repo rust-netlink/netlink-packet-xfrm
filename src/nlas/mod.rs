@@ -16,9 +16,9 @@ mod user_offload;
 mod user_template;
 
 use netlink_packet_core::{
-    append_bytes, append_u32, append_u64, parse_u32, parse_u64, parse_u8,
-    DecodeError, DefaultNla, Emitable, EncodeError, ErrorContext, Nla,
-    NlaBuffer, NlasIterator, Parseable,
+    append_bytes, append_u16, append_u32, append_u64, parse_u16, parse_u32,
+    parse_u64, parse_u8, DecodeError, DefaultNla, Emitable, EncodeError,
+    ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
 };
 
 use self::user_template::XFRM_USER_TEMPLATE_LEN;
@@ -84,6 +84,12 @@ const XFRMA_MTIMER_THRESH: u16 = 32;
 const XFRMA_SA_DIR: u16 = 33;
 const XFRMA_NAT_KEEPALIVE_INTERVAL: u16 = 34;
 const XFRMA_SA_PCPU: u16 = 35;
+const XFRMA_IPTFS_DROP_TIME: u16 = 36;
+const XFRMA_IPTFS_REORDER_WINDOW: u16 = 37;
+const XFRMA_IPTFS_DONT_FRAG: u16 = 38;
+const XFRMA_IPTFS_INIT_DELAY: u16 = 39;
+const XFRMA_IPTFS_MAX_QSIZE: u16 = 40;
+const XFRMA_IPTFS_PKT_SIZE: u16 = 41;
 
 pub const XFRM_SA_XFLAG_DONT_ENCAP_DSCP: u32 = 1;
 pub const XFRM_SA_XFLAG_OSEQ_MAY_WRAP: u32 = 2;
@@ -115,6 +121,12 @@ pub enum XfrmAttrs {
                               * ms) */
     ExtraFlags(u32),
     IfId(u32),
+    IptfsDontFrag,
+    IptfsDropTime(u32),
+    IptfsInitDelay(u32),
+    IptfsMaxQsize(u32),
+    IptfsPktSize(u32),
+    IptfsReorderWindow(u16),
     KmAddress(UserKmAddress),
     LastUsed(u64),
     LifetimeBytes(Lifetime), // byte lifetime value
@@ -160,6 +172,12 @@ impl Nla for XfrmAttrs {
             EventTimeThreshold(ref v) => append_u32(out, *v),
             ExtraFlags(ref v) => append_u32(out, *v),
             IfId(ref v) => append_u32(out, *v),
+            IptfsDontFrag => {}
+            IptfsDropTime(ref v) => append_u32(out, *v),
+            IptfsInitDelay(ref v) => append_u32(out, *v),
+            IptfsMaxQsize(ref v) => append_u32(out, *v),
+            IptfsPktSize(ref v) => append_u32(out, *v),
+            IptfsReorderWindow(ref v) => append_u16(out, *v),
             KmAddress(ref v) => v.emit(out)?,
             LastUsed(ref v) => append_u64(out, *v),
             LifetimeBytes(ref v) => v.emit(out)?,
@@ -210,6 +228,12 @@ impl Nla for XfrmAttrs {
             EventTimeThreshold(_) => XFRMA_ETIMER_THRESH,
             ExtraFlags(_) => XFRMA_SA_EXTRA_FLAGS,
             IfId(_) => XFRMA_IF_ID,
+            IptfsDontFrag => XFRMA_IPTFS_DONT_FRAG,
+            IptfsDropTime(_) => XFRMA_IPTFS_DROP_TIME,
+            IptfsInitDelay(_) => XFRMA_IPTFS_INIT_DELAY,
+            IptfsMaxQsize(_) => XFRMA_IPTFS_MAX_QSIZE,
+            IptfsPktSize(_) => XFRMA_IPTFS_PKT_SIZE,
+            IptfsReorderWindow(_) => XFRMA_IPTFS_REORDER_WINDOW,
             KmAddress(_) => XFRMA_KMADDRESS,
             LastUsed(_) => XFRMA_LASTUSED,
             LifetimeBytes(_) => XFRMA_LTIME_VAL,
@@ -281,6 +305,30 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttrs {
             XFRMA_IF_ID => {
                 IfId(parse_u32(payload).context("invalid XFRMA_IF_ID")?)
             }
+            XFRMA_IPTFS_DROP_TIME => IptfsDropTime(
+                parse_u32(payload).context("invalid XFRMA_IPTFS_DROP_TIME")?,
+            ),
+            XFRMA_IPTFS_REORDER_WINDOW => IptfsReorderWindow(
+                parse_u16(payload)
+                    .context("invalid XFRMA_IPTFS_REORDER_WINDOW")?,
+            ),
+            XFRMA_IPTFS_DONT_FRAG => {
+                if !payload.is_empty() {
+                    return Err(DecodeError::from(
+                        "XFRMA_IPTFS_DONT_FRAG payload must be empty",
+                    ));
+                }
+                IptfsDontFrag
+            }
+            XFRMA_IPTFS_INIT_DELAY => IptfsInitDelay(
+                parse_u32(payload).context("invalid XFRMA_IPTFS_INIT_DELAY")?,
+            ),
+            XFRMA_IPTFS_MAX_QSIZE => IptfsMaxQsize(
+                parse_u32(payload).context("invalid XFRMA_IPTFS_MAX_QSIZE")?,
+            ),
+            XFRMA_IPTFS_PKT_SIZE => IptfsPktSize(
+                parse_u32(payload).context("invalid XFRMA_IPTFS_PKT_SIZE")?,
+            ),
             XFRMA_KMADDRESS => KmAddress(
                 UserKmAddress::parse(payload)
                     .context("invalid XFRMA_KMADDRESS")?,
