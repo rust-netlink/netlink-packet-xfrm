@@ -1923,7 +1923,14 @@ fn test_algorithm_key_length_is_validated() {
     }
 
     let valid = alg_payload(b"cbc(aes)", 128, &[0x11; 16]);
-    assert_eq!(Alg::parse(&valid).unwrap().alg_key, vec![0x11; 16]);
+    let alg = Alg::parse(&valid).unwrap();
+    assert_eq!(alg.alg_key, vec![0x11; 16]);
+    let mut out = Vec::new();
+    alg.emit(&mut out).unwrap();
+    assert_eq!(out, valid);
+    let mut invalid = alg.clone();
+    invalid.alg_key.pop();
+    assert!(invalid.emit(&mut Vec::new()).is_err());
     assert!(Alg::parse(&alg_payload(b"cbc(aes)", 128, &[0x11; 8])).is_err());
     assert!(Alg::parse(&alg_payload(b"cbc(aes)", 128, &[0x11; 17])).is_err());
 
@@ -1942,7 +1949,14 @@ fn test_algorithm_key_length_is_validated() {
     }
 
     let valid = algo_auth_payload(b"hmac(sha1)", 160, 96, &[0x22; 20]);
-    assert_eq!(AlgAuth::parse(&valid).unwrap().alg_key, vec![0x22; 20]);
+    let alg = AlgAuth::parse(&valid).unwrap();
+    assert_eq!(alg.alg_key, vec![0x22; 20]);
+    let mut out = Vec::new();
+    alg.emit(&mut out).unwrap();
+    assert_eq!(out, valid);
+    let mut invalid = alg.clone();
+    invalid.alg_key.pop();
+    assert!(invalid.emit(&mut Vec::new()).is_err());
     assert!(AlgAuth::parse(&algo_auth_payload(
         b"hmac(sha1)",
         160,
@@ -1973,7 +1987,14 @@ fn test_algorithm_key_length_is_validated() {
     }
 
     let valid = algo_aead_payload(b"rfc4106(gcm(aes))", 160, 128, &[0x33; 20]);
-    assert_eq!(AlgAead::parse(&valid).unwrap().alg_key, vec![0x33; 20]);
+    let alg = AlgAead::parse(&valid).unwrap();
+    assert_eq!(alg.alg_key, vec![0x33; 20]);
+    let mut out = Vec::new();
+    alg.emit(&mut out).unwrap();
+    assert_eq!(out, valid);
+    let mut invalid = alg.clone();
+    invalid.alg_key.pop();
+    assert!(invalid.emit(&mut Vec::new()).is_err());
     assert!(AlgAead::parse(&algo_aead_payload(
         b"rfc4106(gcm(aes))",
         160,
