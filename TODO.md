@@ -12,5 +12,3 @@
   available. Avoid a crate-local duplicate of
   `netlink-packet-route`'s `IpProtocol`, and keep the 255 wildcard
   distinct from `IPPROTO_RAW`.
-- Keep `LifetimeConfig::INFINITE` as the in-band lifetime sentinel unless
-  the lifetime limit fields are redesigned as a separate type.
