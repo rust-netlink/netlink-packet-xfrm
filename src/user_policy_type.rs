@@ -4,11 +4,15 @@ use std::mem::size_of;
 
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+/// An `XFRMA_POLICY_TYPE` policy type attribute.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserPolicyType {
+    /// Policy type, one of the `XFRM_POLICY_TYPE_*` constants.
     pub ptype: u8,
+    /// Reserved field.
     pub reserved1: u16,
+    /// Reserved field.
     pub reserved2: u8,
 }
 
@@ -32,12 +36,17 @@ pub(crate) struct UserPolicyTypeBuffer {
     padding2: [u8; 1],
 }
 
+/// Main policy type.
 pub const XFRM_POLICY_TYPE_MAIN: u8 = 0;
+/// Sub-policy type.
 pub const XFRM_POLICY_TYPE_SUB: u8 = 1;
+/// Maximum valid policy type plus one.
 pub const XFRM_POLICY_TYPE_MAX: u8 = 2;
+/// Wildcard policy type.
 pub const XFRM_POLICY_TYPE_ANY: u8 = 255;
 
 impl UserPolicyType {
+    /// Parse a policy type from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserPolicyTypeBuffer::ref_from_prefix(payload).map_err(|_| {

@@ -11,10 +11,13 @@ use crate::{
     split_fixed,
     state::sadinfo::{nlas::VecSadInfoAttrs, SadInfoAttrs},
 };
+/// An `XFRM_MSG_NEWSADINFO` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct NewSadInfoMessage {
+    /// SAD info flags.
     pub flags: u32,
+    /// SAD info attributes.
     pub nlas: Vec<SadInfoAttrs>,
 }
 
@@ -41,9 +44,11 @@ impl Parseable<[u8]> for NewSadInfoMessage {
     }
 }
 
+/// An `XFRM_MSG_GETSADINFO` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct GetSadInfoMessage {
+    /// SAD info flags.
     pub flags: u32,
 }
 

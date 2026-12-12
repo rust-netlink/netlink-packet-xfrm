@@ -4,14 +4,21 @@ use std::mem::size_of;
 
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+/// SPD counters.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct SpdInfo {
+    /// Inbound policy count.
     pub incnt: u32,
+    /// Outbound policy count.
     pub outcnt: u32,
+    /// Forward policy count.
     pub fwdcnt: u32,
+    /// Inbound policy selection count.
     pub inscnt: u32,
+    /// Outbound policy selection count.
     pub outscnt: u32,
+    /// Forward policy selection count.
     pub fwdscnt: u32,
 }
 
@@ -37,6 +44,7 @@ pub(crate) struct SpdInfoBuffer {
 }
 
 impl SpdInfo {
+    /// Parse SPD counters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             SpdInfoBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -77,10 +85,13 @@ impl Emitable for SpdInfo {
     }
 }
 
+/// SPD hash table information.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct SpdHInfo {
+    /// Number of hash buckets.
     pub spdhcnt: u32,
+    /// Maximum number of hash buckets.
     pub spdhmcnt: u32,
 }
 
@@ -102,6 +113,7 @@ pub(crate) struct SpdHInfoBuffer {
 }
 
 impl SpdHInfo {
+    /// Parse SPD hash table information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             SpdHInfoBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -134,10 +146,13 @@ impl Emitable for SpdHInfo {
     }
 }
 
+/// SPD hash threshold.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct SpdHThresh {
+    /// Left threshold bits.
     pub lbits: u8,
+    /// Right threshold bits.
     pub rbits: u8,
 }
 
@@ -159,6 +174,7 @@ pub(crate) struct SpdHThreshBuffer {
 }
 
 impl SpdHThresh {
+    /// Parse an SPD hash threshold from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             SpdHThreshBuffer::ref_from_prefix(payload).map_err(|_| {

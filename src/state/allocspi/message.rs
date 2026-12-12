@@ -7,13 +7,17 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttrs, split_fixed, UserSpiInfo, UserSpiInfoBuffer, XfrmAttrs,
+    nlas::VecXfrmAttribute, split_fixed, UserSpiInfo, UserSpiInfoBuffer,
+    XfrmAttribute,
 };
+/// An `XFRM_MSG_ALLOCSPI` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct AllocSpiMessage {
+    /// SPI allocation parameters.
     pub spi_info: UserSpiInfo,
-    pub nlas: Vec<XfrmAttrs>,
+    /// Additional attributes.
+    pub nlas: Vec<XfrmAttribute>,
 }
 
 impl Emitable for AllocSpiMessage {
@@ -32,7 +36,7 @@ impl Parseable<[u8]> for AllocSpiMessage {
             .context("failed to parse state allocspi message spi info")?;
         Ok(Self {
             spi_info,
-            nlas: VecXfrmAttrs::parse(tail)
+            nlas: VecXfrmAttribute::parse(tail)
                 .context("failed to parse state allocspi message NLAs")?
                 .0,
         })

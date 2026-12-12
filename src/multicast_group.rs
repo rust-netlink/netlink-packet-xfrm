@@ -14,13 +14,21 @@ const XFRMNLGRP_MAPPING: u32 = 8;
 #[repr(u32)]
 #[non_exhaustive]
 pub enum XfrmMulticastGroup {
+    /// Acquire notifications.
     Acquire = XFRMNLGRP_ACQUIRE,
+    /// Expiration notifications.
     Expire = XFRMNLGRP_EXPIRE,
+    /// Security association notifications.
     Sa = XFRMNLGRP_SA,
+    /// Security policy notifications.
     Policy = XFRMNLGRP_POLICY,
+    /// Async event notifications.
     AsyncEvents = XFRMNLGRP_AEVENTS,
+    /// Report notifications.
     Report = XFRMNLGRP_REPORT,
+    /// Migrate notifications.
     Migrate = XFRMNLGRP_MIGRATE,
+    /// NAT-T mapping notifications.
     Mapping = XFRMNLGRP_MAPPING,
 }
 

@@ -7,16 +7,18 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttrs, split_fixed, UserMigrateState, UserMigrateStateBuffer,
-    XfrmAttrs,
+    nlas::VecXfrmAttribute, split_fixed, UserMigrateState,
+    UserMigrateStateBuffer, XfrmAttribute,
 };
 
 /// `XFRM_MSG_MIGRATE_STATE` request or notification.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct MigrateStateMessage {
+    /// Migration parameters.
     pub user_migrate_state: UserMigrateState,
-    pub nlas: Vec<XfrmAttrs>,
+    /// Additional attributes.
+    pub nlas: Vec<XfrmAttribute>,
 }
 
 impl Emitable for MigrateStateMessage {
@@ -35,7 +37,7 @@ impl Parseable<[u8]> for MigrateStateMessage {
             .context("failed to parse migrate state message payload")?;
         Ok(Self {
             user_migrate_state,
-            nlas: VecXfrmAttrs::parse(tail)
+            nlas: VecXfrmAttribute::parse(tail)
                 .context("failed to parse migrate state message NLAs")?
                 .0,
         })

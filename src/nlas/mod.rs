@@ -24,7 +24,7 @@ use netlink_packet_core::{
 use self::user_template::XFRM_USER_TEMPLATE_LEN;
 pub use self::{
     address_filter::AddressFilter,
-    alg::{Alg, XFRM_ALG_NAME_LEN},
+    alg::{Alg, AlgName, XFRM_ALG_NAME_LEN},
     alg_aead::{AlgAead, XFRM_ALG_AEAD_NAME_LEN},
     alg_auth::{AlgAuth, XFRM_ALG_AUTH_NAME_LEN},
     encap_tmpl::{
@@ -91,75 +91,122 @@ const XFRMA_IPTFS_INIT_DELAY: u16 = 39;
 const XFRMA_IPTFS_MAX_QSIZE: u16 = 40;
 const XFRMA_IPTFS_PKT_SIZE: u16 = 41;
 
+/// Do not copy the DSCP value into the outer IP header.
 pub const XFRM_SA_XFLAG_DONT_ENCAP_DSCP: u32 = 1;
+/// Allow the outbound sequence number to wrap.
 pub const XFRM_SA_XFLAG_OSEQ_MAY_WRAP: u32 = 2;
 
-pub(crate) struct VecXfrmAttrs(pub(crate) Vec<XfrmAttrs>);
+pub(crate) struct VecXfrmAttribute(pub(crate) Vec<XfrmAttribute>);
 
-impl Parseable<[u8]> for VecXfrmAttrs {
+impl Parseable<[u8]> for VecXfrmAttribute {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let mut nlas = vec![];
         for nla_buf in NlasIterator::new(buf)? {
-            nlas.push(XfrmAttrs::parse(&nla_buf)?);
+            nlas.push(XfrmAttribute::parse(&nla_buf)?);
         }
         Ok(Self(nlas))
     }
 }
 
+/// A shared XFRM netlink attribute.
+///
+/// Attributes that are not known to this crate are preserved as
+/// [`XfrmAttribute::Other`].
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
-pub enum XfrmAttrs {
+pub enum XfrmAttribute {
+    /// `XFRMA_ADDRESS_FILTER`.
     AddressFilter(address_filter::AddressFilter),
+    /// `XFRMA_ALG_AUTH`.
     AuthenticationAlg(Alg),
+    /// `XFRMA_ALG_AUTH_TRUNC`.
     AuthenticationAlgTrunc(AlgAuth),
+    /// `XFRMA_COADDR`.
     CareOfAddr(Address),
+    /// `XFRMA_ALG_COMP`.
     CompressionAlg(Alg),
+    /// `XFRMA_ENCAP`.
     EncapsulationTemplate(EncapTmpl),
+    /// `XFRMA_ALG_CRYPT`.
     EncryptionAlg(Alg),
+    /// `XFRMA_ALG_AEAD`.
     EncryptionAlgAead(AlgAead),
-    EventTimeThreshold(u32), /* replay event timer threshold (rate limit in
-                              * ms) */
+    /// `XFRMA_ETIMER_THRESH` replay event timer threshold in milliseconds.
+    EventTimeThreshold(u32),
+    /// `XFRMA_SA_EXTRA_FLAGS`.
     ExtraFlags(u32),
+    /// `XFRMA_IF_ID`.
     IfId(u32),
+    /// `XFRMA_IPTFS_DONT_FRAG`.
     IptfsDontFrag,
+    /// `XFRMA_IPTFS_DROP_TIME`.
     IptfsDropTime(u32),
+    /// `XFRMA_IPTFS_INIT_DELAY`.
     IptfsInitDelay(u32),
+    /// `XFRMA_IPTFS_MAX_QSIZE`.
     IptfsMaxQsize(u32),
+    /// `XFRMA_IPTFS_PKT_SIZE`.
     IptfsPktSize(u32),
+    /// `XFRMA_IPTFS_REORDER_WINDOW`.
     IptfsReorderWindow(u16),
+    /// `XFRMA_KMADDRESS`.
     KmAddress(UserKmAddress),
+    /// `XFRMA_LASTUSED`.
     LastUsed(u64),
-    LifetimeBytes(Lifetime), // byte lifetime value
+    /// `XFRMA_LTIME_VAL` byte lifetime value.
+    LifetimeBytes(Lifetime),
+    /// `XFRMA_MTIMER_THRESH`.
     MappingTimeThreshold(u32),
+    /// `XFRMA_MARK`.
     Mark(mark::Mark),
+    /// `XFRMA_SET_MARK_MASK`.
     MarkMask(u32),
+    /// `XFRMA_SET_MARK`.
     MarkVal(u32),
+    /// `XFRMA_MIGRATE`.
     Migrate(UserMigrate),
+    /// `XFRMA_NAT_KEEPALIVE_INTERVAL`.
     NatKeepaliveInterval(u32),
+    /// `XFRMA_OFFLOAD_DEV`.
     OffloadDevice(UserOffloadDev),
+    /// `XFRMA_PAD` padding payload.
     Pad(Vec<u8>),
+    /// `XFRMA_POLICY`.
     PolicyInfo(UserPolicyInfo),
+    /// `XFRMA_POLICY_TYPE`.
     PolicyType(UserPolicyType),
+    /// `XFRMA_PROTO`.
     Proto(u8),
-    ReplayState(Replay), // replay window sequence number state
-    ReplayStateEsn(ReplayEsn), // replay window extended sequence number state
-    ReplayThreshold(u32), // kernel replay event threshold
+    /// `XFRMA_REPLAY_VAL` replay window sequence number state.
+    ReplayState(Replay),
+    /// `XFRMA_REPLAY_ESN_VAL` extended replay window state.
+    ReplayStateEsn(ReplayEsn),
+    /// `XFRMA_REPLAY_THRESH` kernel replay event threshold.
+    ReplayThreshold(u32),
+    /// `XFRMA_SA_DIR`.
     SaDir(u8),
+    /// `XFRMA_SA`.
     SaInfo(UserSaInfo),
+    /// `XFRMA_SA_PCPU`.
     SaPcpu(u32),
+    /// `XFRMA_SEC_CTX`.
     SecurityContext(SecurityCtx),
+    /// `XFRMA_SRCADDR`.
     SrcAddr(Address),
+    /// `XFRMA_TMPL` policy templates.
     Template(Vec<UserTemplate>),
+    /// `XFRMA_TFCPAD`.
     TfcPadding(u32),
+    /// `XFRMA_UNSPEC`.
     Unspec(Vec<u8>),
-
+    /// An attribute that is unknown to this crate.
     Other(DefaultNla),
 }
 
-impl Nla for XfrmAttrs {
+impl Nla for XfrmAttribute {
     #[rustfmt::skip]
     fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
-        use self::XfrmAttrs::*;
+        use self::XfrmAttribute::*;
         match *self {
             AddressFilter(ref v) => v.emit(out)?,
             AuthenticationAlg(ref v) => v.emit(out)?,
@@ -215,7 +262,7 @@ impl Nla for XfrmAttrs {
     }
 
     fn kind(&self) -> u16 {
-        use self::XfrmAttrs::*;
+        use self::XfrmAttribute::*;
         match *self {
             AddressFilter(_) => XFRMA_ADDRESS_FILTER,
             AuthenticationAlg(_) => XFRMA_ALG_AUTH,
@@ -265,9 +312,9 @@ impl Nla for XfrmAttrs {
     }
 }
 
-impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttrs {
+impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
     fn parse(buf: &NlaBuffer<'a>) -> Result<Self, DecodeError> {
-        use self::XfrmAttrs::*;
+        use self::XfrmAttribute::*;
         let payload = buf.value();
         Ok(match buf.kind() {
             XFRMA_ADDRESS_FILTER => AddressFilter(

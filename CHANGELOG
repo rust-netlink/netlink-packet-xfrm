@@ -7,12 +7,21 @@
  - Replace `XfrmMessage::Other((u16, Vec<u8>))` with
    `XfrmMessage::Other(OpaqueMessage)`. The new type exposes
    `message_type()` and `payload()`.
- - `XfrmAttrs::Pad()` now carries the raw attribute payload so non-empty PAD
+ - `XfrmAttribute::Pad()` now carries the raw attribute payload so non-empty PAD
    attributes round-trip.
  - `policy::DefaultMessage` now stores trailing bytes and has a `new()`
    constructor. This preserves the padding byte in GETDEFAULT responses.
  - `XfrmMessage::parse_with_flags()` is now the dump-aware parsing entry
    point.
+ - Rename `XfrmAttrs` to `XfrmAttribute`.
+ - Rename the `XfrmMessage` variants `AddPolicy`, `DeletePolicy`,
+   `UpdatePolicy`, `AddSa`, `DeleteSa` and `UpdateSa` to `NewPolicy`,
+   `DelPolicy`, `SetPolicy`, `NewSa`, `DelSa` and `SetSa`. The corresponding
+   `XfrmMessageType` variants are now `SetPolicy` and `SetSa`.
+ - Move `GetDumpMessage` from `state` to the crate root, since it is shared
+   by state and policy dump requests.
+ - Change the `alg_name` field of `Alg`, `AlgAead` and `AlgAuth` from a raw
+   byte array to `AlgName`.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
@@ -27,6 +36,13 @@
    `XFRMA_NAT_KEEPALIVE_INTERVAL`.
  - Add newer XFRM mode, policy, SA direction and offload constants.
  - Add `OpaqueMessage` for unknown XFRM message types.
+ - Add `is_*` helper methods for every `XfrmMessage` variant.
+ - Add `Alg::new`, `AlgAead::new`, `AlgAuth::new`, `Selector::new`,
+   `UserSaInfo::new` and `UserPolicyInfo::new` constructors, plus builder
+   methods for the state and policy info types.
+ - Add `Display` and `FromStr` implementations for `Address` and `AlgName`.
+ - Document every public type and item and enable the `missing_docs` lint.
+ - Split the tests into `state`, `policy`, `monitor` and top-level modules.
 
 ### Bug fixes
  - Return `DecodeError` instead of panicking when a message payload is

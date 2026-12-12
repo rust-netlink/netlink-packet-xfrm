@@ -8,12 +8,17 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
+/// Key manager local and remote addresses.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserKmAddress {
+    /// Local address.
     pub local: Address,
+    /// Remote address.
     pub remote: Address,
+    /// Reserved field.
     pub reserved: u32,
+    /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
 }
 
@@ -38,6 +43,7 @@ pub(crate) struct UserKmAddressBuffer {
 }
 
 impl UserKmAddress {
+    /// Parse key manager addresses from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserKmAddressBuffer::ref_from_prefix(payload).map_err(|_| {

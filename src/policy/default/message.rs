@@ -7,9 +7,11 @@ use netlink_packet_core::{
 };
 
 use crate::{split_fixed, UserPolicyDefault, UserPolicyDefaultBuffer};
+/// An `XFRM_MSG_SETDEFAULT` or `XFRM_MSG_GETDEFAULT` request or response.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct DefaultMessage {
+    /// Default policy values.
     pub user_policy: UserPolicyDefault,
     /// Bytes following the fixed-size `xfrm_userpolicy_default` structure.
     ///
@@ -19,6 +21,7 @@ pub struct DefaultMessage {
 }
 
 impl DefaultMessage {
+    /// Create a default policy message from the policy values.
     pub fn new(user_policy: UserPolicyDefault) -> Self {
         Self {
             user_policy,
@@ -26,6 +29,7 @@ impl DefaultMessage {
         }
     }
 
+    /// Return the bytes that follow the fixed-size user policy structure.
     pub fn trailing(&self) -> &[u8] {
         &self.trailing
     }

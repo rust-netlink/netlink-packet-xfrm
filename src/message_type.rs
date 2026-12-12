@@ -31,32 +31,59 @@ const XFRM_MSG_MIGRATE_STATE: u16 = 0x29;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum XfrmMessageType {
+    /// `XFRM_MSG_NEWSA`.
     NewSa,
+    /// `XFRM_MSG_DELSA`.
     DelSa,
+    /// `XFRM_MSG_GETSA`.
     GetSa,
+    /// `XFRM_MSG_NEWPOLICY`.
     NewPolicy,
+    /// `XFRM_MSG_DELPOLICY`.
     DelPolicy,
+    /// `XFRM_MSG_GETPOLICY`.
     GetPolicy,
+    /// `XFRM_MSG_ALLOCSPI`.
     AllocSpi,
+    /// `XFRM_MSG_ACQUIRE`.
     Acquire,
+    /// `XFRM_MSG_EXPIRE`.
     Expire,
-    UpdatePolicy,
-    UpdateSa,
+    /// `XFRM_MSG_UPDPOLICY`.
+    SetPolicy,
+    /// `XFRM_MSG_UPDSA`.
+    SetSa,
+    /// `XFRM_MSG_POLEXPIRE`.
     PolicyExpire,
+    /// `XFRM_MSG_FLUSHSA`.
     FlushSa,
+    /// `XFRM_MSG_FLUSHPOLICY`.
     FlushPolicy,
+    /// `XFRM_MSG_NEWAE`.
     NewAsyncEvent,
+    /// `XFRM_MSG_GETAE`.
     GetAsyncEvent,
+    /// `XFRM_MSG_REPORT`.
     Report,
+    /// `XFRM_MSG_MIGRATE`.
     Migrate,
+    /// `XFRM_MSG_NEWSADINFO`.
     NewSadInfo,
+    /// `XFRM_MSG_GETSADINFO`.
     GetSadInfo,
+    /// `XFRM_MSG_NEWSPDINFO`.
     NewSpdInfo,
+    /// `XFRM_MSG_GETSPDINFO`.
     GetSpdInfo,
+    /// `XFRM_MSG_MAPPING`.
     Mapping,
+    /// `XFRM_MSG_SETDEFAULT`.
     SetDefault,
+    /// `XFRM_MSG_GETDEFAULT`.
     GetDefault,
+    /// `XFRM_MSG_MIGRATE_STATE`.
     MigrateState,
+    /// A message type that is unknown to this crate.
     Other(u16),
 }
 
@@ -72,8 +99,8 @@ impl From<u16> for XfrmMessageType {
             XFRM_MSG_ALLOCSPI => Self::AllocSpi,
             XFRM_MSG_ACQUIRE => Self::Acquire,
             XFRM_MSG_EXPIRE => Self::Expire,
-            XFRM_MSG_UPDPOLICY => Self::UpdatePolicy,
-            XFRM_MSG_UPDSA => Self::UpdateSa,
+            XFRM_MSG_UPDPOLICY => Self::SetPolicy,
+            XFRM_MSG_UPDSA => Self::SetSa,
             XFRM_MSG_POLEXPIRE => Self::PolicyExpire,
             XFRM_MSG_FLUSHSA => Self::FlushSa,
             XFRM_MSG_FLUSHPOLICY => Self::FlushPolicy,
@@ -106,8 +133,8 @@ impl From<XfrmMessageType> for u16 {
             XfrmMessageType::AllocSpi => XFRM_MSG_ALLOCSPI,
             XfrmMessageType::Acquire => XFRM_MSG_ACQUIRE,
             XfrmMessageType::Expire => XFRM_MSG_EXPIRE,
-            XfrmMessageType::UpdatePolicy => XFRM_MSG_UPDPOLICY,
-            XfrmMessageType::UpdateSa => XFRM_MSG_UPDSA,
+            XfrmMessageType::SetPolicy => XFRM_MSG_UPDPOLICY,
+            XfrmMessageType::SetSa => XFRM_MSG_UPDSA,
             XfrmMessageType::PolicyExpire => XFRM_MSG_POLEXPIRE,
             XfrmMessageType::FlushSa => XFRM_MSG_FLUSHSA,
             XfrmMessageType::FlushPolicy => XFRM_MSG_FLUSHPOLICY,

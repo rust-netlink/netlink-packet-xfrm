@@ -4,11 +4,15 @@ use std::mem::size_of;
 
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+/// Replay window state.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct Replay {
+    /// Highest received sequence number.
     pub oseq: u32,
+    /// Sequence number of the next expected packet.
     pub seq: u32,
+    /// Replay bitmap.
     pub bitmap: u32,
 }
 
@@ -31,6 +35,7 @@ pub(crate) struct ReplayBuffer {
 }
 
 impl Replay {
+    /// Parse replay state from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             ReplayBuffer::ref_from_prefix(payload).map_err(|_| {

@@ -8,10 +8,13 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{UserPolicyInfo, UserPolicyInfoBuffer, XFRM_USER_POLICY_INFO_LEN};
+/// The fixed `xfrm_user_polexpire` payload of a policy expire notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserPolicyExpire {
+    /// The expired policy.
     pub pol: UserPolicyInfo,
+    /// Non-zero for a hard expiration, zero for a soft expiration.
     pub hard: u8,
 }
 
@@ -34,6 +37,7 @@ pub(crate) struct UserPolicyExpireBuffer {
 }
 
 impl UserPolicyExpire {
+    /// Parse policy expiration information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = UserPolicyExpireBuffer::ref_from_prefix(payload)
             .map_err(|_| {

@@ -8,14 +8,18 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
+/// UDP or TCP encapsulation parameters.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct EncapTmpl {
+    /// Encapsulation type, one of the `UDP_ENCAP_*` or `TCP_ENCAP_*`
+    /// constants.
     pub encap_type: u16,
     /// Encapsulation source port in host byte order.
     pub encap_sport: u16,
     /// Encapsulation destination port in host byte order.
     pub encap_dport: u16,
+    /// Original address for the encapsulation.
     pub encap_oa: Address,
 }
 
@@ -39,11 +43,15 @@ pub(crate) struct EncapTmplBuffer {
     encap_oa: [u8; XFRM_ADDRESS_LEN],
 }
 
+/// UDP encapsulation for ESP in UDP without IKE.
 pub const UDP_ENCAP_ESPINUDP_NON_IKE: u16 = 1;
+/// UDP encapsulation for ESP in UDP.
 pub const UDP_ENCAP_ESPINUDP: u16 = 2;
+/// TCP encapsulation for ESP in TCP.
 pub const TCP_ENCAP_ESPINTCP: u16 = 7;
 
 impl EncapTmpl {
+    /// Parse encapsulation parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             EncapTmplBuffer::ref_from_prefix(payload).map_err(|_| {

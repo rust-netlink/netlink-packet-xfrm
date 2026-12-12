@@ -25,12 +25,17 @@ impl Parseable<[u8]> for VecSadInfoAttrs {
     }
 }
 
+/// A SAD info attribute.
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
 pub enum SadInfoAttrs {
+    /// `XFRMA_SAD_UNSPEC`.
     Unspec(Vec<u8>),
+    /// `XFRMA_SAD_CNT`.
     SadCount(u32),
+    /// `XFRMA_SAD_HINFO`.
     SadHInfo(sad_info::SadHInfo),
+    /// An attribute that is unknown to this crate.
     Other(DefaultNla),
 }
 

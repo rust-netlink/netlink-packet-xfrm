@@ -13,18 +13,29 @@ use crate::{
 
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
+/// An `XFRMA_TMPL` policy template.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct UserTemplate {
+    /// Template state identifier.
     pub id: Id,
+    /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
+    /// Template source address.
     pub saddr: Address,
+    /// Replay request ID.
     pub reqid: u32,
+    /// XFRM mode.
     pub mode: u8,
+    /// Sharing mode.
     pub share: u8,
+    /// Non-zero if the template is optional.
     pub optional: u8,
+    /// Allowed authentication algorithms.
     pub aalgos: u32,
+    /// Allowed encryption algorithms.
     pub ealgos: u32,
+    /// Allowed compression algorithms.
     pub calgos: u32,
 }
 
@@ -75,6 +86,7 @@ impl Default for UserTemplate {
 }
 
 impl UserTemplate {
+    /// Parse a policy template from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserTemplateBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -192,6 +204,7 @@ impl UserTemplate {
         self.optional = if optional { 1 } else { 0 };
     }
 
+    /// Sets the replay request ID.
     pub fn reqid(&mut self, reqid: u32) {
         self.reqid = reqid;
     }

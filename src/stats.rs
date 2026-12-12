@@ -4,11 +4,15 @@ use std::mem::size_of;
 
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+/// XFRM replay and integrity statistics.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct Stats {
+    /// Replay window size.
     pub replay_window: u32,
+    /// Number of replayed packets.
     pub replay: u32,
+    /// Number of packets that failed integrity checks.
     pub integrity_failed: u32,
 }
 
@@ -33,6 +37,7 @@ pub(crate) struct StatsBuffer {
 }
 
 impl Stats {
+    /// Parse statistics from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = StatsBuffer::ref_from_prefix(payload).map_err(|_| {
             DecodeError::buffer_too_small(

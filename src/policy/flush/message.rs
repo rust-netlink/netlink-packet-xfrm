@@ -4,11 +4,13 @@ use netlink_packet_core::{
     DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
-use crate::{nlas::VecXfrmAttrs, XfrmAttrs};
+use crate::{nlas::VecXfrmAttribute, XfrmAttribute};
+/// An `XFRM_MSG_FLUSHPOLICY` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct FlushMessage {
-    pub nlas: Vec<XfrmAttrs>,
+    /// Additional attributes.
+    pub nlas: Vec<XfrmAttribute>,
 }
 
 impl Emitable for FlushMessage {
@@ -21,7 +23,7 @@ impl Emitable for FlushMessage {
 impl Parseable<[u8]> for FlushMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         Ok(Self {
-            nlas: VecXfrmAttrs::parse(buf)
+            nlas: VecXfrmAttribute::parse(buf)
                 .context("failed to parse policy flush message NLAs")?
                 .0,
         })

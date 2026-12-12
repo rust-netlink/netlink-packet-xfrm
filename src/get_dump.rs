@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: MIT
+
+//! Shared payload for XFRM dump requests.
+
+use netlink_packet_core::{
+    DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
+};
+
+use crate::{nlas::VecXfrmAttribute, XfrmAttribute};
+
+/// Payload of an XFRM dump request.
+///
+/// Both `XFRM_MSG_GETSA` and `XFRM_MSG_GETPOLICY` use this payload when the
+/// request is sent with `NLM_F_DUMP`. The payload only contains optional
+/// attributes used to filter the dump.
+#[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[non_exhaustive]
+pub struct GetDumpMessage {
+    /// Attributes filtering the dump request.
+    pub nlas: Vec<XfrmAttribute>,
+}
+
+impl Emitable for GetDumpMessage {
+    fn emit_value(&self, out: &mut Vec<u8>) -> Result<(), EncodeError> {
+        self.nlas.as_slice().emit(out)?;
+        Ok(())
+    }
+}
+
+impl Parseable<[u8]> for GetDumpMessage {
+    fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
+        Ok(Self {
+            nlas: VecXfrmAttribute::parse(buf)
+                .context("failed to parse XFRM dump request NLAs")?
+                .0,
+        })
+    }
+}

@@ -8,10 +8,13 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{UserSaInfo, UserSaInfoBuffer, XFRM_USER_SA_INFO_LEN};
+/// The fixed `xfrm_user_expire` payload of an expire notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserExpire {
+    /// The expired state.
     pub state: UserSaInfo,
+    /// Non-zero for a hard expiration, zero for a soft expiration.
     pub hard: u8,
 }
 
@@ -34,6 +37,7 @@ pub(crate) struct UserExpireBuffer {
 }
 
 impl UserExpire {
+    /// Parse expiration information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserExpireBuffer::ref_from_prefix(payload).map_err(|_| {

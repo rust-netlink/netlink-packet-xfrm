@@ -7,9 +7,11 @@ use netlink_packet_core::{
 };
 
 use crate::{split_fixed, AsyncEventId, AsyncEventIdBuffer};
+/// An `XFRM_MSG_GETAE` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct GetAsyncEventMessage {
+    /// Identity of the async event to query.
     pub id: AsyncEventId,
 }
 

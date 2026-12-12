@@ -7,13 +7,17 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttrs, split_fixed, UserSaInfo, UserSaInfoBuffer, XfrmAttrs,
+    nlas::VecXfrmAttribute, split_fixed, UserSaInfo, UserSaInfoBuffer,
+    XfrmAttribute,
 };
+/// An `XFRM_MSG_NEWSA` or `XFRM_MSG_UPDSA` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct ModifyMessage {
+    /// Security association description.
     pub user_sa_info: UserSaInfo,
-    pub nlas: Vec<XfrmAttrs>,
+    /// Additional attributes.
+    pub nlas: Vec<XfrmAttribute>,
 }
 
 impl Emitable for ModifyMessage {
@@ -32,7 +36,7 @@ impl Parseable<[u8]> for ModifyMessage {
             .context("failed to parse state modify message user sa info")?;
         Ok(Self {
             user_sa_info,
-            nlas: VecXfrmAttrs::parse(tail)
+            nlas: VecXfrmAttribute::parse(tail)
                 .context("failed to parse state modify message NLAs")?
                 .0,
         })

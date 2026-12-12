@@ -3,7 +3,8 @@
 use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, DecodeErrorKind, Emitable, EncodeError,
+    ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -12,24 +13,46 @@ use crate::{Address, XFRM_ADDRESS_LEN};
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
 
+/// IP protocol number for ICMP.
 pub const IPPROTO_ICMP: u8 = libc::IPPROTO_ICMP as u8;
+/// IP protocol number for TCP.
 pub const IPPROTO_TCP: u8 = libc::IPPROTO_TCP as u8;
+/// IP protocol number for UDP.
 pub const IPPROTO_UDP: u8 = libc::IPPROTO_UDP as u8;
+/// IP protocol number for DCCP.
 pub const IPPROTO_DCCP: u8 = libc::IPPROTO_DCCP as u8;
+/// IP protocol number for GRE.
 pub const IPPROTO_GRE: u8 = libc::IPPROTO_GRE as u8;
+/// IP protocol number for ICMPv6.
 pub const IPPROTO_ICMPV6: u8 = libc::IPPROTO_ICMPV6 as u8;
+/// IP protocol number for SCTP.
 pub const IPPROTO_SCTP: u8 = libc::IPPROTO_SCTP as u8;
+/// IP protocol number for Mobility Header.
 pub const IPPROTO_MH: u8 = libc::IPPROTO_MH as u8;
+/// IP protocol number for IPv6 routing headers.
 pub const IPPROTO_ROUTING: u8 = libc::IPPROTO_ROUTING as u8;
+/// IP protocol number for ESP.
 pub const IPPROTO_ESP: u8 = libc::IPPROTO_ESP as u8;
+/// IP protocol number for AH.
 pub const IPPROTO_AH: u8 = libc::IPPROTO_AH as u8;
+/// IP protocol number for IPv6 destination options.
 pub const IPPROTO_DSTOPTS: u8 = libc::IPPROTO_DSTOPTS as u8;
+/// IP protocol number for IPComp.
 pub const IPPROTO_COMP: u8 = libc::IPPROTO_COMP as u8;
+/// Wildcard value matching any IPsec protocol.
 pub const IPSEC_PROTO_ANY: u8 = u8::MAX;
-#[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
+
+/// An XFRM selector.
+///
+/// A selector describes which packets an SA or policy applies to. All
+/// addresses and port fields use host byte order; the conversion to network
+/// byte order is performed when the value is emitted.
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Default, Hash)]
 #[non_exhaustive]
 pub struct Selector {
+    /// Destination address.
     pub daddr: Address,
+    /// Source address.
     pub saddr: Address,
     /// Destination port in host byte order.
     pub dport: u16,
@@ -39,12 +62,18 @@ pub struct Selector {
     pub sport: u16,
     /// Source port mask in host byte order.
     pub sport_mask: u16,
+    /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
+    /// Destination prefix length.
     pub prefixlen_d: u8,
+    /// Source prefix length.
     pub prefixlen_s: u8,
+    /// IP protocol number, or [`IPSEC_PROTO_ANY`] to match any protocol.
     pub proto: u8,
-    pub ifindex: i32, // "int" in iproute2
-    pub user: u32,    // "__kernel_uid32_t" in iproute2
+    /// Interface index, or zero to match any interface.
+    pub ifindex: i32,
+    /// UID of the socket that created the selector, or zero.
+    pub user: u32,
 }
 
 pub(crate) const XFRM_SELECTOR_LEN: usize = 56;
@@ -78,6 +107,7 @@ pub(crate) struct SelectorBuffer {
 }
 
 impl Selector {
+    /// Parse this value from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             SelectorBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -136,6 +166,72 @@ impl Emitable for Selector {
 }
 
 impl Selector {
+    /// Create a selector from a source and destination prefix.
+    ///
+    /// Both addresses must use the same address family. The family and
+    /// prefix lengths are derived from the addresses. An unspecified address
+    /// gets a prefix length of zero, matching the behavior of the kernel
+    /// helper macros.
+    pub fn new(
+        saddr: IpAddr,
+        prefixlen_s: u8,
+        daddr: IpAddr,
+        prefixlen_d: u8,
+    ) -> Result<Self, DecodeError> {
+        if saddr.is_ipv4() != daddr.is_ipv4() {
+            return Err(DecodeError::new(
+                DecodeErrorKind::InvalidValue,
+                "source and destination addresses use different families",
+            ));
+        }
+        let max_prefix = if saddr.is_ipv4() { 32 } else { 128 };
+        if prefixlen_s > max_prefix || prefixlen_d > max_prefix {
+            return Err(DecodeError::new(
+                DecodeErrorKind::InvalidValue,
+                format!(
+                    "selector prefix length exceeds {max_prefix} for this \
+                     address family"
+                ),
+            ));
+        }
+        let mut selector = Self::default();
+        selector.source_prefix(&saddr, prefixlen_s);
+        selector.destination_prefix(&daddr, prefixlen_d);
+        Ok(selector)
+    }
+
+    /// Set the selector protocol.
+    pub fn with_protocol(mut self, proto: u8) -> Self {
+        self.proto = proto;
+        self
+    }
+
+    /// Set the source port and match the full port range.
+    pub fn with_source_port(mut self, port: u16) -> Self {
+        self.sport = port;
+        self.sport_mask = u16::MAX;
+        self
+    }
+
+    /// Set the destination port and match the full port range.
+    pub fn with_destination_port(mut self, port: u16) -> Self {
+        self.dport = port;
+        self.dport_mask = u16::MAX;
+        self
+    }
+
+    /// Set the interface index.
+    pub fn with_ifindex(mut self, ifindex: i32) -> Self {
+        self.ifindex = ifindex;
+        self
+    }
+
+    /// Set the selector user ID.
+    pub fn with_user(mut self, user: u32) -> Self {
+        self.user = user;
+        self
+    }
+
     fn family(&mut self, addr: &IpAddr) {
         if addr.is_ipv4() {
             self.family = AF_INET;
@@ -144,6 +240,7 @@ impl Selector {
         }
     }
 
+    /// Set the source prefix.
     pub fn source_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
         self.saddr = Address::from_ip(addr);
 
@@ -155,6 +252,7 @@ impl Selector {
         self.family(addr);
     }
 
+    /// Set the destination prefix.
     pub fn destination_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
         self.daddr = Address::from_ip(addr);
 

@@ -7,13 +7,17 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttrs, split_fixed, UserReport, UserReportBuffer, XfrmAttrs,
+    nlas::VecXfrmAttribute, split_fixed, UserReport, UserReportBuffer,
+    XfrmAttribute,
 };
+/// An `XFRM_MSG_REPORT` notification.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct ReportMessage {
+    /// Details of the reported packet.
     pub report: UserReport,
-    pub nlas: Vec<XfrmAttrs>,
+    /// Additional attributes.
+    pub nlas: Vec<XfrmAttribute>,
 }
 
 impl Emitable for ReportMessage {
@@ -32,7 +36,7 @@ impl Parseable<[u8]> for ReportMessage {
             .context("failed to parse monitor report message info")?;
         Ok(Self {
             report,
-            nlas: VecXfrmAttrs::parse(tail)
+            nlas: VecXfrmAttribute::parse(tail)
                 .context("failed to parse monitor report message NLAs")?
                 .0,
         })

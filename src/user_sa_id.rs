@@ -11,12 +11,17 @@ use crate::{Address, XFRM_ADDRESS_LEN};
 
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
+/// The fixed `xfrm_usersa_id` payload used to identify a state.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserSaId {
+    /// Destination address.
     pub daddr: Address,
-    pub spi: u32, // big-endian
+    /// Security Parameter Index in host byte order.
+    pub spi: u32,
+    /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
+    /// IPsec protocol.
     pub proto: u8,
 }
 
@@ -43,6 +48,7 @@ pub(crate) struct UserSaIdBuffer {
 }
 
 impl UserSaId {
+    /// Parse a state identifier from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserSaIdBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -90,6 +96,7 @@ impl UserSaId {
             self.family = AF_INET6;
         }
     }
+    /// Set the destination address and update the address family.
     pub fn destination(&mut self, addr: &IpAddr) {
         self.daddr = Address::from_ip(addr);
         self.family(addr);

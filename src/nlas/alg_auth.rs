@@ -6,14 +6,28 @@ use netlink_packet_core::{
     append_bytes, DecodeError, Emitable, EncodeError, EncodeErrorKind,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+
+use super::alg::{key_len_bits, AlgName};
+
+/// Maximum length of a truncated authentication algorithm name, including the
+/// NUL terminator.
 pub const XFRM_ALG_AUTH_NAME_LEN: usize = 64;
 
+/// A truncated authentication algorithm attribute.
+///
+/// `alg_key_len` is the length of `alg_key` in bits and `alg_trunc_len` is the
+/// truncated authentication length in bits. Use [`AlgAuth::new`] to build a
+/// value whose key length always matches the key.
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AlgAuth {
-    pub alg_name: [u8; XFRM_ALG_AUTH_NAME_LEN],
+    /// Algorithm name.
+    pub alg_name: AlgName,
+    /// Length of [`AlgAuth::alg_key`] in bits.
     pub alg_key_len: u32,
+    /// Truncated authentication length in bits.
     pub alg_trunc_len: u32,
+    /// Algorithm key.
     pub alg_key: Vec<u8>,
 }
 
@@ -36,6 +50,26 @@ pub(crate) struct AlgAuthBuffer {
 }
 
 impl AlgAuth {
+    /// Create a truncated authentication algorithm attribute from a name, key
+    /// and truncation length.
+    ///
+    /// The key length field is derived from `key`, so the result is always
+    /// internally consistent.
+    pub fn new(
+        name: &str,
+        key: &[u8],
+        trunc_len: u32,
+    ) -> Result<Self, DecodeError> {
+        Ok(Self {
+            alg_name: AlgName::new(name)?,
+            alg_key_len: key_len_bits(key)?,
+            alg_trunc_len: trunc_len,
+            alg_key: key.to_vec(),
+        })
+    }
+
+    /// Parse a truncated authentication algorithm attribute from its netlink
+    /// payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, alg_key) =
             AlgAuthBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -51,7 +85,7 @@ impl AlgAuth {
             ));
         }
         Ok(Self {
-            alg_name: raw.alg_name,
+            alg_name: AlgName::from(raw.alg_name),
             alg_key_len: raw.alg_key_len,
             alg_trunc_len: raw.alg_trunc_len,
             alg_key: alg_key.to_vec(),
@@ -62,7 +96,7 @@ impl AlgAuth {
 impl From<&AlgAuth> for AlgAuthBuffer {
     fn from(value: &AlgAuth) -> Self {
         Self {
-            alg_name: value.alg_name,
+            alg_name: *value.alg_name.as_bytes(),
             alg_key_len: value.alg_key_len,
             alg_trunc_len: value.alg_trunc_len,
         }
@@ -79,7 +113,6 @@ impl Emitable for AlgAuth {
             ));
         }
         let raw = AlgAuthBuffer::from(self);
-        let _header_len = size_of::<AlgAuthBuffer>();
         append_bytes(out, raw.as_bytes());
         append_bytes(out, &self.alg_key);
         Ok(())

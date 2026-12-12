@@ -15,3 +15,6 @@ pub use self::{
     migrate::MigrateMessage, new_async_event::NewAsyncEventMessage,
     polexpire::PolicyExpireMessage, report::ReportMessage,
 };
+
+#[cfg(test)]
+mod tests;

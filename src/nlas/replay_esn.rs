@@ -7,15 +7,23 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
+/// Extended sequence number replay window state.
 #[derive(Debug, Clone, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct ReplayEsn {
+    /// Length of the replay bitmap in bits.
     pub bmp_len: u32,
+    /// Highest received sequence number.
     pub oseq: u32,
+    /// Sequence number of the next expected packet.
     pub seq: u32,
+    /// High 32 bits of the highest received sequence number.
     pub oseq_hi: u32,
+    /// High 32 bits of the next expected sequence number.
     pub seq_hi: u32,
+    /// Replay window size.
     pub replay_window: u32,
+    /// Replay bitmap words.
     pub bmp: Vec<u32>,
 }
 
@@ -41,6 +49,7 @@ pub(crate) struct ReplayEsnBuffer {
 }
 
 impl ReplayEsn {
+    /// Parse extended replay state from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, bmp) =
             ReplayEsnBuffer::ref_from_prefix(payload).map_err(|_| {

@@ -12,16 +12,25 @@ use crate::{
     UserPolicyInfo, UserPolicyInfoBuffer, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
     XFRM_SELECTOR_LEN, XFRM_USER_POLICY_INFO_LEN,
 };
+/// The fixed `xfrm_user_acquire` payload of an acquire notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserAcquire {
+    /// State identifier the kernel wants to acquire.
     pub id: Id,
+    /// Source address.
     pub saddr: Address,
+    /// Selector of the triggering packet.
     pub selector: Selector,
+    /// Policy that triggered the acquire.
     pub policy: UserPolicyInfo,
+    /// Allowed authentication algorithms.
     pub aalgos: u32,
+    /// Allowed encryption algorithms.
     pub ealgos: u32,
+    /// Allowed compression algorithms.
     pub calgos: u32,
+    /// Sequence number.
     pub seq: u32,
 }
 
@@ -49,6 +58,7 @@ pub(crate) struct UserAcquireBuffer {
 }
 
 impl UserAcquire {
+    /// Parse acquire information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserAcquireBuffer::ref_from_prefix(payload).map_err(|_| {

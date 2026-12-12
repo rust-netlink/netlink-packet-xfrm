@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+#![warn(missing_docs)]
+
 //! The `netlink-packet-xfrm` crate decodes and encodes Linux XFRM netlink
 //! messages into Rust data types.
 //!
@@ -11,10 +13,10 @@
 //!   mapping notifications.
 //!
 //! XFRM attributes shared by state and policy messages are exposed as
-//! [`XfrmAttrs`]. Unknown attributes are preserved as
-//! [`XfrmAttrs::Other`], and unknown message types are preserved as
+//! [`XfrmAttribute`]. Unknown attributes are preserved as
+//! [`XfrmAttribute::Other`], and unknown message types are preserved as
 //! [`XfrmMessage::Other`] with an [`OpaqueMessage`] so they can be emitted
-//! unchanged.
+//! unchanged. State and policy dump requests share [`GetDumpMessage`].
 //!
 //! # Example
 //!
@@ -32,15 +34,19 @@
 mod address;
 mod async_event_id;
 mod buffer;
+mod get_dump;
 mod id;
 mod lifetime;
 mod message;
 mod message_type;
+/// Asynchronous XFRM event messages.
 pub mod monitor;
 mod multicast_group;
 mod nlas;
+/// XFRM security policy messages.
 pub mod policy;
 mod selector;
+/// XFRM security association messages.
 pub mod state;
 mod stats;
 mod user_acquire;
@@ -63,6 +69,7 @@ pub use self::{
         AsyncEventId, XFRM_AE_CE, XFRM_AE_CR, XFRM_AE_CU, XFRM_AE_ETHR,
         XFRM_AE_LVAL, XFRM_AE_RTHR, XFRM_AE_RVAL, XFRM_AE_UNSPEC,
     },
+    get_dump::GetDumpMessage,
     id::Id,
     lifetime::{Lifetime, LifetimeConfig, XFRM_INF},
     message::{OpaqueMessage, XfrmMessage},
@@ -74,9 +81,9 @@ pub use self::{
     },
     multicast_group::XfrmMulticastGroup,
     nlas::{
-        AddressFilter, Alg, AlgAead, AlgAuth, EncapTmpl, Mark, Replay,
+        AddressFilter, Alg, AlgAead, AlgAuth, AlgName, EncapTmpl, Mark, Replay,
         ReplayEsn, SecurityCtx, UserKmAddress, UserMigrate, UserOffloadDev,
-        UserTemplate, XfrmAttrs, TCP_ENCAP_ESPINTCP, UDP_ENCAP_ESPINUDP,
+        UserTemplate, XfrmAttribute, TCP_ENCAP_ESPINTCP, UDP_ENCAP_ESPINUDP,
         UDP_ENCAP_ESPINUDP_NON_IKE, XFRM_ALG_AEAD_NAME_LEN,
         XFRM_ALG_AUTH_NAME_LEN, XFRM_ALG_NAME_LEN, XFRM_OFFLOAD_INBOUND,
         XFRM_OFFLOAD_IPV6, XFRM_OFFLOAD_PACKET, XFRM_SA_XFLAG_DONT_ENCAP_DSCP,
@@ -94,8 +101,8 @@ pub use self::{
         IPSEC_PROTO_ANY,
     },
     state::{
-        AllocSpiMessage, GetDumpMessage, GetSadInfoMessage,
-        MigrateStateMessage, NewSadInfoMessage, SadHInfo, SadInfoAttrs,
+        AllocSpiMessage, GetSadInfoMessage, MigrateStateMessage,
+        NewSadInfoMessage, SadHInfo, SadInfoAttrs,
     },
     stats::Stats,
     user_acquire::UserAcquire,
