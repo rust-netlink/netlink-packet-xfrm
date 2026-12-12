@@ -32,6 +32,7 @@
 mod address;
 mod async_event_id;
 mod buffer;
+pub mod constants;
 mod id;
 mod lifetime;
 mod message;
@@ -61,6 +62,7 @@ pub use self::{
         AsyncEventId, XFRM_AE_CE, XFRM_AE_CR, XFRM_AE_CU, XFRM_AE_ETHR,
         XFRM_AE_LVAL, XFRM_AE_RTHR, XFRM_AE_RVAL, XFRM_AE_UNSPEC,
     },
+    constants::*,
     id::Id,
     lifetime::{Lifetime, LifetimeConfig, XFRM_INF},
     message::{OpaqueMessage, XfrmMessage},
