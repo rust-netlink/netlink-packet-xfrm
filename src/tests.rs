@@ -108,6 +108,31 @@ fn test_security_context_length_is_validated() {
     ctx.emit(&mut out).unwrap();
     assert_eq!(out, payload);
 
+    let mut built = SecurityCtx::default();
+    built.context(b"system_u:object_r:ipsec_spd_t:s0");
+    assert_eq!(built.len, 41);
+    assert_eq!(built.ctx_len, 33);
+    assert_eq!(built.ctx_str, b"system_u:object_r:ipsec_spd_t:s0\0");
+    let mut out = Vec::new();
+    built.emit(&mut out).unwrap();
+    assert_eq!(out, payload);
+
+    built.context(b"system_u:object_r:ipsec_spd_t:s0\0");
+    assert_eq!(built.len, 41);
+    assert_eq!(built.ctx_len, 33);
+    assert_eq!(built.ctx_str, b"system_u:object_r:ipsec_spd_t:s0\0");
+
+    // Parsing remains byte-exact for packets that omit the terminator, as
+    // the kernel accepts that form.
+    let mut no_nul_payload = payload[..40].to_vec();
+    no_nul_payload[0..2].copy_from_slice(&40u16.to_ne_bytes());
+    no_nul_payload[6..8].copy_from_slice(&32u16.to_ne_bytes());
+    let ctx = SecurityCtx::parse(&no_nul_payload).unwrap();
+    assert_eq!(ctx.ctx_str, b"system_u:object_r:ipsec_spd_t:s0");
+    let mut out = Vec::new();
+    ctx.emit(&mut out).unwrap();
+    assert_eq!(out, no_nul_payload);
+
     let mut bad = payload.clone();
     bad[6..8].copy_from_slice(&32u16.to_ne_bytes());
     assert!(SecurityCtx::parse(&bad).is_err());
@@ -115,6 +140,24 @@ fn test_security_context_length_is_validated() {
     let mut bad = payload.clone();
     bad[0..2].copy_from_slice(&40u16.to_ne_bytes());
     assert!(SecurityCtx::parse(&bad).is_err());
+}
+
+#[test]
+fn test_security_context_builder_keeps_nul_terminator() {
+    let mut ctx = SecurityCtx::default();
+    ctx.context(&[b'x'; 256]);
+    assert_eq!(ctx.len, 264);
+    assert_eq!(ctx.ctx_len, 256);
+    assert_eq!(ctx.ctx_str.len(), 256);
+    assert_eq!(&ctx.ctx_str[..255], &[b'x'; 255]);
+    assert_eq!(ctx.ctx_str[255], 0);
+
+    ctx.context(&[b'y'; 255]);
+    assert_eq!(ctx.len, 264);
+    assert_eq!(ctx.ctx_len, 256);
+    assert_eq!(ctx.ctx_str.len(), 256);
+    assert_eq!(&ctx.ctx_str[..255], &[b'y'; 255]);
+    assert_eq!(ctx.ctx_str[255], 0);
 }
 
 #[test]
