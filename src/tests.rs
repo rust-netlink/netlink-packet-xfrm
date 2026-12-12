@@ -1684,6 +1684,57 @@ fn test_xfrm_migrate() {
 }
 
 #[test]
+fn test_network_byte_order_fields_are_host_order() {
+    // Id.spi is a __be32 on the wire and host order in the public struct.
+    let mut raw = vec![0u8; 24];
+    raw[16..20].copy_from_slice(&0x1234_5678u32.to_be_bytes());
+    raw[20] = 50;
+    let id = Id::parse(&raw).unwrap();
+    assert_eq!(id.spi, 0x1234_5678);
+    let mut out = Vec::new();
+    id.emit(&mut out).unwrap();
+    assert_eq!(out, raw);
+
+    // Selector ports and masks are __be16 on the wire.
+    let mut raw = vec![0u8; 56];
+    raw[32..34].copy_from_slice(&40003u16.to_be_bytes());
+    raw[34..36].copy_from_slice(&0xffffu16.to_be_bytes());
+    raw[36..38].copy_from_slice(&20007u16.to_be_bytes());
+    raw[38..40].copy_from_slice(&0x00ffu16.to_be_bytes());
+    let selector = Selector::parse(&raw).unwrap();
+    assert_eq!(selector.dport, 40003);
+    assert_eq!(selector.dport_mask, 0xffff);
+    assert_eq!(selector.sport, 20007);
+    assert_eq!(selector.sport_mask, 0x00ff);
+    let mut out = Vec::new();
+    selector.emit(&mut out).unwrap();
+    assert_eq!(out, raw);
+
+    // EncapTmpl ports are __be16 on the wire.
+    let mut raw = vec![0u8; 24];
+    raw[0..2].copy_from_slice(&2u16.to_ne_bytes());
+    raw[2..4].copy_from_slice(&4500u16.to_be_bytes());
+    raw[4..6].copy_from_slice(&4501u16.to_be_bytes());
+    let encap = EncapTmpl::parse(&raw).unwrap();
+    assert_eq!(encap.encap_sport, 4500);
+    assert_eq!(encap.encap_dport, 4501);
+    let mut out = Vec::new();
+    encap.emit(&mut out).unwrap();
+    assert_eq!(out, raw);
+
+    // UserMapping ports are __be16 on the wire.
+    let mut raw = vec![0u8; 64];
+    raw[60..62].copy_from_slice(&4500u16.to_be_bytes());
+    raw[62..64].copy_from_slice(&4501u16.to_be_bytes());
+    let mapping = UserMapping::parse(&raw).unwrap();
+    assert_eq!(mapping.old_sport, 4500);
+    assert_eq!(mapping.new_sport, 4501);
+    let mut out = Vec::new();
+    mapping.emit(&mut out).unwrap();
+    assert_eq!(out, raw);
+}
+
+#[test]
 fn test_security_context_length_is_validated() {
     // Captured XFRMA_SEC_CTX for:
     // ip xfrm state add ... ctx "system_u:object_r:ipsec_spd_t:s0"

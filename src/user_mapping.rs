@@ -18,8 +18,10 @@ pub struct UserMapping {
     pub reqid: u32,
     pub old_saddr: Address,
     pub new_saddr: Address,
-    pub old_sport: u16, // big-endian
-    pub new_sport: u16, // big-endian
+    /// Old source port in host byte order.
+    pub old_sport: u16,
+    /// New source port in host byte order.
+    pub new_sport: u16,
 }
 
 #[derive(
