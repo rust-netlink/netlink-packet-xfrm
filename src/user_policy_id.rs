@@ -8,11 +8,15 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{Selector, SelectorBuffer, XFRM_SELECTOR_LEN};
+/// The fixed `xfrm_userpolicy_id` payload used to identify a policy.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserPolicyId {
+    /// Policy selector.
     pub selector: Selector,
+    /// Policy index.
     pub index: u32,
+    /// Policy direction.
     pub direction: u8,
 }
 
@@ -36,6 +40,7 @@ pub(crate) struct UserPolicyIdBuffer {
 }
 
 impl UserPolicyId {
+    /// Parse a policy identifier from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserPolicyIdBuffer::ref_from_prefix(payload).map_err(|_| {

@@ -8,10 +8,13 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{Selector, SelectorBuffer, XFRM_SELECTOR_LEN};
+/// The fixed `xfrm_user_report` payload of a report notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserReport {
+    /// IP protocol number of the reported packet.
     pub proto: u8,
+    /// Selector of the reported packet.
     pub selector: Selector,
 }
 
@@ -34,6 +37,7 @@ pub(crate) struct UserReportBuffer {
 }
 
 impl UserReport {
+    /// Parse report information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserReportBuffer::ref_from_prefix(payload).map_err(|_| {

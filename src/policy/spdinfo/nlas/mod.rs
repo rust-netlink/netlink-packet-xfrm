@@ -26,14 +26,21 @@ impl Parseable<[u8]> for VecSpdInfoAttrs {
     }
 }
 
+/// An SPD info attribute.
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
 pub enum SpdInfoAttrs {
+    /// `XFRMA_SPD_UNSPEC`.
     Unspec(Vec<u8>),
+    /// `XFRMA_SPD_INFO`.
     SpdInfo(spd_info::SpdInfo),
+    /// `XFRMA_SPD_HINFO`.
     SpdHInfo(spd_info::SpdHInfo),
+    /// `XFRMA_SPD_IPV4_HTHRESH`.
     SpdIpv4HThresh(spd_info::SpdHThresh),
+    /// `XFRMA_SPD_IPV6_HTHRESH`.
     SpdIpv6HThresh(spd_info::SpdHThresh),
+    /// An attribute that is unknown to this crate.
     Other(DefaultNla),
 }
 

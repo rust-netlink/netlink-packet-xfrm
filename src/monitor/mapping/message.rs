@@ -7,9 +7,11 @@ use netlink_packet_core::{
 };
 
 use crate::{split_fixed, UserMapping, UserMappingBuffer};
+/// An `XFRM_MSG_MAPPING` NAT-T mapping notification.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct MappingMessage {
+    /// Details of the mapping change.
     pub map: UserMapping,
 }
 

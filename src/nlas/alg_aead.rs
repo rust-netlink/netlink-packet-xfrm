@@ -6,14 +6,27 @@ use netlink_packet_core::{
     append_bytes, DecodeError, Emitable, EncodeError, EncodeErrorKind,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+
+use super::alg::{key_len_bits, AlgName};
+
+/// Maximum length of an AEAD algorithm name, including the NUL terminator.
 pub const XFRM_ALG_AEAD_NAME_LEN: usize = 64;
 
+/// An AEAD algorithm attribute.
+///
+/// `alg_key_len` is the length of `alg_key` in bits and `alg_icv_len` is the
+/// length of the integrity check value in bits. Use [`AlgAead::new`] to build
+/// a value whose key length always matches the key.
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct AlgAead {
-    pub alg_name: [u8; XFRM_ALG_AEAD_NAME_LEN],
+    /// Algorithm name.
+    pub alg_name: AlgName,
+    /// Length of [`AlgAead::alg_key`] in bits.
     pub alg_key_len: u32,
+    /// Length of the integrity check value in bits.
     pub alg_icv_len: u32,
+    /// Algorithm key.
     pub alg_key: Vec<u8>,
 }
 
@@ -36,6 +49,24 @@ pub(crate) struct AlgAeadBuffer {
 }
 
 impl AlgAead {
+    /// Create an AEAD algorithm attribute from a name, key and ICV length.
+    ///
+    /// The key length field is derived from `key`, so the result is always
+    /// internally consistent.
+    pub fn new(
+        name: &str,
+        key: &[u8],
+        icv_len: u32,
+    ) -> Result<Self, DecodeError> {
+        Ok(Self {
+            alg_name: AlgName::new(name)?,
+            alg_key_len: key_len_bits(key)?,
+            alg_icv_len: icv_len,
+            alg_key: key.to_vec(),
+        })
+    }
+
+    /// Parse an AEAD algorithm attribute from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, alg_key) =
             AlgAeadBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -51,7 +82,7 @@ impl AlgAead {
             ));
         }
         Ok(Self {
-            alg_name: raw.alg_name,
+            alg_name: AlgName::from(raw.alg_name),
             alg_key_len: raw.alg_key_len,
             alg_icv_len: raw.alg_icv_len,
             alg_key: alg_key.to_vec(),
@@ -62,7 +93,7 @@ impl AlgAead {
 impl From<&AlgAead> for AlgAeadBuffer {
     fn from(value: &AlgAead) -> Self {
         Self {
-            alg_name: value.alg_name,
+            alg_name: *value.alg_name.as_bytes(),
             alg_key_len: value.alg_key_len,
             alg_icv_len: value.alg_icv_len,
         }
@@ -79,7 +110,6 @@ impl Emitable for AlgAead {
             ));
         }
         let raw = AlgAeadBuffer::from(self);
-        let _header_len = size_of::<AlgAeadBuffer>();
         append_bytes(out, raw.as_bytes());
         append_bytes(out, &self.alg_key);
         Ok(())

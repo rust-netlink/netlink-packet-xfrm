@@ -3,7 +3,8 @@
 use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, DecodeErrorKind, Emitable, EncodeError,
+    ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -17,39 +18,73 @@ use crate::{
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
 
+/// Transport mode.
 pub const XFRM_MODE_TRANSPORT: u8 = 0;
+/// Tunnel mode.
 pub const XFRM_MODE_TUNNEL: u8 = 1;
+/// Route optimization mode.
 pub const XFRM_MODE_ROUTEOPTIMIZATION: u8 = 2;
+/// In-trigger mode.
 pub const XFRM_MODE_IN_TRIGGER: u8 = 3;
+/// BEET mode.
 pub const XFRM_MODE_BEET: u8 = 4;
+/// IP-TFS mode.
 pub const XFRM_MODE_IPTFS: u8 = 5;
+/// Maximum valid XFRM mode value plus one.
 pub const XFRM_MODE_MAX: u8 = 6;
 
+/// Disable ECN header copying.
 pub const XFRM_STATE_NOECN: u8 = 1;
+/// Decapsulate and copy the DSCP value.
 pub const XFRM_STATE_DECAP_DSCP: u8 = 2;
+/// Disable path MTU discovery.
 pub const XFRM_STATE_NOPMTUDISC: u8 = 4;
+/// Accept packets with a wildcard receive address.
 pub const XFRM_STATE_WILDRECV: u8 = 8;
+/// Request ICMP feedback.
 pub const XFRM_STATE_ICMP: u8 = 16;
+/// The state address family is unspecified.
 pub const XFRM_STATE_AF_UNSPEC: u8 = 32;
+/// Align the state to a four-byte boundary.
 pub const XFRM_STATE_ALIGN4: u8 = 64;
+/// Enable extended sequence numbers.
 pub const XFRM_STATE_ESN: u8 = 128;
 
+/// Inbound SA direction.
 pub const XFRM_SA_DIR_IN: u8 = 1;
+/// Outbound SA direction.
 pub const XFRM_SA_DIR_OUT: u8 = 2;
+
+/// The fixed `xfrm_usersa_info` payload of state messages.
+///
+/// This structure describes a security association. Use [`UserSaInfo::new`]
+/// and the associated builder methods to construct a value from Rust types.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserSaInfo {
+    /// Selector matched by the SA.
     pub selector: Selector,
+    /// Security association identifier.
     pub id: Id,
+    /// Source address of the SA.
     pub saddr: Address,
+    /// Lifetime configuration.
     pub lifetime_cfg: LifetimeConfig,
+    /// Current lifetime counters.
     pub lifetime_cur: Lifetime,
+    /// Traffic statistics.
     pub stats: Stats,
+    /// Sequence number.
     pub seq: u32,
+    /// Replay request ID.
     pub reqid: u32,
+    /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
+    /// XFRM mode, one of the `XFRM_MODE_*` constants.
     pub mode: u8,
+    /// Replay window size.
     pub replay_window: u8,
+    /// State flags, a combination of the `XFRM_STATE_*` constants.
     pub flags: u8,
 }
 
@@ -84,6 +119,7 @@ pub(crate) struct UserSaInfoBuffer {
 }
 
 impl UserSaInfo {
+    /// Parse this value from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserSaInfoBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -166,6 +202,91 @@ impl Emitable for UserSaInfo {
 }
 
 impl UserSaInfo {
+    /// Create a security association description from source and destination
+    /// addresses.
+    ///
+    /// Both addresses must use the same address family. The family field is
+    /// populated from the addresses. The selector, SPI, protocol and other
+    /// fields can be set with the builder methods.
+    pub fn new(src: IpAddr, dst: IpAddr) -> Result<Self, DecodeError> {
+        if src.is_ipv4() != dst.is_ipv4() {
+            return Err(DecodeError::new(
+                DecodeErrorKind::InvalidValue,
+                "source and destination addresses use different families",
+            ));
+        }
+        let mut info = Self::default();
+        info.source(&src);
+        info.destination(&dst);
+        Ok(info)
+    }
+
+    /// Set the selector.
+    pub fn with_selector(mut self, selector: Selector) -> Self {
+        self.selector = selector;
+        self
+    }
+
+    /// Set the security parameter index.
+    pub fn with_spi(mut self, spi: u32) -> Self {
+        self.id.spi = spi;
+        self
+    }
+
+    /// Set the IPsec protocol.
+    pub fn with_proto(mut self, proto: u8) -> Self {
+        self.id.proto = proto;
+        self
+    }
+
+    /// Set the XFRM mode.
+    pub fn with_mode(mut self, mode: u8) -> Self {
+        self.mode = mode;
+        self
+    }
+
+    /// Set the replay request ID.
+    pub fn with_reqid(mut self, reqid: u32) -> Self {
+        self.reqid = reqid;
+        self
+    }
+
+    /// Set the sequence number.
+    pub fn with_seq(mut self, seq: u32) -> Self {
+        self.seq = seq;
+        self
+    }
+
+    /// Set the replay window size.
+    pub fn with_replay_window(mut self, replay_window: u8) -> Self {
+        self.replay_window = replay_window;
+        self
+    }
+
+    /// Set the state flags.
+    pub fn with_flags(mut self, flags: u8) -> Self {
+        self.flags = flags;
+        self
+    }
+
+    /// Set the lifetime configuration.
+    pub fn with_lifetime_cfg(mut self, lifetime_cfg: LifetimeConfig) -> Self {
+        self.lifetime_cfg = lifetime_cfg;
+        self
+    }
+
+    /// Set the current lifetime counters.
+    pub fn with_lifetime_cur(mut self, lifetime_cur: Lifetime) -> Self {
+        self.lifetime_cur = lifetime_cur;
+        self
+    }
+
+    /// Set the traffic statistics.
+    pub fn with_stats(mut self, stats: Stats) -> Self {
+        self.stats = stats;
+        self
+    }
+
     fn family(&mut self, addr: &IpAddr) {
         if addr.is_ipv4() {
             self.family = AF_INET;
@@ -173,10 +294,12 @@ impl UserSaInfo {
             self.family = AF_INET6;
         }
     }
+    /// Set the source address and update the address family.
     pub fn source(&mut self, addr: &IpAddr) {
         self.saddr = Address::from_ip(addr);
         self.family(addr);
     }
+    /// Set the destination address and update the address family.
     pub fn destination(&mut self, addr: &IpAddr) {
         self.id.daddr = Address::from_ip(addr);
         self.family(addr);

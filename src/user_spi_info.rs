@@ -10,11 +10,15 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 use crate::{UserSaInfo, UserSaInfoBuffer, XFRM_USER_SA_INFO_LEN};
 
 const IPPROTO_COMP: u8 = libc::IPPROTO_COMP as u8;
+/// The fixed `xfrm_userspi_info` payload of an SPI allocation request.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct UserSpiInfo {
+    /// Security association description.
     pub info: UserSaInfo,
+    /// Minimum SPI to allocate.
     pub min: u32,
+    /// Maximum SPI to allocate.
     pub max: u32,
 }
 
@@ -48,6 +52,7 @@ impl Default for UserSpiInfo {
 }
 
 impl UserSpiInfo {
+    /// Parse SPI allocation parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserSpiInfoBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -87,6 +92,7 @@ impl Emitable for UserSpiInfo {
 }
 
 impl UserSpiInfo {
+    /// Set the IPsec protocol and adjust the SPI range for compression.
     pub fn protocol(&mut self, protocol: u8) {
         self.info.id.proto = protocol;
         // IPPROTO_COMP spi is 16-bit
@@ -94,6 +100,7 @@ impl UserSpiInfo {
             self.max = 0xffff;
         }
     }
+    /// Set the SPI range.
     pub fn spi_range(&mut self, spi_min: u32, spi_max: u32) {
         self.min = spi_min;
         if (self.info.id.proto == IPPROTO_COMP) && (spi_max > 0xffff) {

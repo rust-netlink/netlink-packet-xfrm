@@ -5,20 +5,30 @@ use core::mem::size_of;
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
+/// Infinite lifetime value (`XFRM_INF`).
 pub const XFRM_INF: u64 = u64::MAX;
 
 // Lifetime config
 
+/// XFRM lifetime configuration.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct LifetimeConfig {
+    /// Soft byte limit.
     pub soft_byte_limit: u64,
+    /// Hard byte limit.
     pub hard_byte_limit: u64,
+    /// Soft packet limit.
     pub soft_packet_limit: u64,
+    /// Hard packet limit.
     pub hard_packet_limit: u64,
+    /// Soft lifetime in seconds since the SA was added.
     pub soft_add_expires_seconds: u64,
+    /// Hard lifetime in seconds since the SA was added.
     pub hard_add_expires_seconds: u64,
+    /// Soft lifetime in seconds since the SA was last used.
     pub soft_use_expires_seconds: u64,
+    /// Hard lifetime in seconds since the SA was last used.
     pub hard_use_expires_seconds: u64,
 }
 
@@ -63,6 +73,7 @@ impl Default for LifetimeConfig {
 }
 
 impl LifetimeConfig {
+    /// Parse a lifetime configuration from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             LifetimeConfigBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -107,14 +118,17 @@ impl Emitable for LifetimeConfig {
     }
 }
 
-// Lifetime curent
-
+/// Current XFRM lifetime counters.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct Lifetime {
+    /// Number of bytes processed.
     pub bytes: u64,
+    /// Number of packets processed.
     pub packets: u64,
+    /// Time at which the SA was added.
     pub add_time: u64,
+    /// Time at which the SA was last used.
     pub use_time: u64,
 }
 
@@ -140,6 +154,7 @@ pub(crate) struct LifetimeBuffer {
 }
 
 impl Lifetime {
+    /// Parse current lifetime counters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             LifetimeBuffer::ref_from_prefix(payload).map_err(|_| {

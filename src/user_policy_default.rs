@@ -4,11 +4,16 @@ use std::mem::size_of;
 
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+/// The fixed `xfrm_userpolicy_default` payload.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserPolicyDefault {
+    /// Default action for inbound traffic, one of the `XFRM_USERPOLICY_*`
+    /// constants.
     pub input: u8,
+    /// Default action for forwarded traffic.
     pub forward: u8,
+    /// Default action for outbound traffic.
     pub output: u8,
 }
 
@@ -30,11 +35,15 @@ pub(crate) struct UserPolicyDefaultBuffer {
     output: u8,
 }
 
+/// No default action was specified.
 pub const XFRM_USERPOLICY_UNSPEC: u8 = 0;
+/// Block traffic by default.
 pub const XFRM_USERPOLICY_BLOCK: u8 = 1;
+/// Accept traffic by default.
 pub const XFRM_USERPOLICY_ACCEPT: u8 = 2;
 
 impl UserPolicyDefault {
+    /// Parse default policy values from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = UserPolicyDefaultBuffer::ref_from_prefix(payload)
             .map_err(|_| {

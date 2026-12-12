@@ -33,15 +33,23 @@ bitflags! {
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserMigrateState {
+    /// Identifier of the state to migrate.
     pub id: UserSaId,
+    /// New destination address.
     pub new_daddr: Address,
+    /// New source address.
     pub new_saddr: Address,
+    /// Mark of the old state.
     pub old_mark: Mark,
+    /// New selector.
     pub new_sel: Selector,
+    /// New replay request ID.
     pub new_reqid: u32,
     /// Flags controlling the migration.
     pub flags: XfrmMigrateStateFlags,
+    /// Address family of the new addresses.
     pub new_family: u16,
+    /// Reserved field.
     pub reserved: u16,
 }
 
@@ -71,6 +79,7 @@ pub(crate) struct UserMigrateStateBuffer {
 }
 
 impl UserMigrateState {
+    /// Parse migrate-state parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = UserMigrateStateBuffer::ref_from_prefix(payload)
             .map_err(|_| {

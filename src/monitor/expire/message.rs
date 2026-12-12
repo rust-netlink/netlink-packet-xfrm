@@ -7,9 +7,11 @@ use netlink_packet_core::{
 };
 
 use crate::{split_fixed, UserExpire, UserExpireBuffer};
+/// An `XFRM_MSG_EXPIRE` notification.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct ExpireMessage {
+    /// Details of the expired state.
     pub expire: UserExpire,
 }
 

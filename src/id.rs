@@ -8,12 +8,15 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{Address, XFRM_ADDRESS_LEN};
+/// An XFRM state identifier.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct Id {
+    /// Destination address.
     pub daddr: Address,
     /// Security Parameter Index in host byte order.
     pub spi: u32,
+    /// IPsec protocol, usually `IPPROTO_ESP` or `IPPROTO_AH`.
     pub proto: u8,
 }
 
@@ -39,6 +42,7 @@ pub(crate) struct IdBuffer {
 }
 
 impl Id {
+    /// Parse an XFRM state identifier from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = IdBuffer::ref_from_prefix(payload).map_err(|_| {
             DecodeError::buffer_too_small(payload.len(), size_of::<IdBuffer>())

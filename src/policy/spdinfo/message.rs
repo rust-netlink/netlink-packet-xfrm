@@ -11,10 +11,13 @@ use crate::{
     policy::spdinfo::{nlas::VecSpdInfoAttrs, SpdInfoAttrs},
     split_fixed,
 };
+/// An `XFRM_MSG_NEWSPDINFO` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct NewSpdInfoMessage {
+    /// SPD info flags.
     pub flags: u32,
+    /// SPD info attributes.
     pub nlas: Vec<SpdInfoAttrs>,
 }
 
@@ -41,9 +44,11 @@ impl Parseable<[u8]> for NewSpdInfoMessage {
     }
 }
 
+/// An `XFRM_MSG_GETSPDINFO` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct GetSpdInfoMessage {
+    /// SPD info flags.
     pub flags: u32,
 }
 

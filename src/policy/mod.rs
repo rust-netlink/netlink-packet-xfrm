@@ -16,3 +16,6 @@ pub use self::{
         SpdInfoAttrs,
     },
 };
+
+#[cfg(test)]
+mod tests;

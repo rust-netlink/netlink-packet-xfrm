@@ -7,14 +7,17 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttrs, split_fixed, AsyncEventId, AsyncEventIdBuffer,
-    XfrmAttrs,
+    nlas::VecXfrmAttribute, split_fixed, AsyncEventId, AsyncEventIdBuffer,
+    XfrmAttribute,
 };
+/// An `XFRM_MSG_NEWAE` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct NewAsyncEventMessage {
+    /// Identity of the async event to update.
     pub id: AsyncEventId,
-    pub nlas: Vec<XfrmAttrs>,
+    /// Additional attributes.
+    pub nlas: Vec<XfrmAttribute>,
 }
 
 impl Emitable for NewAsyncEventMessage {
@@ -33,7 +36,7 @@ impl Parseable<[u8]> for NewAsyncEventMessage {
             .context("failed to parse monitor new async event id")?;
         Ok(Self {
             id,
-            nlas: VecXfrmAttrs::parse(tail)
+            nlas: VecXfrmAttribute::parse(tail)
                 .context(
                     "failed to parse monitor new async event message NLAs",
                 )?

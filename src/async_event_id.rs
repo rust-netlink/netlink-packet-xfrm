@@ -11,12 +11,17 @@ use crate::{
     Address, AddressBuffer, UserSaId, UserSaIdBuffer, XFRM_ADDRESS_LEN,
     XFRM_USER_SA_ID_LEN,
 };
+/// Identity of an XFRM async event.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct AsyncEventId {
+    /// Security association identifier.
     pub sa_id: UserSaId,
+    /// Source address.
     pub saddr: Address,
+    /// Async event flags, a combination of the `XFRM_AE_*` constants.
     pub flags: u32,
+    /// Replay request ID.
     pub reqid: u32,
 }
 
@@ -39,16 +44,25 @@ pub(crate) struct AsyncEventIdBuffer {
     reqid: u32,
 }
 
+/// No async event flag.
 pub const XFRM_AE_UNSPEC: u32 = 0;
+/// Replay threshold event.
 pub const XFRM_AE_RTHR: u32 = 1;
+/// Replay value event.
 pub const XFRM_AE_RVAL: u32 = 2;
+/// Life value event.
 pub const XFRM_AE_LVAL: u32 = 4;
+/// Event timer threshold event.
 pub const XFRM_AE_ETHR: u32 = 8;
+/// Replay counter event.
 pub const XFRM_AE_CR: u32 = 16;
+/// Counter event.
 pub const XFRM_AE_CE: u32 = 32;
+/// Counter update event.
 pub const XFRM_AE_CU: u32 = 64;
 
 impl AsyncEventId {
+    /// Parse an async event identity from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             AsyncEventIdBuffer::ref_from_prefix(payload).map_err(|_| {

@@ -7,13 +7,17 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttrs, split_fixed, UserAcquire, UserAcquireBuffer, XfrmAttrs,
+    nlas::VecXfrmAttribute, split_fixed, UserAcquire, UserAcquireBuffer,
+    XfrmAttribute,
 };
+/// An `XFRM_MSG_ACQUIRE` notification.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct AcquireMessage {
+    /// Details of the state that the kernel wants to acquire.
     pub acquire: UserAcquire,
-    pub nlas: Vec<XfrmAttrs>,
+    /// Additional attributes.
+    pub nlas: Vec<XfrmAttribute>,
 }
 
 impl Emitable for AcquireMessage {
@@ -32,7 +36,7 @@ impl Parseable<[u8]> for AcquireMessage {
             .context("failed to parse monitor acquire message info")?;
         Ok(Self {
             acquire,
-            nlas: VecXfrmAttrs::parse(tail)
+            nlas: VecXfrmAttribute::parse(tail)
                 .context("failed to parse monitor acquire message NLAs")?
                 .0,
         })

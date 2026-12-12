@@ -7,19 +7,30 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 const XFRMA_SEC_CTX: u16 = 8;
 const XFRM_SEC_CTX_HEADER_LEN: usize = 8;
+/// Reserved security context DOI.
 pub const XFRM_SC_DOI_RESERVED: u8 = 0;
+/// LSM security context DOI.
 pub const XFRM_SC_DOI_LSM: u8 = 1;
+/// Reserved security context algorithm.
 pub const XFRM_SC_ALG_RESERVED: u8 = 0;
+/// SELinux security context algorithm.
 pub const XFRM_SC_ALG_SELINUX: u8 = 1;
 
+/// An `XFRMA_SEC_CTX` security context attribute.
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct SecurityCtx {
+    /// Total length of the attribute value.
     pub len: u16,
+    /// Attribute type.
     pub exttype: u16,
+    /// Security context algorithm, one of the `XFRM_SC_ALG_*` constants.
     pub ctx_alg: u8,
+    /// Security context DOI, one of the `XFRM_SC_DOI_*` constants.
     pub ctx_doi: u8,
+    /// Length of the context string.
     pub ctx_len: u16,
+    /// Security context string.
     pub ctx_str: Vec<u8>,
 }
 
@@ -57,6 +68,7 @@ impl Default for SecurityCtx {
 }
 
 impl SecurityCtx {
+    /// Parse a security context from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, ctx_str) = SecurityCtxBuffer::ref_from_prefix(payload)
             .map_err(|_| {
@@ -110,6 +122,7 @@ impl Emitable for SecurityCtx {
 }
 
 impl SecurityCtx {
+    /// Set the security context string and update the length fields.
     pub fn context(&mut self, secctx: &[u8]) {
         // The kernel limits the length of the security context
         // string to the page size, which is commonly 4096.

@@ -11,12 +11,17 @@ use crate::{
     Address, AddressBuffer, UserSaId, UserSaIdBuffer, XFRM_ADDRESS_LEN,
     XFRM_USER_SA_ID_LEN,
 };
+/// The fixed `xfrm_user_mapping` payload of a NAT-T mapping notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserMapping {
+    /// Identifier of the security association.
     pub id: UserSaId,
+    /// Replay request ID.
     pub reqid: u32,
+    /// Previous source address.
     pub old_saddr: Address,
+    /// New source address.
     pub new_saddr: Address,
     /// Old source port in host byte order.
     pub old_sport: u16,
@@ -46,6 +51,7 @@ pub(crate) struct UserMappingBuffer {
 }
 
 impl UserMapping {
+    /// Parse mapping information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserMappingBuffer::ref_from_prefix(payload).map_err(|_| {

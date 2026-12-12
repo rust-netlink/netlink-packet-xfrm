@@ -7,14 +7,17 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttrs, split_fixed, UserPolicyInfo, UserPolicyInfoBuffer,
-    XfrmAttrs,
+    nlas::VecXfrmAttribute, split_fixed, UserPolicyInfo, UserPolicyInfoBuffer,
+    XfrmAttribute,
 };
+/// An `XFRM_MSG_NEWPOLICY` or `XFRM_MSG_UPDPOLICY` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct ModifyMessage {
+    /// Security policy description.
     pub user_policy_info: UserPolicyInfo,
-    pub nlas: Vec<XfrmAttrs>,
+    /// Additional attributes.
+    pub nlas: Vec<XfrmAttribute>,
 }
 
 impl Emitable for ModifyMessage {
@@ -34,7 +37,7 @@ impl Parseable<[u8]> for ModifyMessage {
         )?;
         Ok(Self {
             user_policy_info,
-            nlas: VecXfrmAttrs::parse(tail)
+            nlas: VecXfrmAttribute::parse(tail)
                 .context("failed to parse policy modify message NLAs")?
                 .0,
         })

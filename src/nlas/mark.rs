@@ -4,10 +4,13 @@ use std::mem::size_of;
 
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+/// A firewall mark value and mask.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct Mark {
+    /// Mark value.
     pub value: u32,
+    /// Mark mask.
     pub mask: u32,
 }
 
@@ -29,6 +32,7 @@ pub(crate) struct MarkBuffer {
 }
 
 impl Mark {
+    /// Parse a mark from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = MarkBuffer::ref_from_prefix(payload).map_err(|_| {
             DecodeError::buffer_too_small(

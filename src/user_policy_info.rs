@@ -12,17 +12,32 @@ use crate::{
     SelectorBuffer, XFRM_LIFETIME_CONFIG_LEN, XFRM_LIFETIME_LEN,
     XFRM_SELECTOR_LEN,
 };
+/// The fixed `xfrm_userpolicy_info` payload of policy messages.
+///
+/// This structure describes a security policy. Use [`UserPolicyInfo::new`]
+/// and the associated builder methods to construct a value from Rust types.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserPolicyInfo {
+    /// Selector matched by the policy.
     pub selector: Selector,
+    /// Lifetime configuration.
     pub lifetime_cfg: LifetimeConfig,
+    /// Current lifetime counters.
     pub lifetime_cur: Lifetime,
+    /// Policy priority.
     pub priority: u32,
+    /// Policy index.
     pub index: u32,
+    /// Policy direction, one of `XFRM_POLICY_IN`, `XFRM_POLICY_OUT` or
+    /// `XFRM_POLICY_FWD`.
     pub direction: u8,
+    /// Policy action, either `XFRM_POLICY_ALLOW` or `XFRM_POLICY_BLOCK`.
     pub action: u8,
+    /// Policy flags, a combination of `XFRM_POLICY_LOCALOK`,
+    /// `XFRM_POLICY_ICMP` and `XFRM_POLICY_CPU_ACQUIRE`.
     pub flags: u8,
+    /// Sharing mode, one of the `XFRM_SHARE_*` constants.
     pub share: u8,
 }
 
@@ -53,25 +68,96 @@ pub(crate) struct UserPolicyInfoBuffer {
     padding: [u8; 4],
 }
 
+/// Inbound policy direction.
 pub const XFRM_POLICY_IN: u8 = 0;
+/// Outbound policy direction.
 pub const XFRM_POLICY_OUT: u8 = 1;
+/// Forwarded policy direction.
 pub const XFRM_POLICY_FWD: u8 = 2;
+/// Mask used to extract a policy direction.
 pub const XFRM_POLICY_MASK: u8 = 3;
+/// Maximum valid policy direction.
 pub const XFRM_POLICY_MAX: u8 = 3;
 
+/// Allow packets matched by the policy.
 pub const XFRM_POLICY_ALLOW: u8 = 0;
+/// Block packets matched by the policy.
 pub const XFRM_POLICY_BLOCK: u8 = 1;
 
+/// Accept locally generated traffic.
 pub const XFRM_POLICY_LOCALOK: u8 = 1;
+/// Generate ICMP feedback for blocked packets.
 pub const XFRM_POLICY_ICMP: u8 = 2;
+/// Acquire a state in the CPU context.
 pub const XFRM_POLICY_CPU_ACQUIRE: u8 = 4;
 
+/// Share one SA among all users.
 pub const XFRM_SHARE_ANY: u8 = 0;
+/// Share one SA per session.
 pub const XFRM_SHARE_SESSION: u8 = 1;
+/// Share one SA per user.
 pub const XFRM_SHARE_USER: u8 = 2;
+/// Use a unique SA for each policy.
 pub const XFRM_SHARE_UNIQUE: u8 = 3;
 
 impl UserPolicyInfo {
+    /// Create a policy description from a selector.
+    pub fn new(selector: Selector) -> Self {
+        Self {
+            selector,
+            ..Default::default()
+        }
+    }
+
+    /// Set the policy direction.
+    pub fn with_direction(mut self, direction: u8) -> Self {
+        self.direction = direction;
+        self
+    }
+
+    /// Set the policy action.
+    pub fn with_action(mut self, action: u8) -> Self {
+        self.action = action;
+        self
+    }
+
+    /// Set the policy flags.
+    pub fn with_flags(mut self, flags: u8) -> Self {
+        self.flags = flags;
+        self
+    }
+
+    /// Set the sharing mode.
+    pub fn with_share(mut self, share: u8) -> Self {
+        self.share = share;
+        self
+    }
+
+    /// Set the policy priority.
+    pub fn with_priority(mut self, priority: u32) -> Self {
+        self.priority = priority;
+        self
+    }
+
+    /// Set the policy index.
+    pub fn with_index(mut self, index: u32) -> Self {
+        self.index = index;
+        self
+    }
+
+    /// Set the lifetime configuration.
+    pub fn with_lifetime_cfg(mut self, lifetime_cfg: LifetimeConfig) -> Self {
+        self.lifetime_cfg = lifetime_cfg;
+        self
+    }
+
+    /// Set the current lifetime counters.
+    pub fn with_lifetime_cur(mut self, lifetime_cur: Lifetime) -> Self {
+        self.lifetime_cur = lifetime_cur;
+        self
+    }
+
+    /// Parse a policy description from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserPolicyInfoBuffer::ref_from_prefix(payload).map_err(|_| {

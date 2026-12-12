@@ -7,14 +7,17 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttrs, split_fixed, UserPolicyId, UserPolicyIdBuffer,
-    XfrmAttrs,
+    nlas::VecXfrmAttribute, split_fixed, UserPolicyId, UserPolicyIdBuffer,
+    XfrmAttribute,
 };
+/// An `XFRM_MSG_DELPOLICY` or `XFRM_MSG_GETPOLICY` request.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct DelGetMessage {
+    /// Identifier of the security policy.
     pub user_policy_id: UserPolicyId,
-    pub nlas: Vec<XfrmAttrs>,
+    /// Additional attributes.
+    pub nlas: Vec<XfrmAttribute>,
 }
 
 impl Emitable for DelGetMessage {
@@ -33,7 +36,7 @@ impl Parseable<[u8]> for DelGetMessage {
             .context("failed to parse policy delget message user policy id")?;
         Ok(Self {
             user_policy_id,
-            nlas: VecXfrmAttrs::parse(tail)
+            nlas: VecXfrmAttribute::parse(tail)
                 .context("failed to parse policy delget message NLAs")?
                 .0,
         })

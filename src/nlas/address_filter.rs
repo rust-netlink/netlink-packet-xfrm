@@ -11,13 +11,19 @@ use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
 
 const AF_INET: u16 = libc::AF_INET as u16;
 const AF_INET6: u16 = libc::AF_INET6 as u16;
+/// Source and destination address filter used by dump requests.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct AddressFilter {
+    /// Source address.
     pub saddr: Address,
+    /// Destination address.
     pub daddr: Address,
+    /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
+    /// Source prefix length.
     pub splen: u8,
+    /// Destination prefix length.
     pub dplen: u8,
 }
 
@@ -42,6 +48,7 @@ pub(crate) struct AddressFilterBuffer {
 }
 
 impl AddressFilter {
+    /// Parse an address filter from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             AddressFilterBuffer::ref_from_prefix(payload).map_err(|_| {
@@ -97,6 +104,7 @@ impl AddressFilter {
         }
     }
 
+    /// Set the source prefix.
     pub fn source_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
         self.saddr = Address::from_ip(addr);
 
@@ -108,6 +116,7 @@ impl AddressFilter {
         self.family(addr);
     }
 
+    /// Set the destination prefix.
     pub fn destination_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
         self.daddr = Address::from_ip(addr);
 

@@ -9,9 +9,9 @@ The crate decodes and encodes the messages used by `ip xfrm`:
 * `monitor`: asynchronous acquire, expire, report, mapping and migrate
   events.
 
-Shared XFRM attributes are represented by `XfrmAttrs`. Unknown attributes and
-unknown message types are preserved so messages can round-trip without losing
-data.
+Shared XFRM attributes are represented by `XfrmAttribute`. Unknown
+attributes and unknown message types are preserved so messages can round-trip
+without losing data.
 
 Normally applications should use the [`xfrmnetlink`](https://docs.rs/xfrmnetlink)
 crate instead of using this crate directly.

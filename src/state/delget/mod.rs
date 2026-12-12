@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::{DelGetMessage, GetDumpMessage};
+pub use self::message::DelGetMessage;

@@ -1,28 +1,10 @@
 # TODO
 
-## API consistency with netlink-packet-route
-
-- Consider renaming `XfrmAttrs` to `XfrmAttribute` and the
-  `Add*`/`Delete*`/`Update*` message variants to the `New*`/`Del*`/`Set*`
-  style used by route. This is a breaking change and should be batched.
-- Add `is_*` helper methods for every `XfrmMessage` variant, as route does.
-- Move the shared `GetDumpMessage` out of `state` into a common module; it is
-  currently used for both state and policy dump requests.
-- Add constructors or builders for `UserSaInfo`, `UserPolicyInfo`, `Selector`
-  and the `Alg*` types so callers cannot build inconsistent values such as an
-  algorithm key whose byte length differs from `alg_key_len`.
-- Add `Display`/`FromStr` helpers for algorithm names and `Address`.
-- Document every public type and field; many fields still have no rustdoc.
-- Split `src/tests.rs` into per-module test modules (`state`, `policy`,
-  `monitor`) as netlink-packet-route does.
-
 ## Compatibility and robustness
 
 - Audit all `Parseable` implementations for extra trailing bytes. Several
   messages currently ignore bytes after their fixed header by design; make
   this explicit and tested.
-- Add tests for big-endian hosts. The captured packet tests are skipped on
-  big-endian hosts, while field-level tests should run everywhere.
 - Decide whether `SecurityCtx::context()` should append a NUL terminator when
   the caller does not provide one.
 - Verify the CI toolchain. Nightly rustc 1.102.0 emits false

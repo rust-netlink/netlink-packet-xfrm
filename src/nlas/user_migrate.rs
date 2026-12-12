@@ -8,18 +8,29 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{Address, AddressBuffer, XFRM_ADDRESS_LEN};
+/// An `XFRMA_MIGRATE` migration attribute.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct UserMigrate {
+    /// Old destination address.
     pub old_daddr: Address,
+    /// Old source address.
     pub old_saddr: Address,
+    /// New destination address.
     pub new_daddr: Address,
+    /// New source address.
     pub new_saddr: Address,
+    /// IPsec protocol.
     pub proto: u8,
+    /// XFRM mode.
     pub mode: u8,
+    /// Reserved field.
     pub reserved: u16,
+    /// Replay request ID.
     pub reqid: u32,
+    /// Address family of the old addresses.
     pub old_family: u16,
+    /// Address family of the new addresses.
     pub new_family: u16,
 }
 
@@ -49,6 +60,7 @@ pub(crate) struct UserMigrateBuffer {
 }
 
 impl UserMigrate {
+    /// Parse migration parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserMigrateBuffer::ref_from_prefix(payload).map_err(|_| {
