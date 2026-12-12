@@ -2060,13 +2060,15 @@ fn test_xfrm_template_payload_length_is_validated() {
         XfrmAttrs::parse(&nla)
     }
 
-    for len in [0, 1, 63, 65, 127] {
+    for len in [1, 63, 65, 127] {
         assert!(
             parse_template_payload(len).is_err(),
             "XFRMA_TMPL with {len} payload bytes should fail"
         );
     }
 
+    // An empty template list is preserved for compatibility.
+    assert!(parse_template_payload(0).is_ok());
     assert!(parse_template_payload(64).is_ok());
     assert!(parse_template_payload(128).is_ok());
 }

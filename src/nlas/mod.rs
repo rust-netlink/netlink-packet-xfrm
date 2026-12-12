@@ -352,11 +352,6 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttrs {
                 Address::parse(payload).context("invalid XFRMA_SRCADDR")?,
             ),
             XFRMA_TMPL => {
-                if payload.is_empty() {
-                    return Err(DecodeError::from(
-                        "XFRMA_TMPL requires at least one template",
-                    ));
-                }
                 let (chunks, remainder) =
                     payload.as_chunks::<XFRM_USER_TEMPLATE_LEN>();
                 if !remainder.is_empty() {
