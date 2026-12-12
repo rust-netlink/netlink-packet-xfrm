@@ -14,5 +14,5 @@
   distinct from `IPPROTO_RAW`.
 - Consider moving `XFRM_ALG_*_NAME_LEN` to associated constants, but keep
   them as sizes rather than enum or bitflags values.
-- Keep `XFRM_INF` as the in-band lifetime sentinel unless the lifetime
-  limit fields are redesigned as a separate type.
+- Keep `LifetimeConfig::INFINITE` as the in-band lifetime sentinel unless
+  the lifetime limit fields are redesigned as a separate type.

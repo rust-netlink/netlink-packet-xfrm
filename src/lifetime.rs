@@ -5,9 +5,6 @@ use core::mem::size_of;
 use netlink_packet_core::{append_bytes, DecodeError, Emitable, EncodeError};
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-/// Infinite lifetime value (`XFRM_INF`).
-pub const XFRM_INF: u64 = u64::MAX;
-
 // Lifetime config
 
 /// XFRM lifetime configuration.
@@ -60,10 +57,10 @@ pub(crate) struct LifetimeConfigBuffer {
 impl Default for LifetimeConfig {
     fn default() -> Self {
         LifetimeConfig {
-            soft_byte_limit: XFRM_INF,
-            hard_byte_limit: XFRM_INF,
-            soft_packet_limit: XFRM_INF,
-            hard_packet_limit: XFRM_INF,
+            soft_byte_limit: Self::INFINITE,
+            hard_byte_limit: Self::INFINITE,
+            soft_packet_limit: Self::INFINITE,
+            hard_packet_limit: Self::INFINITE,
             soft_add_expires_seconds: 0,
             hard_add_expires_seconds: 0,
             soft_use_expires_seconds: 0,
@@ -73,6 +70,9 @@ impl Default for LifetimeConfig {
 }
 
 impl LifetimeConfig {
+    /// Infinite lifetime value (`XFRM_INF`).
+    pub const INFINITE: u64 = u64::MAX;
+
     /// Parse a lifetime configuration from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

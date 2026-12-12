@@ -70,7 +70,7 @@ pub use self::{
     async_event_id::{AsyncEventId, XfrmAsyncEventFlags},
     get_dump::GetDumpMessage,
     id::Id,
-    lifetime::{Lifetime, LifetimeConfig, XFRM_INF},
+    lifetime::{Lifetime, LifetimeConfig},
     message::{OpaqueMessage, XfrmMessage},
     message_type::XfrmMessageType,
     monitor::{
