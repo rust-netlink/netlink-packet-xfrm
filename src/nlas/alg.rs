@@ -40,6 +40,12 @@ impl Alg {
                     size_of::<AlgBuffer>(),
                 )
             })?;
+        let expected_key_len = (raw.alg_key_len as usize).div_ceil(8);
+        if alg_key.len() != expected_key_len {
+            return Err(DecodeError::from(
+                "XFRMA_ALG_* key length does not match alg_key_len",
+            ));
+        }
         Ok(Self {
             alg_name: raw.alg_name,
             alg_key_len: raw.alg_key_len,
