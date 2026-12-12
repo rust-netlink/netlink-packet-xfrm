@@ -7,7 +7,8 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttrs, UserPolicyInfo, UserPolicyInfoBuffer, XfrmAttrs,
+    nlas::VecXfrmAttrs, split_fixed, UserPolicyInfo, UserPolicyInfoBuffer,
+    XfrmAttrs,
 };
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
@@ -26,18 +27,16 @@ impl Emitable for ModifyMessage {
 
 impl Parseable<[u8]> for ModifyMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
-        let user_policy_info =
-            UserPolicyInfo::parse(&buf[..size_of::<UserPolicyInfoBuffer>()])
-                .context(
-                    "failed to parse policy modify message user policy info",
-                )?;
+        let header_len = size_of::<UserPolicyInfoBuffer>();
+        let (header, tail) = split_fixed(buf, header_len)?;
+        let user_policy_info = UserPolicyInfo::parse(header).context(
+            "failed to parse policy modify message user policy info",
+        )?;
         Ok(Self {
             user_policy_info,
-            nlas: VecXfrmAttrs::parse(
-                &buf[size_of::<UserPolicyInfoBuffer>()..],
-            )
-            .context("failed to parse policy modify message NLAs")?
-            .0,
+            nlas: VecXfrmAttrs::parse(tail)
+                .context("failed to parse policy modify message NLAs")?
+                .0,
         })
     }
 }

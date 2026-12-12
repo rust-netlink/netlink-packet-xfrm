@@ -7,7 +7,10 @@ use netlink_packet_core::{
     Parseable,
 };
 
-use crate::policy::spdinfo::{nlas::VecSpdInfoAttrs, SpdInfoAttrs};
+use crate::{
+    policy::spdinfo::{nlas::VecSpdInfoAttrs, SpdInfoAttrs},
+    split_fixed,
+};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct NewSpdInfoMessage {
@@ -25,11 +28,13 @@ impl Emitable for NewSpdInfoMessage {
 
 impl Parseable<[u8]> for NewSpdInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
-        let flags = parse_u32(&buf[..size_of::<u32>()])
+        let header_len = size_of::<u32>();
+        let (header, tail) = split_fixed(buf, header_len)?;
+        let flags = parse_u32(header)
             .context("failed to parse policy new SPD info message flags")?;
         Ok(Self {
             flags,
-            nlas: VecSpdInfoAttrs::parse(&buf[size_of::<u32>()..])
+            nlas: VecSpdInfoAttrs::parse(tail)
                 .context("failed to parse policy new SPD info message NLAs")?
                 .0,
         })
@@ -51,8 +56,10 @@ impl Emitable for GetSpdInfoMessage {
 
 impl Parseable<[u8]> for GetSpdInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
+        let header_len = size_of::<u32>();
+        let (header, _) = split_fixed(buf, header_len)?;
         Ok(Self {
-            flags: parse_u32(&buf[..size_of::<u32>()])
+            flags: parse_u32(header)
                 .context("failed to parse policy get SPD info message flags")?,
         })
     }

@@ -7,7 +7,8 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttrs, UserPolicyExpire, UserPolicyExpireBuffer, XfrmAttrs,
+    nlas::VecXfrmAttrs, split_fixed, UserPolicyExpire, UserPolicyExpireBuffer,
+    XfrmAttrs,
 };
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
@@ -26,17 +27,15 @@ impl Emitable for PolicyExpireMessage {
 
 impl Parseable<[u8]> for PolicyExpireMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
-        let expire = UserPolicyExpire::parse(
-            &buf[..size_of::<UserPolicyExpireBuffer>()],
-        )
-        .context("failed to parse monitor policy expire message info")?;
+        let header_len = size_of::<UserPolicyExpireBuffer>();
+        let (header, tail) = split_fixed(buf, header_len)?;
+        let expire = UserPolicyExpire::parse(header)
+            .context("failed to parse monitor policy expire message info")?;
         Ok(Self {
             expire,
-            nlas: VecXfrmAttrs::parse(
-                &buf[size_of::<UserPolicyExpireBuffer>()..],
-            )
-            .context("failed to parse monitor policy expire message NLAs")?
-            .0,
+            nlas: VecXfrmAttrs::parse(tail)
+                .context("failed to parse monitor policy expire message NLAs")?
+                .0,
         })
     }
 }

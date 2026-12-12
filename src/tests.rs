@@ -1628,6 +1628,48 @@ fn test_xfrm_migrate() {
     assert_eq!(buf, raw);
 }
 
+#[test]
+fn test_short_message_payloads_return_errors() {
+    // (message type, minimum payload length required by the kernel struct)
+    let cases = [
+        (0x10, 224), // XFRM_MSG_NEWSA
+        (0x11, 24),  // XFRM_MSG_DELSA
+        (0x12, 24),  // XFRM_MSG_GETSA
+        (0x13, 168), // XFRM_MSG_NEWPOLICY
+        (0x14, 64),  // XFRM_MSG_DELPOLICY
+        (0x15, 64),  // XFRM_MSG_GETPOLICY
+        (0x16, 232), // XFRM_MSG_ALLOCSPI
+        (0x17, 280), // XFRM_MSG_ACQUIRE
+        (0x18, 232), // XFRM_MSG_EXPIRE
+        (0x19, 168), // XFRM_MSG_UPDPOLICY
+        (0x1a, 224), // XFRM_MSG_UPDSA
+        (0x1b, 176), // XFRM_MSG_POLEXPIRE
+        (0x1c, 1),   // XFRM_MSG_FLUSHSA
+        (0x1e, 48),  // XFRM_MSG_NEWAE
+        (0x1f, 48),  // XFRM_MSG_GETAE
+        (0x20, 60),  // XFRM_MSG_REPORT
+        (0x21, 64),  // XFRM_MSG_MIGRATE
+        (0x22, 4),   // XFRM_MSG_NEWSADINFO
+        (0x23, 4),   // XFRM_MSG_GETSADINFO
+        (0x24, 4),   // XFRM_MSG_NEWSPDINFO
+        (0x25, 4),   // XFRM_MSG_GETSPDINFO
+        (0x26, 64),  // XFRM_MSG_MAPPING
+        (0x27, 3),   // XFRM_MSG_SETDEFAULT
+        (0x28, 3),   // XFRM_MSG_GETDEFAULT
+    ];
+
+    for (message_type, min_len) in cases {
+        for len in 0..min_len {
+            let payload = vec![0u8; len];
+            assert!(
+                XfrmMessage::parse_with_param(&payload, message_type).is_err(),
+                "message type {message_type:#x} with {len} byte payload \
+                 should return an error"
+            );
+        }
+    }
+}
+
 fn netlink_send_recv(pkt: &[u8]) {
     // open a new socket for the NETLINK_XFRM subsystem
     let socket = Socket::new(NETLINK_XFRM as isize).unwrap();

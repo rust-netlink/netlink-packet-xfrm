@@ -6,7 +6,7 @@ use netlink_packet_core::{
     DecodeError, Emitable, EncodeError, ErrorContext, Parseable,
 };
 
-use crate::{UserExpire, UserExpireBuffer};
+use crate::{split_fixed, UserExpire, UserExpireBuffer};
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct ExpireMessage {
@@ -22,7 +22,9 @@ impl Emitable for ExpireMessage {
 
 impl Parseable<[u8]> for ExpireMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
-        let expire = UserExpire::parse(&buf[..size_of::<UserExpireBuffer>()])
+        let header_len = size_of::<UserExpireBuffer>();
+        let (header, _) = split_fixed(buf, header_len)?;
+        let expire = UserExpire::parse(header)
             .context("failed to parse monitor expire message info")?;
         Ok(Self { expire })
     }
