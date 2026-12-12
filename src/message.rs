@@ -122,6 +122,38 @@ pub enum XfrmMessage {
 }
 
 impl XfrmMessage {
+    /// Parse an XFRM message while taking netlink header flags into account.
+    ///
+    /// GETSA and GETPOLICY messages are dump requests when `NLM_F_DUMP` is
+    /// set. [`ParseableParametrized`] cannot see the netlink header flags, so
+    /// use this method when parsing a complete netlink message payload.
+    pub fn parse_with_flags(
+        buf: &[u8],
+        message_type: u16,
+        flags: u16,
+    ) -> Result<Self, DecodeError> {
+        if flags & NLM_F_DUMP != 0 {
+            match message_type {
+                XFRM_MSG_GETSA => {
+                    return GetDumpMessage::parse(buf)
+                        .map(XfrmMessage::GetDumpSa)
+                        .context(
+                            "failed to parse XFRM_MSG_GETSA dump request",
+                        );
+                }
+                XFRM_MSG_GETPOLICY => {
+                    return GetDumpMessage::parse(buf)
+                        .map(XfrmMessage::GetDumpPolicy)
+                        .context(
+                            "failed to parse XFRM_MSG_GETPOLICY dump request",
+                        );
+                }
+                _ => {}
+            }
+        }
+        Self::parse_with_param(buf, message_type)
+    }
+
     pub fn message_type(&self) -> u16 {
         use self::XfrmMessage::*;
 
@@ -345,26 +377,7 @@ impl NetlinkDeserializable for XfrmMessage {
         header: &NetlinkHeader,
         payload: &[u8],
     ) -> Result<Self, DecodeError> {
-        if header.flags & NLM_F_DUMP != 0 {
-            match header.message_type {
-                XFRM_MSG_GETSA => {
-                    return GetDumpMessage::parse(payload)
-                        .map(XfrmMessage::GetDumpSa)
-                        .context(
-                            "failed to parse XFRM_MSG_GETSA dump request",
-                        );
-                }
-                XFRM_MSG_GETPOLICY => {
-                    return GetDumpMessage::parse(payload)
-                        .map(XfrmMessage::GetDumpPolicy)
-                        .context(
-                            "failed to parse XFRM_MSG_GETPOLICY dump request",
-                        );
-                }
-                _ => {}
-            }
-        }
-        XfrmMessage::parse_with_param(payload, header.message_type)
+        Self::parse_with_flags(payload, header.message_type, header.flags)
     }
 }
 

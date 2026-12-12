@@ -2066,6 +2066,25 @@ fn test_unknown_message_is_preserved_as_opaque() {
 }
 
 #[test]
+fn test_parse_with_flags_detects_dump_requests() {
+    let payload = vec![];
+    let dump_flags = NLM_F_REQUEST | NLM_F_DUMP;
+
+    let sa = XfrmMessage::parse_with_flags(&payload, 0x12, dump_flags).unwrap();
+    assert!(matches!(sa, XfrmMessage::GetDumpSa(_)));
+
+    let policy =
+        XfrmMessage::parse_with_flags(&payload, 0x15, dump_flags).unwrap();
+    assert!(matches!(policy, XfrmMessage::GetDumpPolicy(_)));
+
+    let sa = XfrmMessage::parse_with_flags(&payload, 0x12, NLM_F_REQUEST);
+    assert!(sa.is_err());
+
+    let policy = XfrmMessage::parse_with_flags(&payload, 0x15, NLM_F_REQUEST);
+    assert!(policy.is_err());
+}
+
+#[test]
 fn test_short_message_payloads_return_errors() {
     // (message type, minimum payload length required by the kernel struct)
     let cases = [
