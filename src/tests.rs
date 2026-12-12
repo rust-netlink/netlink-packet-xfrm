@@ -32,7 +32,7 @@ const AF_INET6: u16 = libc::AF_INET6 as u16;
 const IPPROTO_TCP: u8 = libc::IPPROTO_TCP as u8;
 const IPPROTO_ESP: u8 = libc::IPPROTO_ESP as u8;
 
-fn other_attr_value<'a>(nlas: &'a [XfrmAttrs], kind: u16) -> Option<&'a [u8]> {
+fn other_attr_value(nlas: &[XfrmAttrs], kind: u16) -> Option<&[u8]> {
     nlas.iter().find_map(|nla| match nla {
         XfrmAttrs::Other(nla) if nla.kind() == kind => Some(nla.value()),
         _ => None,
