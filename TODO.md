@@ -42,6 +42,8 @@
   algorithm key whose byte length differs from `alg_key_len`.
 - Add `Display`/`FromStr` helpers for algorithm names and `Address`.
 - Document every public type and field; many fields still have no rustdoc.
+- Split `src/tests.rs` into per-module test modules (`state`, `policy`,
+  `monitor`) as netlink-packet-route does.
 
 ## Compatibility and robustness
 
@@ -52,3 +54,6 @@
   big-endian hosts, while field-level tests should run everywhere.
 - Decide whether `SecurityCtx::context()` should append a NUL terminator when
   the caller does not provide one.
+- Verify the CI toolchain. Nightly rustc 1.102.0 emits false
+  `uncommon_codepoints` warnings for the zerocopy-derived buffer structs;
+  stable rustc 1.100.1 is clean.
