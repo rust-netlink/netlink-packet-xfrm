@@ -32,13 +32,6 @@ const AF_INET6: u16 = libc::AF_INET6 as u16;
 const IPPROTO_TCP: u8 = libc::IPPROTO_TCP as u8;
 const IPPROTO_ESP: u8 = libc::IPPROTO_ESP as u8;
 
-fn other_attr_value(nlas: &[XfrmAttrs], kind: u16) -> Option<&[u8]> {
-    nlas.iter().find_map(|nla| match nla {
-        XfrmAttrs::Other(nla) if nla.kind() == kind => Some(nla.value()),
-        _ => None,
-    })
-}
-
 #[test]
 #[cfg(not(target_endian = "big"))]
 fn test_xfrm_policy_dump_request() {
@@ -1337,19 +1330,10 @@ fn test_xfrm_state_iptfs_output_attributes() {
     assert!(msg.nlas.iter().any(
         |nla| matches!(nla, XfrmAttrs::SaDir(dir) if *dir == XFRM_SA_DIR_OUT)
     ));
-    assert_eq!(other_attr_value(&msg.nlas, 38), Some(&[][..]));
-    assert_eq!(
-        other_attr_value(&msg.nlas, 39),
-        Some(&1000u32.to_ne_bytes()[..])
-    );
-    assert_eq!(
-        other_attr_value(&msg.nlas, 40),
-        Some(&1_000_000u32.to_ne_bytes()[..])
-    );
-    assert_eq!(
-        other_attr_value(&msg.nlas, 41),
-        Some(&1400u32.to_ne_bytes()[..])
-    );
+    assert!(msg.nlas.contains(&XfrmAttrs::IptfsDontFrag));
+    assert!(msg.nlas.contains(&XfrmAttrs::IptfsInitDelay(1000)));
+    assert!(msg.nlas.contains(&XfrmAttrs::IptfsMaxQsize(1_000_000)));
+    assert!(msg.nlas.contains(&XfrmAttrs::IptfsPktSize(1400)));
 
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
@@ -1413,14 +1397,8 @@ fn test_xfrm_state_iptfs_input_attributes() {
     assert!(msg.nlas.iter().any(
         |nla| matches!(nla, XfrmAttrs::SaDir(dir) if *dir == XFRM_SA_DIR_IN)
     ));
-    assert_eq!(
-        other_attr_value(&msg.nlas, 36),
-        Some(&100_000u32.to_ne_bytes()[..])
-    );
-    assert_eq!(
-        other_attr_value(&msg.nlas, 37),
-        Some(&64u16.to_ne_bytes()[..])
-    );
+    assert!(msg.nlas.contains(&XfrmAttrs::IptfsDropTime(100_000)));
+    assert!(msg.nlas.contains(&XfrmAttrs::IptfsReorderWindow(64)));
 
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
