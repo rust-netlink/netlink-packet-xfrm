@@ -16,8 +16,7 @@ pub struct XfrmUserKmAddress {
     pub local: XfrmAddress,
     /// Remote address.
     pub remote: XfrmAddress,
-    /// Reserved field.
-    pub reserved: u32,
+    reserved: u32,
     /// Address family (`AF_INET` or `AF_INET6`).
     pub family: u16,
 }

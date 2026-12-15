@@ -63,6 +63,10 @@
  - `XfrmAlg`, `XfrmAlgAead` and `XfrmAlgAuth` no longer expose
    `alg_key_len` as a public field. Use `alg_key_len()` to read the derived
    key length in bits.
+ - Hide the reserved wire fields on `XfrmUserPolicyType`,
+   `XfrmUserKmAddress`, `XfrmUserMigrate` and `XfrmUserMigrateState` from
+   the public API. Parsed values are preserved privately for round-trip
+   emission.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its

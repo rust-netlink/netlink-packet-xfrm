@@ -803,7 +803,6 @@ fn test_xfrm_migrate_state() {
             | XfrmMigrateStateFlags::UpdateH2hSel
     );
     assert_eq!(msg.user_migrate_state.new_family, AF_INET);
-    assert_eq!(msg.user_migrate_state.reserved, 0);
     assert!(msg.nlas.contains(&XfrmAttribute::Mark(XfrmMark {
         value: 0x55667788,
         mask: 0x99aabbcc,

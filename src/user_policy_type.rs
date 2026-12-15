@@ -12,10 +12,8 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 pub struct XfrmUserPolicyType {
     /// Policy type.
     pub ptype: XfrmPolicyType,
-    /// Reserved field.
-    pub reserved1: u16,
-    /// Reserved field.
-    pub reserved2: u8,
+    reserved1: u16,
+    reserved2: u8,
 }
 
 #[derive(

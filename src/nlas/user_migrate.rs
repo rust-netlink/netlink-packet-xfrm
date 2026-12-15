@@ -27,8 +27,7 @@ pub struct XfrmUserMigrate {
     pub proto: IpProtocol,
     /// XFRM mode.
     pub mode: XfrmMode,
-    /// Reserved field.
-    pub reserved: u16,
+    reserved: u16,
     /// Replay request ID.
     pub reqid: u32,
     /// Address family of the old addresses.

@@ -140,10 +140,8 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
     policy_id.emit(&mut raw).unwrap();
     assert_eq!(XfrmUserPolicyId::parse(&raw).unwrap(), policy_id);
 
-    let policy_type = XfrmUserPolicyType {
-        ptype: XfrmPolicyType::Other(0xf9),
-        ..Default::default()
-    };
+    let mut policy_type = XfrmUserPolicyType::default();
+    policy_type.ptype = XfrmPolicyType::Other(0xf9);
     let mut raw = Vec::new();
     policy_type.emit(&mut raw).unwrap();
     assert_eq!(XfrmUserPolicyType::parse(&raw).unwrap(), policy_type);
