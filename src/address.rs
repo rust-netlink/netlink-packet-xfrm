@@ -91,8 +91,8 @@ impl XfrmAddress {
     }
 
     /// Build an address from either an IPv4 or IPv6 address.
-    pub fn from_ip(ip: IpAddr) -> XfrmAddress {
-        match ip {
+    pub fn from_ip(ip: impl Into<IpAddr>) -> XfrmAddress {
+        match ip.into() {
             IpAddr::V4(v4) => Self::from_ipv4(v4),
             IpAddr::V6(v6) => Self::from_ipv6(v6),
         }

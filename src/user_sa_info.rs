@@ -301,7 +301,12 @@ impl XfrmUserSaInfo {
     /// Both addresses must use the same address family. The family field is
     /// populated from the addresses. The selector, SPI, protocol and other
     /// fields can be set with the builder methods.
-    pub fn new(src: IpAddr, dst: IpAddr) -> Result<Self, DecodeError> {
+    pub fn new(
+        src: impl Into<IpAddr>,
+        dst: impl Into<IpAddr>,
+    ) -> Result<Self, DecodeError> {
+        let src = src.into();
+        let dst = dst.into();
         if src.is_ipv4() != dst.is_ipv4() {
             return Err(DecodeError::new(
                 DecodeErrorKind::InvalidValue,
@@ -387,12 +392,14 @@ impl XfrmUserSaInfo {
         self.family = addr.into();
     }
     /// Set the source address and update the address family.
-    pub fn source(&mut self, addr: IpAddr) {
+    pub fn source(&mut self, addr: impl Into<IpAddr>) {
+        let addr = addr.into();
         self.saddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }
     /// Set the destination address and update the address family.
-    pub fn destination(&mut self, addr: IpAddr) {
+    pub fn destination(&mut self, addr: impl Into<IpAddr>) {
+        let addr = addr.into();
         self.id.daddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }
