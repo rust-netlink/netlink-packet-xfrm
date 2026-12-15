@@ -151,6 +151,8 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
     );
     assert_eq!(u8::from(XfrmSaDirection::Outbound), 2);
     assert_eq!(XfrmSaDirection::from(0xf8), XfrmSaDirection::Other(0xf8));
+    assert_eq!(u16::from(XfrmEncapType::Unspec), 0);
+    assert_eq!(XfrmEncapType::from(0), XfrmEncapType::Unspec);
     assert_eq!(u16::from(XfrmEncapType::TcpEspInTcp), 7);
     assert_eq!(XfrmEncapType::from(0xfffe), XfrmEncapType::Other(0xfffe));
     assert_eq!(u8::from(XfrmSecurityCtxDoi::Lsm), 1);

@@ -261,7 +261,7 @@ fn public_values_are_constructible() {
     let _ = XfrmSaDirection::Inbound;
     let _ = XfrmSaDirection::Outbound;
     let _ = XfrmSaDirection::Other(1);
-    let _ = XfrmEncapType::Unspecified;
+    let _ = XfrmEncapType::Unspec;
     let _ = XfrmEncapType::UdpEspInUdpNonIke;
     let _ = XfrmEncapType::UdpEspInUdp;
     let _ = XfrmEncapType::TcpEspInTcp;
