@@ -165,13 +165,13 @@ fn public_values_are_constructible() {
     migrate_state.new_selector = selector;
     migrate_state.new_family = XfrmAddressFamily::Inet;
     migrate_state.flags = XfrmMigrateStateFlags::ClearOffload
-        | XfrmMigrateStateFlags::UpdateH2hSel;
+        | XfrmMigrateStateFlags::UpdateH2hSelector;
     assert_eq!(migrate_state.new_selector, selector);
     assert_eq!(migrate_state.new_family, XfrmAddressFamily::Inet);
     assert_eq!(
         migrate_state.flags,
         XfrmMigrateStateFlags::ClearOffload
-            | XfrmMigrateStateFlags::UpdateH2hSel
+            | XfrmMigrateStateFlags::UpdateH2hSelector
     );
 
     let template = XfrmUserTemplate::default()

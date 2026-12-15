@@ -25,7 +25,7 @@ bitflags! {
         /// Do not inherit hardware offload from the existing SA.
         const ClearOffload = XFRM_MIGRATE_STATE_CLEAR_OFFLOAD;
         /// Derive the new host-to-host selector from the new addresses.
-        const UpdateH2hSel = XFRM_MIGRATE_STATE_UPDATE_H2H_SEL;
+        const UpdateH2hSelector = XFRM_MIGRATE_STATE_UPDATE_H2H_SEL;
         const _ = !0;
     }
 }
