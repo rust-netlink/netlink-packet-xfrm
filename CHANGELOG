@@ -1,106 +1,80 @@
 # Changelog
 ## [Unreleased]
 ### Breaking changes
- - Prefix every public data type with `Xfrm`. For example, `Address` is
-   now `XfrmAddress`, `UserSaInfo` is now `XfrmUserSaInfo`, and
-   `PolicyModifyMessage` is now `XfrmPolicyModifyMessage`. Public
-   constants, enum variants and fields keep their existing names.
- - Rename all public message `nlas` fields to `attributes`, matching
+ - Make all implementation modules private and re-export the public API from
+   the crate root. Prefix every XFRM-owned public type with `Xfrm`.
+ - Hide the low-level wire buffer types and fixed-size layout constants.
+ - Rename the public message `nlas` fields to `attributes`, matching
    `XfrmAttribute` and the other netlink packet crates.
- - The `state`, `policy` and `monitor` modules are no longer public. All
-   public message types are re-exported from the crate root. The policy and
-   state variants of `DelGetMessage`, `FlushMessage` and `ModifyMessage` are
-   now named `PolicyDelGetMessage`, `PolicyFlushMessage`,
-   `PolicyModifyMessage`, `StateDelGetMessage`, `StateFlushMessage` and
-   `StateModifyMessage`.
- - `XfrmMessage::message_type()` now returns the `XfrmMessageType` enum.
-   Use `u16::from()` for the numeric wire value. Unknown message types are
-   stored as `netlink_packet_core::DefaultMessage`, whose `message_type()`
-   returns the raw numeric value.
- - `XFRM_ALG_NAME_LEN`, `XFRM_ALG_AEAD_NAME_LEN` and
-   `XFRM_ALG_AUTH_NAME_LEN` are no longer public. Use `XfrmAlgName::LEN` for
-   the fixed algorithm-name buffer size.
- - Replace `XfrmOpaqueMessage` with
-   `netlink_packet_core::DefaultMessage`, which is re-exported from this
-   crate. `XfrmMessage::Other` now stores the shared type, which exposes
-   `message_type()` and `payload()`.
- - `XfrmAttribute::Pad()` now carries the raw attribute payload so non-empty PAD
-   attributes round-trip.
- - `XfrmDefaultMessage` now exposes parsed attributes through `attributes` and
-   has a `new()` constructor. The NLMSG alignment padding after the
-   three-byte default policy structure is no longer stored as message data.
- - `ExpireMessage`, `GetAsyncEventMessage` and `StateFlushMessage` now
-   expose parsed attribute lists through `attributes` instead of raw trailing
-   bytes. Use the new `new()` constructors when building these messages.
- - `XfrmGetSadInfoMessage` and `XfrmGetSpdInfoMessage` now contain only their
-   flags and reject unexpected trailing bytes.
- - `MappingMessage` no longer accepts trailing bytes; the kernel
-   does not define attributes for this message.
- - `XfrmMessage::parse_with_flags()` is now the dump-aware parsing entry
-   point.
  - Rename `XfrmAttrs` to `XfrmAttribute`.
- - Rename the `XfrmMessage` variants `AddPolicy`, `DeletePolicy`,
-   `UpdatePolicy`, `AddSa`, `DeleteSa` and `UpdateSa` to `NewPolicy`,
-   `DelPolicy`, `SetPolicy`, `NewSa`, `DelSa` and `SetSa`. The corresponding
-   `XfrmMessageType` variants are now `SetPolicy` and `SetSa`.
- - Move `GetDumpMessage` from `state` to the crate root, since it is shared
-   by state and policy dump requests.
- - Change the `alg_name` field of `Alg`, `AlgAead` and `AlgAuth` from a raw
-   byte array to `AlgName`.
- - Replace `IpProtocol` on XFRM fields with context-specific protocol
-   types and remove the `IPPROTO_*` and `IPSEC_PROTO_ANY` constants.
-   Selector fields use `XfrmIpProtocol`, transform IDs use
-   `XfrmStateProtocol`, and state filters use `XfrmStateFilterProtocol`,
-   while `XfrmUserReport::protocol` remains a literal
-   `netlink_packet_core::IpProtocol`. Public constructors and builders take
-   the matching context type, and `XfrmAttribute::Protocol` carries
-   `XfrmStateFilterProtocol`.
- - Update to netlink-packet-core 1.0.0-rc3. `Emitable` and `Nla`
-   implementations now write through `EmitWriter`, and nested values are
-   emitted with `emit_nested()`. Attribute type dispatch uses
-   `Nla::kind_bare()`, while unknown attributes keep their raw type word and
-   flag bits. The blanket `NetlinkPayload` conversion in
-   netlink-packet-core replaces the crate-local conversion.
- - `XfrmSecurityCtx` no longer exposes the derived wire length fields or
-   the constant `exttype`; lengths are computed during emission.
-   `XfrmSecurityCtx::set_context()` now returns `Result` and rejects
-   contexts longer than 255 bytes instead of truncating them.
- - `XfrmAlg`, `XfrmAlgAead` and `XfrmAlgAuth` no longer expose
-   `alg_key_len` as a public field. Use `alg_key_len()` to read the derived
-   key length in bits.
- - Hide the reserved wire fields on `XfrmUserPolicyType`,
-   `XfrmUserKmAddress`, `XfrmUserMigrate` and `XfrmUserMigrateState` from
-   the public API. Parsed values are preserved privately for round-trip
-   emission.
- - Use `bool` for the kernel boolean fields `XfrmUserExpire::hard`,
-   `XfrmUserPolicyExpire::hard` and `XfrmUserTemplate::optional`.
- - Take `IpAddr`, `Ipv4Addr` and `Ipv6Addr` by value in `XfrmAddress`
-   constructors and address setter methods instead of by reference.
- - Replace raw `u16` address-family fields with `XfrmAddressFamily` on
-   `XfrmSelector`, `XfrmUserSaInfo`, `XfrmUserSaId`, `XfrmUserMigrate`,
-   `XfrmUserTemplate`, `XfrmUserKmAddress`, `XfrmAddressFilter` and
-   `XfrmUserMigrateState`. Unknown values round-trip as
-   `XfrmAddressFamily::Other(u16)`.
- - Rename `XfrmAttribute::LifetimeBytes` to
-   `XfrmAttribute::LifetimeValue` now that the variant carries all
-   current lifetime counters.
- - Rename `XfrmSpdInfoAttrs` and `XfrmSadInfoAttrs` to
-   `XfrmSpdInfoAttribute` and `XfrmSadInfoAttribute` to match
-   `XfrmAttribute`.
- - Normalize XFRM field and variant names: `XfrmUserPolicyExpire::policy`,
-   `XfrmUserMigrateState::new_selector`, `XfrmAddressFilter::prefixlen_s`
-   and `prefixlen_d`, `XfrmUserPolicyType::policy_type`, and
-   `XfrmAttribute::SaExtraFlags`.
- - Rename mutating setters to use explicit `set_*` names:
-   `XfrmAddressFilter::set_source_prefix`,
-   `XfrmAddressFilter::set_destination_prefix`,
-   `XfrmSelector::set_source_prefix`,
-   `XfrmSelector::set_destination_prefix`, `XfrmSecurityCtx::set_context`,
-   `XfrmUserSaId::set_destination`, `XfrmUserSaInfo::set_source`,
-   `XfrmUserSaInfo::set_destination`, `XfrmUserSpiInfo::set_protocol` and
-   `XfrmUserSpiInfo::set_spi_range`.
- - Change `XfrmReplayEsn::new()` to validate the bitmap length and return
+ - Replace public `XFRM_MSG_*`, `XFRMA_*`, `XFRMNLGRP_*` and flag constants
+   with typed enums and bitflags. Unknown wire values are preserved where
+   applicable.
+ - Rename `XfrmMessage` variants `AddPolicy`, `DeletePolicy`, `UpdatePolicy`,
+   `AddSa`, `DeleteSa` and `UpdateSa` to `NewPolicy`, `DelPolicy`,
+   `SetPolicy`, `NewSa`, `DelSa` and `SetSa`.
+ - Rename the policy and state payload types to `XfrmPolicyDelGetMessage`,
+   `XfrmPolicyFlushMessage`, `XfrmPolicyModifyMessage`,
+   `XfrmStateDelGetMessage`, `XfrmStateFlushMessage` and
+   `XfrmStateModifyMessage`.
+ - Move `GetDumpMessage` to the crate root as `XfrmGetDumpMessage` and add
+   `XfrmMessage::parse_with_flags()` for dump-aware parsing.
+ - Rename `XfrmMessage::Other((u16, Vec<u8>))` to
+   `XfrmMessage::Other(DefaultMessage)`. The shared message type is
+   re-exported from `netlink-packet-core` and preserves unknown messages.
+ - Add `XfrmMessage::xfrm_message_type()`. `XfrmMessage::message_type()` now
+   returns the numeric `u16` wire value required by `NetlinkMessagePayload`.
+ - Rename `policy::DefaultMessage` to `XfrmPolicyDefaultMessage`, expose its
+   parsed attributes through `attributes`, and add a `new()` constructor.
+   Netlink alignment padding after the three-byte payload is no longer
+   exposed as message data.
+ - Parse trailing attributes for expire, async event, state flush, default
+   policy, and `NEWSADINFO`/`NEWSPDINFO` messages instead of only storing raw
+   bytes.
+   `XfrmGetSadInfoMessage` and `XfrmGetSpdInfoMessage` remain flags-only and
+   reject trailing bytes. `XfrmMappingMessage` also rejects trailing bytes.
+ - `XfrmAttribute::Pad` now stores the raw payload so non-empty PAD
+   attributes round-trip.
+ - Change `alg_name` on `XfrmAlg`, `XfrmAlgAead` and `XfrmAlgAuth` to
+   `XfrmAlgName`. Their derived key lengths are private fields exposed by
+   `alg_key_len()`.
+ - Remove `XFRM_ALG_NAME_LEN`, `XFRM_ALG_AEAD_NAME_LEN`,
+   `XFRM_ALG_AUTH_NAME_LEN`, `XFRM_INF`, `IPPROTO_*` and `IPSEC_PROTO_ANY`.
+   Use `XfrmAlgName::LEN`, `XfrmLifetimeConfig::INFINITE`, and the typed
+   protocol enums instead.
+ - Use context-specific protocol types: `XfrmIpProtocol` for selector
+   wildcards, `XfrmStateProtocol` for transform IDs, and
+   `XfrmStateFilterProtocol` for state filters. `XfrmUserReport::protocol`
+   remains a literal `netlink_packet_core::IpProtocol`.
+ - Replace raw address-family fields with `XfrmAddressFamily`. Unknown
+   values round-trip as `XfrmAddressFamily::Other(u16)`.
+ - Take `IpAddr`, `Ipv4Addr` and `Ipv6Addr` by value or through
+   `Into<IpAddr>` in address constructors and setters instead of by
+   reference.
+ - Use `bool` for `XfrmUserExpire::hard`, `XfrmUserPolicyExpire::hard` and
+   `XfrmUserTemplate::optional`.
+ - Rename `XfrmAttribute::LifetimeBytes` to `XfrmAttribute::LifetimeValue`,
+   and rename `XfrmSpdInfoAttrs` and `XfrmSadInfoAttrs` to
+   `XfrmSpdInfoAttribute` and `XfrmSadInfoAttribute`.
+ - Normalize public field and variant names, including
+   `XfrmUserPolicyExpire::policy`, `XfrmUserMigrateState::new_selector`,
+   `XfrmAddressFilter::prefixlen_s`, `XfrmAddressFilter::prefixlen_d`,
+   `XfrmUserPolicyType::policy_type`, `XfrmAttribute::SaExtraFlags`,
+   `XfrmMigrateStateFlags::UpdateH2hSelector` and
+   `XfrmEncapType::Unspec`.
+ - Rename mutating setters to `set_*` and use consuming `with_*` builders for
+   `XfrmUserTemplate`. Replace the older mutating template setters.
+ - Make `XfrmSecurityCtx::set_context()` fallible and NUL-terminate stored
+   contexts. Hide derived length fields and `exttype`. Hide reserved fields
+   on `XfrmUserPolicyType`, `XfrmUserKmAddress`, `XfrmUserMigrate` and
+   `XfrmUserMigrateState` while preserving parsed values internally.
+ - Change `XfrmReplayEsn::new()` to validate bitmap lengths and return
    `Result<Self, DecodeError>`.
+ - Mark public XFRM types `#[non_exhaustive]` and add constructors or
+   builders for types that no longer support external struct literals.
+ - Update to `netlink-packet-core` 1.0.0. `Emitable` and `Nla`
+   implementations now use `EmitWriter` and `emit_nested()`, with attribute
+   dispatch through `kind_bare()`.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
@@ -113,34 +87,34 @@
    `XfrmMessageType::MigrateState`.
  - Parse and emit `XFRMA_SA_DIR`, `XFRMA_SA_PCPU` and
    `XFRMA_NAT_KEEPALIVE_INTERVAL`.
- - Add newer XFRM mode, policy, SA direction and offload constants.
+ - Add newer XFRM mode, policy, SA direction and offload values.
  - Preserve unknown XFRM message types with the shared
    `netlink_packet_core::DefaultMessage`.
+ - Preserve unknown XFRM attribute types and bitflag bits during round trips.
  - Add `is_*` helper methods for every `XfrmMessage` variant.
- - Add `Alg::new`, `AlgAead::new`, `AlgAuth::new`, `Selector::new`,
-   `UserSaInfo::new` and `UserPolicyInfo::new` constructors, plus builder
-   methods for the state and policy info types.
- - Add `Display` and `FromStr` implementations for `Address` and `AlgName`.
+ - Add constructors for all non-exhaustive message and value types, plus
+   builder methods for selectors, state info, policy info and templates.
+ - Add `FromStr` for `XfrmAddress` and `XfrmAlgName`, `Display` for
+   `XfrmAlgName`, and fallible `TryFrom<u32>` for `XfrmMulticastGroup`.
+ - Re-export core default message, default NLA and error types.
  - Document every public type and item and enable the `missing_docs` lint.
  - Split the tests into `state`, `policy`, `monitor` and top-level modules.
  - Add a downstream-style public API compile test in `tests/public_api.rs`.
 
 ### Bug fixes
- - Make `XfrmSecurityCtx::default()` store an empty NUL-terminated context so
-   the default value can be emitted.
  - Document `XfrmReplayEsn::bmp_len` as the number of 32-bit bitmap words,
    and reject lengths above 128 words or inconsistent bitmap payloads.
  - Return `DecodeError` instead of panicking when a message payload is
    shorter than its fixed header.
  - Reject malformed `XFRMA_TMPL`, `XFRMA_SEC_CTX` and algorithm attributes.
- - Parse attributes after expire, async event, default policy, state flush,
-   SAD info and SPD info fixed headers instead of silently dropping them.
  - Emit canonical NLMSG alignment padding and accept request messages that
    omit it, matching both kernel-generated and iproute2-generated layouts.
  - Make `XfrmSecurityCtx::set_context()` emit a NUL-terminated context
    string, matching iproute2 and kernel-generated packets. Emission now
    rejects values whose public `ctx_str` is not NUL-terminated or exceeds
    256 bytes.
+ - Make `XfrmSecurityCtx::default()` store an empty NUL-terminated context so
+   the default value can be emitted.
  - Use real nlmon packets for state expiration and default policy tests.
  - Remove live netlink socket calls from unit tests.
 
