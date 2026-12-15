@@ -96,7 +96,7 @@ impl Emitable for XfrmAddressFilter {
 }
 
 impl XfrmAddressFilter {
-    fn family(&mut self, addr: &IpAddr) {
+    fn family(&mut self, addr: IpAddr) {
         if addr.is_ipv4() {
             self.family = AF_INET;
         } else if addr.is_ipv6() {
@@ -105,7 +105,7 @@ impl XfrmAddressFilter {
     }
 
     /// Set the source prefix.
-    pub fn source_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
+    pub fn source_prefix(&mut self, addr: IpAddr, prefixlen: u8) {
         self.saddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
@@ -117,7 +117,7 @@ impl XfrmAddressFilter {
     }
 
     /// Set the destination prefix.
-    pub fn destination_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
+    pub fn destination_prefix(&mut self, addr: IpAddr, prefixlen: u8) {
         self.daddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {

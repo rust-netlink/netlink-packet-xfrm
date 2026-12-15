@@ -69,6 +69,8 @@
    emission.
  - Use `bool` for the kernel boolean fields `XfrmUserExpire::hard`,
    `XfrmUserPolicyExpire::hard` and `XfrmUserTemplate::optional`.
+ - Take `IpAddr`, `Ipv4Addr` and `Ipv6Addr` by value in `XfrmAddress`
+   constructors and address setter methods instead of by reference.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
