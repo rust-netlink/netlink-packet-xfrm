@@ -8,17 +8,14 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{
-    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress,
-    XfrmAddressFamily, XFRM_ADDRESS_LEN,
-};
+use crate::{XfrmAddress, XfrmAddressFamily, XfrmIpProtocol, XFRM_ADDRESS_LEN};
 
 /// An XFRM selector.
 ///
 /// A selector describes which packets an SA or policy applies to. All
 /// addresses and port fields use host byte order; the conversion to network
 /// byte order is performed when the value is emitted.
-#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Hash)]
 #[non_exhaustive]
 pub struct XfrmSelector {
     /// Destination address.
@@ -39,9 +36,8 @@ pub struct XfrmSelector {
     pub prefixlen_d: u8,
     /// Source prefix length.
     pub prefixlen_s: u8,
-    /// IP protocol number, or [`crate::IPSEC_PROTO_ANY`] to match any
-    /// IPsec protocol. The zero protocol matches every protocol.
-    pub protocol: IpProtocol,
+    /// Packet protocol to match, or [`XfrmIpProtocol::Wildcard`].
+    pub protocol: XfrmIpProtocol,
     /// Interface index, or zero to match any interface.
     pub ifindex: i32,
     /// UID of the socket that created the selector, or zero.
@@ -60,29 +56,10 @@ impl Default for XfrmSelector {
             family: XfrmAddressFamily::Unspec,
             prefixlen_d: 0,
             prefixlen_s: 0,
-            // Preserve the historical wire default of zero. In XFRM, zero
-            // matches every protocol.
-            protocol: IpProtocol::from(0u8),
+            protocol: XfrmIpProtocol::Wildcard,
             ifindex: 0,
             user: 0,
         }
-    }
-}
-
-impl std::hash::Hash for XfrmSelector {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        self.daddr.hash(state);
-        self.saddr.hash(state);
-        self.dport.hash(state);
-        self.dport_mask.hash(state);
-        self.sport.hash(state);
-        self.sport_mask.hash(state);
-        self.family.hash(state);
-        self.prefixlen_d.hash(state);
-        self.prefixlen_s.hash(state);
-        i32::from(self.protocol).hash(state);
-        self.ifindex.hash(state);
-        self.user.hash(state);
     }
 }
 
@@ -140,7 +117,7 @@ impl XfrmSelector {
             family: XfrmAddressFamily::from(raw.family),
             prefixlen_d: raw.prefixlen_d,
             prefixlen_s: raw.prefixlen_s,
-            protocol: protocol_from_u8(raw.proto),
+            protocol: XfrmIpProtocol::from(raw.proto),
             ifindex: raw.ifindex,
             user: raw.user,
         })
@@ -161,7 +138,7 @@ impl TryFrom<&XfrmSelector> for SelectorBuffer {
             family: value.family.into(),
             prefixlen_d: value.prefixlen_d,
             prefixlen_s: value.prefixlen_s,
-            proto: protocol_to_u8(value.protocol)?,
+            proto: u8::try_from(value.protocol)?,
             padding: [0; 3],
             ifindex: value.ifindex,
             user: value.user,
@@ -215,8 +192,15 @@ impl XfrmSelector {
     }
 
     /// Set the selector protocol.
-    pub fn with_protocol(mut self, protocol: IpProtocol) -> Self {
-        self.protocol = protocol;
+    ///
+    /// Accepts an [`XfrmIpProtocol`], an [`IpProtocol`](crate::IpProtocol), or
+    /// a wire protocol number. Wire value `0` becomes
+    /// [`XfrmIpProtocol::Wildcard`].
+    pub fn with_protocol(
+        mut self,
+        protocol: impl Into<XfrmIpProtocol>,
+    ) -> Self {
+        self.protocol = protocol.into();
         self
     }
 

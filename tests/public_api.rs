@@ -10,20 +10,21 @@ use netlink_packet_xfrm::{
     XfrmAlgName, XfrmAllocSpiMessage, XfrmAsyncEventFlags, XfrmAsyncEventId,
     XfrmAttribute, XfrmEncapTmpl, XfrmEncapType, XfrmExpireMessage,
     XfrmGetAsyncEventMessage, XfrmGetDumpMessage, XfrmGetSadInfoMessage,
-    XfrmGetSpdInfoMessage, XfrmId, XfrmLifetime, XfrmLifetimeConfig,
-    XfrmMappingMessage, XfrmMark, XfrmMessage, XfrmMessageType,
-    XfrmMigrateMessage, XfrmMigrateStateFlags, XfrmMigrateStateMessage,
-    XfrmMode, XfrmMulticastGroup, XfrmNewAsyncEventMessage,
-    XfrmNewSadInfoMessage, XfrmNewSpdInfoMessage, XfrmOffloadFlags,
-    XfrmPolicyAction, XfrmPolicyDefaultAction, XfrmPolicyDefaultMessage,
-    XfrmPolicyDelGetMessage, XfrmPolicyDirection, XfrmPolicyExpireMessage,
-    XfrmPolicyFlags, XfrmPolicyFlushMessage, XfrmPolicyModifyMessage,
-    XfrmPolicyShare, XfrmPolicyType, XfrmReplay, XfrmReplayEsn,
-    XfrmReportMessage, XfrmSaDirection, XfrmSaExtraFlags, XfrmSadHInfo,
-    XfrmSadInfoAttribute, XfrmSecurityCtx, XfrmSecurityCtxAlg,
+    XfrmGetSpdInfoMessage, XfrmId, XfrmIpProtocol, XfrmLifetime,
+    XfrmLifetimeConfig, XfrmMappingMessage, XfrmMark, XfrmMessage,
+    XfrmMessageType, XfrmMigrateMessage, XfrmMigrateStateFlags,
+    XfrmMigrateStateMessage, XfrmMode, XfrmMulticastGroup,
+    XfrmNewAsyncEventMessage, XfrmNewSadInfoMessage, XfrmNewSpdInfoMessage,
+    XfrmOffloadFlags, XfrmPolicyAction, XfrmPolicyDefaultAction,
+    XfrmPolicyDefaultMessage, XfrmPolicyDelGetMessage, XfrmPolicyDirection,
+    XfrmPolicyExpireMessage, XfrmPolicyFlags, XfrmPolicyFlushMessage,
+    XfrmPolicyModifyMessage, XfrmPolicyShare, XfrmPolicyType, XfrmReplay,
+    XfrmReplayEsn, XfrmReportMessage, XfrmSaDirection, XfrmSaExtraFlags,
+    XfrmSadHInfo, XfrmSadInfoAttribute, XfrmSecurityCtx, XfrmSecurityCtxAlg,
     XfrmSecurityCtxDoi, XfrmSelector, XfrmSpdHInfo, XfrmSpdHThresh,
-    XfrmSpdInfo, XfrmSpdInfoAttribute, XfrmStateDelGetMessage, XfrmStateFlags,
-    XfrmStateFlushMessage, XfrmStateModifyMessage, XfrmStats, XfrmUserAcquire,
+    XfrmSpdInfo, XfrmSpdInfoAttribute, XfrmStateDelGetMessage,
+    XfrmStateFilterProtocol, XfrmStateFlags, XfrmStateFlushMessage,
+    XfrmStateModifyMessage, XfrmStateProtocol, XfrmStats, XfrmUserAcquire,
     XfrmUserExpire, XfrmUserKmAddress, XfrmUserMapping, XfrmUserMigrate,
     XfrmUserMigrateState, XfrmUserOffloadDev, XfrmUserPolicyDefault,
     XfrmUserPolicyExpire, XfrmUserPolicyId, XfrmUserPolicyInfo,
@@ -56,6 +57,58 @@ fn public_values_are_constructible() {
         XfrmAddressFamily::Other(0xffff)
     );
 
+    assert_eq!(XfrmIpProtocol::default(), XfrmIpProtocol::Wildcard);
+    assert_eq!(XfrmIpProtocol::from(0), XfrmIpProtocol::Wildcard);
+    assert_eq!(
+        XfrmIpProtocol::from(IpProtocol::Hopopts),
+        XfrmIpProtocol::Wildcard
+    );
+    assert_eq!(u8::try_from(XfrmIpProtocol::Wildcard).unwrap(), 0);
+    assert_eq!(
+        XfrmIpProtocol::from(255),
+        XfrmIpProtocol::Protocol(IpProtocol::Raw)
+    );
+    assert_eq!(
+        u8::try_from(XfrmIpProtocol::Protocol(IpProtocol::Raw)).unwrap(),
+        255
+    );
+    let _ = XfrmIpProtocol::Protocol(IpProtocol::Tcp);
+
+    let _ = XfrmStateProtocol::Unspec;
+    let _ = XfrmStateProtocol::Ah;
+    let _ = XfrmStateProtocol::Esp;
+    let _ = XfrmStateProtocol::Comp;
+    let _ = XfrmStateProtocol::Routing;
+    let _ = XfrmStateProtocol::DestinationOptions;
+    let _ = XfrmStateProtocol::Other(1);
+    assert_eq!(XfrmStateProtocol::from(0), XfrmStateProtocol::Unspec);
+    assert_eq!(XfrmStateProtocol::from(43), XfrmStateProtocol::Routing);
+    assert_eq!(
+        XfrmStateProtocol::from(60),
+        XfrmStateProtocol::DestinationOptions
+    );
+    assert_eq!(u8::from(XfrmStateProtocol::Esp), 50);
+    assert_eq!(u8::from(XfrmStateProtocol::Other(0xfe)), 0xfe);
+
+    let _ = XfrmStateFilterProtocol::Wildcard;
+    let _ = XfrmStateFilterProtocol::IpsecAny;
+    let _ = XfrmStateFilterProtocol::Ah;
+    let _ = XfrmStateFilterProtocol::Esp;
+    let _ = XfrmStateFilterProtocol::Comp;
+    let _ = XfrmStateFilterProtocol::Routing;
+    let _ = XfrmStateFilterProtocol::DestinationOptions;
+    let _ = XfrmStateFilterProtocol::Other(1);
+    assert_eq!(
+        XfrmStateFilterProtocol::from(0),
+        XfrmStateFilterProtocol::Wildcard
+    );
+    assert_eq!(
+        XfrmStateFilterProtocol::from(255),
+        XfrmStateFilterProtocol::IpsecAny
+    );
+    assert_eq!(u8::from(IPSEC_PROTO_ANY), 255);
+    assert_eq!(u8::from(XfrmStateFilterProtocol::Other(0xfd)), 0xfd);
+
     let _: XfrmAlgName = XfrmAlgName::new("cbc(aes)").unwrap();
     let _: XfrmAlgName = [0u8; XfrmAlgName::LEN].into();
     let _ = XfrmAlgName::LEN;
@@ -70,7 +123,7 @@ fn public_values_are_constructible() {
     assert!(XfrmSelector::new(ip4, 24, ip6, 64).is_err());
     let mut selector = XfrmSelector::new(ip4, 24, ip4, 24)
         .unwrap()
-        .with_protocol(IpProtocol::Tcp)
+        .with_protocol(XfrmIpProtocol::Protocol(IpProtocol::Tcp))
         .with_source_port(12345)
         .with_destination_port(443)
         .with_ifindex(2)
@@ -78,6 +131,8 @@ fn public_values_are_constructible() {
     selector.set_source_prefix(ip4, 24);
     selector.set_destination_prefix(ip4, 24);
     assert_eq!(selector.family, XfrmAddressFamily::Inet);
+    assert_eq!(selector.protocol, XfrmIpProtocol::Protocol(IpProtocol::Tcp));
+    assert_eq!(XfrmSelector::default().protocol, XfrmIpProtocol::Wildcard);
 
     let mut address_filter = XfrmAddressFilter::default();
     address_filter.prefixlen_s = 24;
@@ -90,7 +145,7 @@ fn public_values_are_constructible() {
         .unwrap()
         .with_selector(selector)
         .with_spi(0x100)
-        .with_protocol(IpProtocol::Esp)
+        .with_protocol(XfrmStateProtocol::Esp)
         .with_mode(XfrmMode::Tunnel)
         .with_reqid(1)
         .with_seq(2)
@@ -131,7 +186,7 @@ fn public_values_are_constructible() {
     assert_eq!(sa_id.family, XfrmAddressFamily::Inet);
 
     let mut spi_info = XfrmUserSpiInfo::default();
-    spi_info.set_protocol(IpProtocol::Comp);
+    spi_info.set_protocol(XfrmStateProtocol::Comp);
     spi_info.set_spi_range(0x100, 0xffff);
 
     let mut security_ctx = XfrmSecurityCtx::default();
@@ -156,11 +211,11 @@ fn public_values_are_constructible() {
     let mut migrate = XfrmUserMigrate::default();
     migrate.old_family = XfrmAddressFamily::Inet;
     migrate.new_family = XfrmAddressFamily::Inet;
-    migrate.protocol = IPSEC_PROTO_ANY;
+    migrate.protocol = XfrmStateProtocol::Esp;
     migrate.mode = XfrmMode::Tunnel;
     assert_eq!(migrate.old_family, XfrmAddressFamily::Inet);
     assert_eq!(migrate.new_family, XfrmAddressFamily::Inet);
-    assert_eq!(migrate.protocol, IPSEC_PROTO_ANY);
+    assert_eq!(migrate.protocol, XfrmStateProtocol::Esp);
     assert_eq!(migrate.mode, XfrmMode::Tunnel);
 
     let mut migrate_state = XfrmUserMigrateState::default();
@@ -181,14 +236,14 @@ fn public_values_are_constructible() {
         .with_destination(ip4)
         .with_optional(true)
         .with_optional(false)
-        .with_protocol(IpProtocol::Esp)
+        .with_protocol(XfrmStateProtocol::Esp)
         .with_mode(XfrmMode::Tunnel)
         .with_spi(0x100)
         .with_reqid(1);
     assert_eq!(template.family, XfrmAddressFamily::Inet);
     assert_eq!(template.saddr, XfrmAddress::from_ip(ip4));
     assert_eq!(template.id.daddr, XfrmAddress::from_ip(ip4));
-    assert_eq!(template.id.protocol, IpProtocol::Esp);
+    assert_eq!(template.id.protocol, XfrmStateProtocol::Esp);
     assert_eq!(template.id.spi, 0x100);
     assert_eq!(template.mode, XfrmMode::Tunnel);
     assert!(!template.optional);
@@ -279,7 +334,10 @@ fn public_values_are_constructible() {
 
     let _ = XfrmEncapTmpl::default();
     let _ = XfrmMark::default();
-    assert_eq!(XfrmStateFlushMessage::WILDCARD, IpProtocol::Other(0));
+    assert_eq!(
+        XfrmStateFlushMessage::WILDCARD,
+        XfrmStateFilterProtocol::Wildcard
+    );
     let _ = XfrmReplay::default();
     let mapping_message = XfrmMappingMessage::new(XfrmUserMapping::default());
     assert_eq!(mapping_message.mapping, XfrmUserMapping::default());
@@ -323,7 +381,7 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::Pad(Vec::new());
     let _ = XfrmAttribute::PolicyInfo(XfrmUserPolicyInfo::default());
     let _ = XfrmAttribute::PolicyType(XfrmUserPolicyType::default());
-    let _ = XfrmAttribute::Protocol(IpProtocol::Esp);
+    let _ = XfrmAttribute::Protocol(IPSEC_PROTO_ANY);
     let _ = XfrmAttribute::ReplayState(XfrmReplay::default());
     let _ = XfrmAttribute::ReplayStateEsn(XfrmReplayEsn::default());
     let _ = XfrmAttribute::ReplayThreshold(0);
@@ -376,12 +434,12 @@ fn new_constructors_are_public() {
     let selector = XfrmSelector::default();
     let policy = XfrmUserPolicyInfo::new(selector);
     let sa_info = XfrmUserSaInfo::default();
-    let id = XfrmId::new(addr, 0x100, IpProtocol::Esp);
+    let id = XfrmId::new(addr, 0x100, XfrmStateProtocol::Esp);
     let sa_id = XfrmUserSaId::new(
         addr,
         0x100,
         XfrmAddressFamily::Inet,
-        IpProtocol::Esp,
+        XfrmStateProtocol::Esp,
     );
     let mark = XfrmMark::new(1, 0xffff);
     let policy_id =
@@ -424,7 +482,7 @@ fn new_constructors_are_public() {
         1,
     );
 
-    assert_eq!(template.id.protocol, IpProtocol::Esp);
+    assert_eq!(template.id.protocol, XfrmStateProtocol::Esp);
     assert_eq!(policy_default.input, XfrmPolicyDefaultAction::Accept);
 
     let _ = XfrmAddress::new([0; 16]);
@@ -462,7 +520,7 @@ fn new_constructors_are_public() {
         addr,
         addr,
         addr,
-        IpProtocol::Esp,
+        XfrmStateProtocol::Esp,
         XfrmMode::Tunnel,
         1,
         XfrmAddressFamily::Inet,

@@ -8,8 +8,7 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress,
-    XfrmAddressFamily, XFRM_ADDRESS_LEN,
+    XfrmAddress, XfrmAddressFamily, XfrmStateProtocol, XFRM_ADDRESS_LEN,
 };
 
 /// The fixed `xfrm_usersa_id` payload used to identify a state.
@@ -22,9 +21,8 @@ pub struct XfrmUserSaId {
     pub spi: u32,
     /// Address family.
     pub family: XfrmAddressFamily,
-    /// IPsec protocol, or [`crate::IPSEC_PROTO_ANY`] to match AH, ESP
-    /// and IPComp. The zero protocol matches every protocol.
-    pub protocol: IpProtocol,
+    /// Transform protocol identifying the state.
+    pub protocol: XfrmStateProtocol,
 }
 
 impl Default for XfrmUserSaId {
@@ -33,8 +31,7 @@ impl Default for XfrmUserSaId {
             daddr: XfrmAddress::default(),
             spi: 0,
             family: XfrmAddressFamily::Unspec,
-            // Preserve the historical wire default of zero.
-            protocol: IpProtocol::from(0u8),
+            protocol: XfrmStateProtocol::Unspec,
         }
     }
 }
@@ -67,7 +64,7 @@ impl XfrmUserSaId {
         daddr: XfrmAddress,
         spi: u32,
         family: XfrmAddressFamily,
-        protocol: IpProtocol,
+        protocol: XfrmStateProtocol,
     ) -> Self {
         Self {
             daddr,
@@ -92,7 +89,7 @@ impl XfrmUserSaId {
             daddr,
             spi: u32::from_be(raw.spi),
             family: XfrmAddressFamily::from(raw.family),
-            protocol: protocol_from_u8(raw.proto),
+            protocol: XfrmStateProtocol::from(raw.proto),
         })
     }
 }
@@ -105,7 +102,7 @@ impl TryFrom<&XfrmUserSaId> for UserSaIdBuffer {
             daddr: value.daddr.addr,
             spi: value.spi.to_be(),
             family: value.family.into(),
-            proto: protocol_to_u8(value.protocol)?,
+            proto: value.protocol.into(),
             padding: [0; 1],
         })
     }

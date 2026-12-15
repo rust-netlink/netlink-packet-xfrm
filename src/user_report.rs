@@ -8,14 +8,14 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    protocol_from_u8, protocol_to_u8, IpProtocol, SelectorBuffer, XfrmSelector,
-    XFRM_SELECTOR_LEN,
+    protocol_to_u8, IpProtocol, SelectorBuffer, XfrmSelector, XFRM_SELECTOR_LEN,
 };
 /// The fixed `xfrm_user_report` payload of a report notification.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmUserReport {
-    /// IP protocol number of the reported packet.
+    /// Literal packet protocol from the report, with zero as Hop-by-Hop
+    /// Options rather than a wildcard.
     pub protocol: IpProtocol,
     /// Selector of the reported packet.
     pub selector: XfrmSelector,
@@ -67,7 +67,7 @@ impl XfrmUserReport {
         let selector = XfrmSelector::parse(&raw.selector[..])
             .context("failed to parse selector")?;
         Ok(Self {
-            protocol: protocol_from_u8(raw.proto),
+            protocol: IpProtocol::from(raw.proto),
             selector,
         })
     }

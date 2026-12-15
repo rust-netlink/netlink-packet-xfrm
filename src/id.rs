@@ -7,9 +7,7 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{
-    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress, XFRM_ADDRESS_LEN,
-};
+use crate::{XfrmAddress, XfrmStateProtocol, XFRM_ADDRESS_LEN};
 /// An XFRM state identifier.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
@@ -18,11 +16,8 @@ pub struct XfrmId {
     pub daddr: XfrmAddress,
     /// Security Parameter Index in host byte order.
     pub spi: u32,
-    /// IPsec protocol, usually [`IpProtocol::Esp`] or [`IpProtocol::Ah`].
-    ///
-    /// [`crate::IPSEC_PROTO_ANY`] matches AH, ESP and IPComp, while the
-    /// zero protocol matches every protocol.
-    pub protocol: IpProtocol,
+    /// Transform protocol identifying the state.
+    pub protocol: XfrmStateProtocol,
 }
 
 impl Default for XfrmId {
@@ -30,8 +25,7 @@ impl Default for XfrmId {
         Self {
             daddr: XfrmAddress::default(),
             spi: 0,
-            // Preserve the historical wire default of zero.
-            protocol: IpProtocol::from(0u8),
+            protocol: XfrmStateProtocol::Unspec,
         }
     }
 }
@@ -59,7 +53,11 @@ pub(crate) struct IdBuffer {
 
 impl XfrmId {
     /// Create an XFRM state identifier from its fields.
-    pub fn new(daddr: XfrmAddress, spi: u32, protocol: IpProtocol) -> Self {
+    pub fn new(
+        daddr: XfrmAddress,
+        spi: u32,
+        protocol: XfrmStateProtocol,
+    ) -> Self {
         Self {
             daddr,
             spi,
@@ -77,7 +75,7 @@ impl XfrmId {
         Ok(Self {
             daddr,
             spi: u32::from_be(raw.spi),
-            protocol: protocol_from_u8(raw.proto),
+            protocol: XfrmStateProtocol::from(raw.proto),
         })
     }
 }
@@ -89,7 +87,7 @@ impl TryFrom<&XfrmId> for IdBuffer {
         Ok(Self {
             daddr: value.daddr.addr,
             spi: value.spi.to_be(),
-            proto: protocol_to_u8(value.protocol)?,
+            proto: value.protocol.into(),
             padding: [0; 3],
         })
     }

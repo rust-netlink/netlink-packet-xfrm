@@ -10,11 +10,11 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    AddressBuffer, IdBuffer, IpProtocol, LifetimeBuffer, LifetimeConfigBuffer,
+    AddressBuffer, IdBuffer, LifetimeBuffer, LifetimeConfigBuffer,
     SelectorBuffer, StatsBuffer, XfrmAddress, XfrmAddressFamily, XfrmId,
-    XfrmLifetime, XfrmLifetimeConfig, XfrmSelector, XfrmStats,
-    XFRM_ADDRESS_LEN, XFRM_ID_LEN, XFRM_LIFETIME_CONFIG_LEN, XFRM_LIFETIME_LEN,
-    XFRM_SELECTOR_LEN, XFRM_STATS_LEN,
+    XfrmLifetime, XfrmLifetimeConfig, XfrmSelector, XfrmStateProtocol,
+    XfrmStats, XFRM_ADDRESS_LEN, XFRM_ID_LEN, XFRM_LIFETIME_CONFIG_LEN,
+    XFRM_LIFETIME_LEN, XFRM_SELECTOR_LEN, XFRM_STATS_LEN,
 };
 
 const XFRM_MODE_TRANSPORT: u8 = 0;
@@ -332,7 +332,7 @@ impl XfrmUserSaInfo {
     }
 
     /// Set the IPsec protocol.
-    pub fn with_protocol(mut self, protocol: IpProtocol) -> Self {
+    pub fn with_protocol(mut self, protocol: XfrmStateProtocol) -> Self {
         self.id.protocol = protocol;
         self
     }

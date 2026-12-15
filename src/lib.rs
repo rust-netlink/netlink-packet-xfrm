@@ -5,8 +5,11 @@
 //! The `netlink-packet-xfrm` crate decodes and encodes Linux XFRM netlink
 //! messages into Rust data types. XFRM-specific public data types use the
 //! `Xfrm` prefix to avoid ambiguity with other netlink protocol crates.
-//! Shared types such as [`IpProtocol`] and [`DefaultMessage`] are re-used
-//! from netlink-packet-core.
+//! Ancillary types such as [`IpProtocol`] and [`DefaultMessage`] are re-used
+//! from netlink-packet-core. XFRM protocol fields use
+//! [`XfrmIpProtocol`], [`XfrmStateProtocol`], and
+//! [`XfrmStateFilterProtocol`] so selector wildcard, transform and filter
+//! values remain distinct.
 //!
 //! Messages are grouped by the kernel XFRM object they operate on:
 //!
@@ -82,7 +85,10 @@ pub use self::{
     async_event_id::{XfrmAsyncEventFlags, XfrmAsyncEventId},
     get_dump::XfrmGetDumpMessage,
     id::XfrmId,
-    ip::{IpProtocol, IPSEC_PROTO_ANY},
+    ip::{
+        IpProtocol, XfrmIpProtocol, XfrmStateFilterProtocol, XfrmStateProtocol,
+        IPSEC_PROTO_ANY,
+    },
     lifetime::{XfrmLifetime, XfrmLifetimeConfig},
     message::XfrmMessage,
     message_type::XfrmMessageType,
@@ -135,7 +141,7 @@ pub(crate) use self::{
     async_event_id::AsyncEventIdBuffer,
     buffer::{append_nlmsg_padding, split_fixed_with_padding},
     id::{IdBuffer, XFRM_ID_LEN},
-    ip::{protocol_from_u8, protocol_to_u8},
+    ip::protocol_to_u8,
     lifetime::{
         LifetimeBuffer, LifetimeConfigBuffer, XFRM_LIFETIME_CONFIG_LEN,
         XFRM_LIFETIME_LEN,

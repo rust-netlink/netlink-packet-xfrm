@@ -16,8 +16,10 @@ Shared XFRM attributes are represented by `XfrmAttribute`. Unknown
 attributes and unknown message types are preserved so messages can round-trip
 without losing data. Unknown messages use the shared
 `netlink_packet_core::DefaultMessage` type. Protocol fields use
-`netlink_packet_core::IpProtocol`; the XFRM wildcard is exported as
-`IPSEC_PROTO_ANY`. Bytes after a message's fixed header are parsed into the
+context-specific types: `XfrmIpProtocol` for selector wildcards,
+`XfrmStateProtocol` for exact transform IDs, and
+`XfrmStateFilterProtocol` for state filters. Reported packet protocols use
+`IpProtocol`. Bytes after a message's fixed header are parsed into the
 message's attribute list. Netlink message alignment padding is treated as
 wire framing and is never exposed as message data.
 

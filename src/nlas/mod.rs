@@ -39,8 +39,8 @@ pub use self::{
     user_template::XfrmUserTemplate,
 };
 use crate::{
-    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress, XfrmLifetime,
-    XfrmSaDirection, XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserSaInfo,
+    XfrmAddress, XfrmLifetime, XfrmSaDirection, XfrmStateFilterProtocol,
+    XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserSaInfo,
 };
 
 const XFRMA_ALG_AUTH: u16 = 1;
@@ -183,8 +183,8 @@ pub enum XfrmAttribute {
     PolicyInfo(XfrmUserPolicyInfo),
     /// `XFRMA_POLICY_TYPE`.
     PolicyType(XfrmUserPolicyType),
-    /// `XFRMA_PROTO`.
-    Protocol(IpProtocol),
+    /// `XFRMA_PROTO` state dump protocol filter.
+    Protocol(XfrmStateFilterProtocol),
     /// `XFRMA_REPLAY_VAL` replay window sequence number state.
     ReplayState(XfrmReplay),
     /// `XFRMA_REPLAY_ESN_VAL` extended replay window state.
@@ -244,7 +244,7 @@ impl Nla for XfrmAttribute {
             Pad(ref bytes) => append_bytes(out, bytes.as_slice()),
             PolicyInfo(ref v) => v.emit_nested(out)?,
             PolicyType(ref v) => v.emit_nested(out)?,
-            Protocol(ref v) => out.push(protocol_to_u8(*v)?),
+            Protocol(ref v) => out.push((*v).into()),
             ReplayState(ref v) => v.emit_nested(out)?,
             ReplayStateEsn(ref v) => v.emit_nested(out)?,
             ReplayThreshold(ref v) => append_u32(out, *v),
@@ -427,7 +427,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 XfrmUserPolicyType::parse(payload)
                     .context("invalid XFRMA_POLICY_TYPE")?,
             ),
-            XFRMA_PROTO => Protocol(protocol_from_u8(
+            XFRMA_PROTO => Protocol(XfrmStateFilterProtocol::from(
                 parse_u8(payload).context("invalid XFRMA_PROTO")?,
             )),
             XFRMA_REPLAY_VAL => ReplayState(

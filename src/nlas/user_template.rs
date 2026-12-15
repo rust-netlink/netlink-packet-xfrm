@@ -8,8 +8,8 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    AddressBuffer, IdBuffer, IpProtocol, XfrmAddress, XfrmAddressFamily,
-    XfrmId, XfrmMode, XfrmPolicyShare, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
+    AddressBuffer, IdBuffer, XfrmAddress, XfrmAddressFamily, XfrmId, XfrmMode,
+    XfrmPolicyShare, XfrmStateProtocol, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
 };
 
 /// An `XFRMA_TMPL` policy template.
@@ -205,10 +205,11 @@ impl XfrmUserTemplate {
 
     /// Set the transform protocol.
     ///
-    /// Typical values are [`IpProtocol::Esp`], [`IpProtocol::Ah`],
-    /// [`IpProtocol::Comp`], IPv6 extension header protocols represented by
-    /// [`IpProtocol::Other`], and [`crate::IPSEC_PROTO_ANY`].
-    pub fn with_protocol(mut self, protocol: IpProtocol) -> Self {
+    /// Typical values are [`XfrmStateProtocol::Esp`],
+    /// [`XfrmStateProtocol::Ah`], [`XfrmStateProtocol::Comp`],
+    /// [`XfrmStateProtocol::Routing`] and
+    /// [`XfrmStateProtocol::DestinationOptions`].
+    pub fn with_protocol(mut self, protocol: XfrmStateProtocol) -> Self {
         self.id.protocol = protocol;
         self
     }

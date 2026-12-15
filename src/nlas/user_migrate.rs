@@ -8,8 +8,8 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    protocol_from_u8, protocol_to_u8, AddressBuffer, IpProtocol, XfrmAddress,
-    XfrmAddressFamily, XfrmMode, XFRM_ADDRESS_LEN,
+    AddressBuffer, XfrmAddress, XfrmAddressFamily, XfrmMode, XfrmStateProtocol,
+    XFRM_ADDRESS_LEN,
 };
 /// An `XFRMA_MIGRATE` migration attribute.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -23,8 +23,8 @@ pub struct XfrmUserMigrate {
     pub new_daddr: XfrmAddress,
     /// New source address.
     pub new_saddr: XfrmAddress,
-    /// IPsec protocol, or [`crate::IPSEC_PROTO_ANY`].
-    pub protocol: IpProtocol,
+    /// Transform protocol of the state being migrated.
+    pub protocol: XfrmStateProtocol,
     /// XFRM mode.
     pub mode: XfrmMode,
     reserved: u16,
@@ -43,8 +43,7 @@ impl Default for XfrmUserMigrate {
             old_saddr: XfrmAddress::default(),
             new_daddr: XfrmAddress::default(),
             new_saddr: XfrmAddress::default(),
-            // Preserve the historical wire default of zero.
-            protocol: IpProtocol::from(0u8),
+            protocol: XfrmStateProtocol::Unspec,
             mode: XfrmMode::default(),
             reserved: 0,
             reqid: 0,
@@ -87,7 +86,7 @@ impl XfrmUserMigrate {
         old_saddr: XfrmAddress,
         new_daddr: XfrmAddress,
         new_saddr: XfrmAddress,
-        protocol: IpProtocol,
+        protocol: XfrmStateProtocol,
         mode: XfrmMode,
         reqid: u32,
         old_family: XfrmAddressFamily,
@@ -129,7 +128,7 @@ impl XfrmUserMigrate {
             old_saddr,
             new_daddr,
             new_saddr,
-            protocol: protocol_from_u8(raw.proto),
+            protocol: XfrmStateProtocol::from(raw.proto),
             mode: XfrmMode::from(raw.mode),
             reserved: raw.reserved,
             reqid: raw.reqid,
@@ -160,7 +159,7 @@ impl TryFrom<&XfrmUserMigrate> for UserMigrateBuffer {
             old_saddr,
             new_daddr,
             new_saddr,
-            proto: protocol_to_u8(value.protocol)?,
+            proto: value.protocol.into(),
             mode: value.mode.into(),
             reserved: value.reserved,
             reqid: value.reqid,
