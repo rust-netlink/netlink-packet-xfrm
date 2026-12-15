@@ -29,10 +29,11 @@
  - `XfrmDefaultMessage` now exposes parsed attributes through `attributes` and
    has a `new()` constructor. The NLMSG alignment padding after the
    three-byte default policy structure is no longer stored as message data.
- - `ExpireMessage`, `GetAsyncEventMessage`, `StateFlushMessage`,
-   `GetSadInfoMessage` and `GetSpdInfoMessage` now expose parsed attribute
-   lists through `attributes` instead of raw trailing bytes. Use the new `new()`
-   constructors when building these messages.
+ - `ExpireMessage`, `GetAsyncEventMessage` and `StateFlushMessage` now
+   expose parsed attribute lists through `attributes` instead of raw trailing
+   bytes. Use the new `new()` constructors when building these messages.
+ - `XfrmGetSadInfoMessage` and `XfrmGetSpdInfoMessage` now contain only their
+   flags and reject unexpected trailing bytes.
  - `MappingMessage` no longer accepts trailing bytes; the kernel
    does not define attributes for this message.
  - `XfrmMessage::parse_with_flags()` is now the dump-aware parsing entry
