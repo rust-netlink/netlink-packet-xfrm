@@ -278,7 +278,8 @@ fn public_values_are_constructible() {
     let _ = XfrmEncapTmpl::default();
     let _ = XfrmMark::default();
     let _ = XfrmReplay::default();
-    let _ = XfrmUserMapping::default();
+    let mapping_message = XfrmMappingMessage::new(XfrmUserMapping::default());
+    assert_eq!(mapping_message.mapping, XfrmUserMapping::default());
     let _ = XfrmUserReport::default();
     let _ = XfrmUserAcquire::default();
     let _ = XfrmUserOffloadDev::default();
