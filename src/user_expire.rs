@@ -14,8 +14,8 @@ use crate::{UserSaInfoBuffer, XfrmUserSaInfo, XFRM_USER_SA_INFO_LEN};
 pub struct XfrmUserExpire {
     /// The expired state.
     pub state: XfrmUserSaInfo,
-    /// Non-zero for a hard expiration, zero for a soft expiration.
-    pub hard: u8,
+    /// Whether the expiration is hard instead of soft.
+    pub hard: bool,
 }
 
 #[derive(
@@ -50,7 +50,7 @@ impl XfrmUserExpire {
             .context("failed to parse user sa info")?;
         Ok(Self {
             state,
-            hard: raw.hard,
+            hard: raw.hard != 0,
         })
     }
 }
@@ -65,7 +65,7 @@ impl TryFrom<&XfrmUserExpire> for UserExpireBuffer {
         );
         Ok(Self {
             state,
-            hard: value.hard,
+            hard: u8::from(value.hard),
             padding: [0; 7],
         })
     }

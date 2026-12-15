@@ -16,8 +16,8 @@ use crate::{
 pub struct XfrmUserPolicyExpire {
     /// The expired policy.
     pub pol: XfrmUserPolicyInfo,
-    /// Non-zero for a hard expiration, zero for a soft expiration.
-    pub hard: u8,
+    /// Whether the expiration is hard instead of soft.
+    pub hard: bool,
 }
 
 #[derive(
@@ -52,7 +52,7 @@ impl XfrmUserPolicyExpire {
             .context("failed to parse user policy info")?;
         Ok(Self {
             pol,
-            hard: raw.hard,
+            hard: raw.hard != 0,
         })
     }
 }
@@ -67,7 +67,7 @@ impl TryFrom<&XfrmUserPolicyExpire> for UserPolicyExpireBuffer {
         );
         Ok(Self {
             pol,
-            hard: value.hard,
+            hard: u8::from(value.hard),
             padding: [0; 7],
         })
     }

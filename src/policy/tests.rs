@@ -170,7 +170,7 @@ fn test_xfrm_policy_add_ipv4() {
         reqid: 1,
         mode: XfrmMode::Tunnel,
         share: XfrmPolicyShare::Any,
-        optional: 0,
+        optional: false,
         aalgos: 0xFFFFFFFF,
         ealgos: 0xFFFFFFFF,
         calgos: 0xFFFFFFFF,
@@ -349,7 +349,7 @@ fn test_xfrm_policy_add_ipv6() {
         reqid: 1,
         mode: XfrmMode::Tunnel,
         share: XfrmPolicyShare::Any,
-        optional: 0,
+        optional: false,
         aalgos: 0xFFFFFFFF,
         ealgos: 0xFFFFFFFF,
         calgos: 0xFFFFFFFF,
@@ -926,7 +926,7 @@ fn test_xfrm_policy_expire() {
     else {
         panic!("expected POLEXPIRE");
     };
-    assert_eq!(msg.expire.hard, 1);
+    assert!(msg.expire.hard);
     assert_eq!(msg.expire.pol.selector.family, AF_INET);
     assert_eq!(
         msg.expire.pol.selector.saddr.to_ipv4(),

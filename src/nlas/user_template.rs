@@ -30,8 +30,8 @@ pub struct XfrmUserTemplate {
     pub mode: XfrmMode,
     /// Sharing mode.
     pub share: XfrmPolicyShare,
-    /// Non-zero if the template is optional.
-    pub optional: u8,
+    /// Whether the template is optional.
+    pub optional: bool,
     /// Allowed authentication algorithms.
     pub aalgos: u32,
     /// Allowed encryption algorithms.
@@ -78,7 +78,7 @@ impl Default for XfrmUserTemplate {
             reqid: 0,
             mode: XfrmMode::Transport,
             share: XfrmPolicyShare::Any,
-            optional: 0,
+            optional: false,
             aalgos: u32::MAX,
             ealgos: u32::MAX,
             calgos: u32::MAX,
@@ -107,7 +107,7 @@ impl XfrmUserTemplate {
             reqid: raw.reqid,
             mode: XfrmMode::from(raw.mode),
             share: XfrmPolicyShare::from(raw.share),
-            optional: raw.optional,
+            optional: raw.optional != 0,
             aalgos: raw.aalgos,
             ealgos: raw.ealgos,
             calgos: raw.calgos,
@@ -131,7 +131,7 @@ impl TryFrom<&XfrmUserTemplate> for UserTemplateBuffer {
             reqid: value.reqid,
             mode: value.mode.into(),
             share: value.share.into(),
-            optional: value.optional,
+            optional: u8::from(value.optional),
             padding2: [0; 1],
             aalgos: value.aalgos,
             ealgos: value.ealgos,
@@ -197,7 +197,7 @@ impl XfrmUserTemplate {
     /// Set true to make the use of this template optional.
     /// The default is false (required).
     pub fn optional(&mut self, optional: bool) {
-        self.optional = if optional { 1 } else { 0 };
+        self.optional = optional;
     }
 
     /// Sets the replay request ID.
