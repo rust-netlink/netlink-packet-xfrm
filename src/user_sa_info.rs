@@ -327,8 +327,8 @@ impl XfrmUserSaInfo {
     }
 
     /// Set the IPsec protocol.
-    pub fn with_proto(mut self, proto: IpProtocol) -> Self {
-        self.id.proto = proto;
+    pub fn with_protocol(mut self, protocol: IpProtocol) -> Self {
+        self.id.protocol = protocol;
         self
     }
 

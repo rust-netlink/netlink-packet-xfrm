@@ -184,7 +184,7 @@ pub enum XfrmAttribute {
     /// `XFRMA_POLICY_TYPE`.
     PolicyType(XfrmUserPolicyType),
     /// `XFRMA_PROTO`.
-    Proto(IpProtocol),
+    Protocol(IpProtocol),
     /// `XFRMA_REPLAY_VAL` replay window sequence number state.
     ReplayState(XfrmReplay),
     /// `XFRMA_REPLAY_ESN_VAL` extended replay window state.
@@ -244,7 +244,7 @@ impl Nla for XfrmAttribute {
             Pad(ref bytes) => append_bytes(out, bytes.as_slice()),
             PolicyInfo(ref v) => v.emit_nested(out)?,
             PolicyType(ref v) => v.emit_nested(out)?,
-            Proto(ref v) => out.push(protocol_to_u8(*v)?),
+            Protocol(ref v) => out.push(protocol_to_u8(*v)?),
             ReplayState(ref v) => v.emit_nested(out)?,
             ReplayStateEsn(ref v) => v.emit_nested(out)?,
             ReplayThreshold(ref v) => append_u32(out, *v),
@@ -298,7 +298,7 @@ impl Nla for XfrmAttribute {
             Pad(_) => XFRMA_PAD,
             PolicyInfo(_) => XFRMA_POLICY,
             PolicyType(_) => XFRMA_POLICY_TYPE,
-            Proto(_) => XFRMA_PROTO,
+            Protocol(_) => XFRMA_PROTO,
             ReplayState(_) => XFRMA_REPLAY_VAL,
             ReplayStateEsn(_) => XFRMA_REPLAY_ESN_VAL,
             ReplayThreshold(_) => XFRMA_REPLAY_THRESH,
@@ -427,7 +427,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 XfrmUserPolicyType::parse(payload)
                     .context("invalid XFRMA_POLICY_TYPE")?,
             ),
-            XFRMA_PROTO => Proto(protocol_from_u8(
+            XFRMA_PROTO => Protocol(protocol_from_u8(
                 parse_u8(payload).context("invalid XFRMA_PROTO")?,
             )),
             XFRMA_REPLAY_VAL => ReplayState(

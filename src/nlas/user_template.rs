@@ -178,8 +178,8 @@ impl XfrmUserTemplate {
     /// Typical values are [`IpProtocol::Esp`], [`IpProtocol::Ah`],
     /// [`IpProtocol::Comp`], IPv6 extension header protocols represented by
     /// [`IpProtocol::Other`], and [`crate::IPSEC_PROTO_ANY`].
-    pub fn with_protocol(mut self, proto: IpProtocol) -> Self {
-        self.id.proto = proto;
+    pub fn with_protocol(mut self, protocol: IpProtocol) -> Self {
+        self.id.protocol = protocol;
         self
     }
 

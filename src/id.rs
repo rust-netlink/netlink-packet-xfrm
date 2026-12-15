@@ -22,7 +22,7 @@ pub struct XfrmId {
     ///
     /// [`crate::IPSEC_PROTO_ANY`] matches AH, ESP and IPComp, while the
     /// zero protocol matches every protocol.
-    pub proto: IpProtocol,
+    pub protocol: IpProtocol,
 }
 
 impl Default for XfrmId {
@@ -31,7 +31,7 @@ impl Default for XfrmId {
             daddr: XfrmAddress::default(),
             spi: 0,
             // Preserve the historical wire default of zero.
-            proto: IpProtocol::from(0u8),
+            protocol: IpProtocol::from(0u8),
         }
     }
 }
@@ -68,7 +68,7 @@ impl XfrmId {
         Ok(Self {
             daddr,
             spi: u32::from_be(raw.spi),
-            proto: protocol_from_u8(raw.proto),
+            protocol: protocol_from_u8(raw.proto),
         })
     }
 }
@@ -80,7 +80,7 @@ impl TryFrom<&XfrmId> for IdBuffer {
         Ok(Self {
             daddr: value.daddr.addr,
             spi: value.spi.to_be(),
-            proto: protocol_to_u8(value.proto)?,
+            proto: protocol_to_u8(value.protocol)?,
             padding: [0; 3],
         })
     }

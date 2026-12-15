@@ -16,7 +16,7 @@ use crate::{
 #[non_exhaustive]
 pub struct XfrmUserReport {
     /// IP protocol number of the reported packet.
-    pub proto: IpProtocol,
+    pub protocol: IpProtocol,
     /// Selector of the reported packet.
     pub selector: XfrmSelector,
 }
@@ -25,7 +25,7 @@ impl Default for XfrmUserReport {
     fn default() -> Self {
         Self {
             // Preserve the historical wire default of zero.
-            proto: IpProtocol::from(0u8),
+            protocol: IpProtocol::from(0u8),
             selector: XfrmSelector::default(),
         }
     }
@@ -62,7 +62,7 @@ impl XfrmUserReport {
         let selector = XfrmSelector::parse(&raw.selector[..])
             .context("failed to parse selector")?;
         Ok(Self {
-            proto: protocol_from_u8(raw.proto),
+            protocol: protocol_from_u8(raw.proto),
             selector,
         })
     }
@@ -77,7 +77,7 @@ impl TryFrom<&XfrmUserReport> for UserReportBuffer {
             SelectorBuffer::try_from(&value.selector)?.as_bytes(),
         );
         Ok(Self {
-            proto: protocol_to_u8(value.proto)?,
+            proto: protocol_to_u8(value.protocol)?,
             padding: [0; 3],
             selector,
         })

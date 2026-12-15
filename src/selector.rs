@@ -41,7 +41,7 @@ pub struct XfrmSelector {
     pub prefixlen_s: u8,
     /// IP protocol number, or [`crate::IPSEC_PROTO_ANY`] to match any
     /// IPsec protocol. The zero protocol matches every protocol.
-    pub proto: IpProtocol,
+    pub protocol: IpProtocol,
     /// Interface index, or zero to match any interface.
     pub ifindex: i32,
     /// UID of the socket that created the selector, or zero.
@@ -62,7 +62,7 @@ impl Default for XfrmSelector {
             prefixlen_s: 0,
             // Preserve the historical wire default of zero. In XFRM, zero
             // matches every protocol.
-            proto: IpProtocol::from(0u8),
+            protocol: IpProtocol::from(0u8),
             ifindex: 0,
             user: 0,
         }
@@ -80,7 +80,7 @@ impl std::hash::Hash for XfrmSelector {
         self.family.hash(state);
         self.prefixlen_d.hash(state);
         self.prefixlen_s.hash(state);
-        i32::from(self.proto).hash(state);
+        i32::from(self.protocol).hash(state);
         self.ifindex.hash(state);
         self.user.hash(state);
     }
@@ -140,7 +140,7 @@ impl XfrmSelector {
             family: XfrmAddressFamily::from(raw.family),
             prefixlen_d: raw.prefixlen_d,
             prefixlen_s: raw.prefixlen_s,
-            proto: protocol_from_u8(raw.proto),
+            protocol: protocol_from_u8(raw.proto),
             ifindex: raw.ifindex,
             user: raw.user,
         })
@@ -161,7 +161,7 @@ impl TryFrom<&XfrmSelector> for SelectorBuffer {
             family: value.family.into(),
             prefixlen_d: value.prefixlen_d,
             prefixlen_s: value.prefixlen_s,
-            proto: protocol_to_u8(value.proto)?,
+            proto: protocol_to_u8(value.protocol)?,
             padding: [0; 3],
             ifindex: value.ifindex,
             user: value.user,
@@ -213,8 +213,8 @@ impl XfrmSelector {
     }
 
     /// Set the selector protocol.
-    pub fn with_protocol(mut self, proto: IpProtocol) -> Self {
-        self.proto = proto;
+    pub fn with_protocol(mut self, protocol: IpProtocol) -> Self {
+        self.protocol = protocol;
         self
     }
 

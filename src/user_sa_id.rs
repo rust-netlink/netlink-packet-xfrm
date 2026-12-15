@@ -24,7 +24,7 @@ pub struct XfrmUserSaId {
     pub family: XfrmAddressFamily,
     /// IPsec protocol, or [`crate::IPSEC_PROTO_ANY`] to match AH, ESP
     /// and IPComp. The zero protocol matches every protocol.
-    pub proto: IpProtocol,
+    pub protocol: IpProtocol,
 }
 
 impl Default for XfrmUserSaId {
@@ -34,7 +34,7 @@ impl Default for XfrmUserSaId {
             spi: 0,
             family: XfrmAddressFamily::Unspec,
             // Preserve the historical wire default of zero.
-            proto: IpProtocol::from(0u8),
+            protocol: IpProtocol::from(0u8),
         }
     }
 }
@@ -77,7 +77,7 @@ impl XfrmUserSaId {
             daddr,
             spi: u32::from_be(raw.spi),
             family: XfrmAddressFamily::from(raw.family),
-            proto: protocol_from_u8(raw.proto),
+            protocol: protocol_from_u8(raw.proto),
         })
     }
 }
@@ -90,7 +90,7 @@ impl TryFrom<&XfrmUserSaId> for UserSaIdBuffer {
             daddr: value.daddr.addr,
             spi: value.spi.to_be(),
             family: value.family.into(),
-            proto: protocol_to_u8(value.proto)?,
+            proto: protocol_to_u8(value.protocol)?,
             padding: [0; 1],
         })
     }
