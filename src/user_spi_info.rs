@@ -8,7 +8,7 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    IpProtocol, UserSaInfoBuffer, XfrmUserSaInfo, XFRM_USER_SA_INFO_LEN,
+    UserSaInfoBuffer, XfrmStateProtocol, XfrmUserSaInfo, XFRM_USER_SA_INFO_LEN,
 };
 /// The fixed `xfrm_userspi_info` payload of an SPI allocation request.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -102,17 +102,19 @@ impl Emitable for XfrmUserSpiInfo {
 
 impl XfrmUserSpiInfo {
     /// Set the IPsec protocol and adjust the SPI range for compression.
-    pub fn set_protocol(&mut self, protocol: IpProtocol) {
+    pub fn set_protocol(&mut self, protocol: XfrmStateProtocol) {
         self.info.id.protocol = protocol;
         // The IPComp SPI is 16-bit.
-        if (protocol == IpProtocol::Comp) && (self.max > 0xffff) {
+        if (protocol == XfrmStateProtocol::Comp) && (self.max > 0xffff) {
             self.max = 0xffff;
         }
     }
     /// Set the SPI range.
     pub fn set_spi_range(&mut self, spi_min: u32, spi_max: u32) {
         self.min = spi_min;
-        if (self.info.id.protocol == IpProtocol::Comp) && (spi_max > 0xffff) {
+        if (self.info.id.protocol == XfrmStateProtocol::Comp)
+            && (spi_max > 0xffff)
+        {
             self.max = 0xffff;
         } else {
             self.max = spi_max;

@@ -10,14 +10,16 @@ use netlink_packet_core::*;
 use crate::{
     XfrmAddress, XfrmAddressFamily, XfrmAddressFilter, XfrmAlg, XfrmAlgAead,
     XfrmAlgAuth, XfrmAlgName, XfrmAttribute, XfrmEncapTmpl, XfrmEncapType,
-    XfrmId, XfrmMessage, XfrmMessageType, XfrmMode, XfrmMulticastGroup,
-    XfrmOffloadFlags, XfrmPolicyAction, XfrmPolicyDefaultAction,
-    XfrmPolicyDirection, XfrmPolicyFlags, XfrmPolicyShare, XfrmPolicyType,
-    XfrmSaDirection, XfrmSaExtraFlags, XfrmSecurityCtx, XfrmSecurityCtxAlg,
-    XfrmSecurityCtxDoi, XfrmSelector, XfrmStateFlags, XfrmStateFlushMessage,
-    XfrmUserMapping, XfrmUserOffloadDev, XfrmUserPolicyDefault,
-    XfrmUserPolicyId, XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserSaId,
-    XfrmUserSaInfo, XfrmUserTemplate, IPSEC_PROTO_ANY,
+    XfrmId, XfrmIpProtocol, XfrmMessage, XfrmMessageType, XfrmMode,
+    XfrmMulticastGroup, XfrmOffloadFlags, XfrmPolicyAction,
+    XfrmPolicyDefaultAction, XfrmPolicyDirection, XfrmPolicyFlags,
+    XfrmPolicyShare, XfrmPolicyType, XfrmSaDirection, XfrmSaExtraFlags,
+    XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi, XfrmSelector,
+    XfrmStateFilterProtocol, XfrmStateFlags, XfrmStateFlushMessage,
+    XfrmStateProtocol, XfrmUserMapping, XfrmUserOffloadDev,
+    XfrmUserPolicyDefault, XfrmUserPolicyId, XfrmUserPolicyInfo,
+    XfrmUserPolicyType, XfrmUserReport, XfrmUserSaId, XfrmUserSaInfo,
+    XfrmUserTemplate, IPSEC_PROTO_ANY,
 };
 
 pub(crate) const AF_INET: XfrmAddressFamily = XfrmAddressFamily::Inet;
@@ -219,6 +221,28 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
     assert_eq!(
         XfrmSecurityCtxAlg::from(0xf6),
         XfrmSecurityCtxAlg::Other(0xf6)
+    );
+    assert_eq!(u8::from(XfrmStateProtocol::Unspec), 0);
+    assert_eq!(u8::from(XfrmStateProtocol::Ah), 51);
+    assert_eq!(u8::from(XfrmStateProtocol::Esp), 50);
+    assert_eq!(u8::from(XfrmStateProtocol::Comp), 108);
+    assert_eq!(u8::from(XfrmStateProtocol::Routing), 43);
+    assert_eq!(u8::from(XfrmStateProtocol::DestinationOptions), 60);
+    assert_eq!(
+        XfrmStateProtocol::from(0xef),
+        XfrmStateProtocol::Other(0xef)
+    );
+    assert_eq!(
+        XfrmStateFilterProtocol::from(0),
+        XfrmStateFilterProtocol::Wildcard
+    );
+    assert_eq!(
+        XfrmStateFilterProtocol::from(u8::MAX),
+        XfrmStateFilterProtocol::IpsecAny
+    );
+    assert_eq!(
+        XfrmStateFilterProtocol::from(0xee),
+        XfrmStateFilterProtocol::Other(0xee)
     );
 
     let sa = XfrmUserSaInfo::default().with_mode(XfrmMode::Other(0xfe));
@@ -617,7 +641,7 @@ fn test_user_template_builders() {
     let template = XfrmUserTemplate::default()
         .with_source(addr)
         .with_destination(addr)
-        .with_protocol(IpProtocol::Esp)
+        .with_protocol(XfrmStateProtocol::Esp)
         .with_mode(XfrmMode::Tunnel)
         .with_spi(0x100)
         .with_optional(true)
@@ -626,7 +650,7 @@ fn test_user_template_builders() {
     assert_eq!(template.family, AF_INET);
     assert_eq!(template.saddr.to_ipv4(), Ipv4Addr::new(192, 0, 2, 1));
     assert_eq!(template.id.daddr.to_ipv4(), Ipv4Addr::new(192, 0, 2, 1));
-    assert_eq!(template.id.protocol, IpProtocol::Esp);
+    assert_eq!(template.id.protocol, XfrmStateProtocol::Esp);
     assert_eq!(template.mode, XfrmMode::Tunnel);
     assert_eq!(template.id.spi, 0x100);
     assert!(template.optional);
@@ -1050,6 +1074,7 @@ fn test_selector_and_info_constructors() {
     assert_eq!(selector.sport_mask, u16::MAX);
     assert_eq!(selector.dport, 443);
     assert_eq!(selector.dport_mask, u16::MAX);
+    assert_eq!(selector.protocol, XfrmIpProtocol::Protocol(IpProtocol::Tcp));
     assert!(XfrmSelector::new(saddr, 33, daddr, 24).is_err());
     assert!(XfrmSelector::new(
         saddr,
@@ -1062,7 +1087,7 @@ fn test_selector_and_info_constructors() {
     let sa = XfrmUserSaInfo::new(saddr, daddr)
         .unwrap()
         .with_spi(0x1234)
-        .with_protocol(IpProtocol::Esp)
+        .with_protocol(XfrmStateProtocol::Esp)
         .with_mode(XfrmMode::Tunnel)
         .with_reqid(7)
         .with_seq(9)
@@ -1071,7 +1096,7 @@ fn test_selector_and_info_constructors() {
         .with_selector(selector);
     assert_eq!(sa.family, AF_INET);
     assert_eq!(sa.id.spi, 0x1234);
-    assert_eq!(sa.id.protocol, IpProtocol::Esp);
+    assert_eq!(sa.id.protocol, XfrmStateProtocol::Esp);
     assert_eq!(sa.mode, XfrmMode::Tunnel);
     assert_eq!(sa.reqid, 7);
     assert_eq!(sa.selector, selector);
@@ -1095,28 +1120,60 @@ fn test_selector_and_info_constructors() {
 }
 
 #[test]
-fn test_protocol_wildcard_is_distinct_from_raw() {
-    assert_ne!(IPSEC_PROTO_ANY, IpProtocol::Raw);
-    assert_eq!(u8::try_from(IPSEC_PROTO_ANY).unwrap(), u8::MAX);
+fn test_protocol_semantics_are_context_specific() {
+    assert_eq!(IPSEC_PROTO_ANY, XfrmStateFilterProtocol::IpsecAny);
+    assert_eq!(u8::from(IPSEC_PROTO_ANY), u8::MAX);
+    assert_eq!(
+        XfrmStateProtocol::from(u8::MAX),
+        XfrmStateProtocol::Other(u8::MAX)
+    );
+
+    let wildcard = XfrmSelector::default();
+    let mut raw = Vec::new();
+    wildcard.emit(&mut raw).unwrap();
+    assert_eq!(raw[44], 0);
+    assert_eq!(
+        XfrmSelector::parse(&raw).unwrap().protocol,
+        XfrmIpProtocol::Wildcard
+    );
+
+    raw[44] = u8::MAX;
+    assert_eq!(
+        XfrmSelector::parse(&raw).unwrap().protocol,
+        XfrmIpProtocol::Protocol(IpProtocol::Raw)
+    );
+
+    let ipsec_any = XfrmAttribute::Protocol(IPSEC_PROTO_ANY);
+    let mut buffer = Vec::new();
+    ipsec_any.emit(&mut buffer).unwrap();
+    let nla = NlaBuffer::new(&buffer).unwrap();
+    assert_eq!(XfrmAttribute::parse(&nla).unwrap(), ipsec_any);
 
     let id = XfrmId {
-        protocol: IPSEC_PROTO_ANY,
+        protocol: XfrmStateProtocol::Other(u8::MAX),
         ..Default::default()
     };
     let mut buffer = Vec::new();
     id.emit(&mut buffer).unwrap();
-    assert_eq!(XfrmId::parse(&buffer).unwrap().protocol, IPSEC_PROTO_ANY);
+    assert_eq!(XfrmId::parse(&buffer).unwrap(), id);
 
-    let attribute = XfrmAttribute::Protocol(IPSEC_PROTO_ANY);
-    let mut buffer = Vec::new();
-    attribute.emit(&mut buffer).unwrap();
-    let nla = NlaBuffer::new(&buffer).unwrap();
-    assert_eq!(XfrmAttribute::parse(&nla).unwrap(), attribute);
+    for protocol in [IpProtocol::Hopopts, IpProtocol::Raw] {
+        let report = XfrmUserReport {
+            protocol,
+            ..Default::default()
+        };
+        let mut buffer = Vec::new();
+        report.emit(&mut buffer).unwrap();
+        assert_eq!(XfrmUserReport::parse(&buffer).unwrap(), report);
+    }
 }
 
 #[test]
 fn test_state_flush_wildcard() {
-    assert_eq!(XfrmStateFlushMessage::WILDCARD, IpProtocol::Other(0));
+    assert_eq!(
+        XfrmStateFlushMessage::WILDCARD,
+        XfrmStateFilterProtocol::Wildcard
+    );
     let message = XfrmStateFlushMessage::default();
     assert_eq!(message.protocol, XfrmStateFlushMessage::WILDCARD);
 
@@ -1131,25 +1188,26 @@ fn test_state_flush_wildcard() {
 
 #[test]
 fn test_out_of_range_protocol_is_rejected() {
-    let id = XfrmId {
-        protocol: IpProtocol::Mptcp,
+    let selector = XfrmSelector {
+        protocol: XfrmIpProtocol::Protocol(IpProtocol::Mptcp),
         ..Default::default()
     };
     let mut buffer = Vec::new();
-    let error = id.emit(&mut buffer).unwrap_err();
+    let error = selector.emit(&mut buffer).unwrap_err();
     assert_eq!(error.kind(), EncodeErrorKind::InvalidValue);
     assert!(buffer.is_empty());
 
-    let message = XfrmStateFlushMessage::new(IpProtocol::Other(256));
+    let report =
+        XfrmUserReport::new(IpProtocol::Other(256), XfrmSelector::default());
     let mut buffer = Vec::new();
-    let error = message.emit(&mut buffer).unwrap_err();
+    let error = report.emit(&mut buffer).unwrap_err();
     assert_eq!(error.kind(), EncodeErrorKind::InvalidValue);
     assert!(buffer.is_empty());
 }
 
 #[test]
 fn test_known_attribute_parses_with_flag_bits() {
-    let attribute = XfrmAttribute::Protocol(IpProtocol::Esp);
+    let attribute = XfrmAttribute::Protocol(XfrmStateFilterProtocol::Esp);
     let mut buffer = Vec::new();
     attribute.emit(&mut buffer).unwrap();
 
