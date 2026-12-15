@@ -623,11 +623,11 @@ fn test_xfrm_policy_new_spd_info() {
 #[test]
 fn test_policy_default_message_constructor() {
     let user_policy = XfrmUserPolicyDefault {
-        input: XfrmUserPolicyDefaultAction::Block,
-        forward: XfrmUserPolicyDefaultAction::Accept,
-        output: XfrmUserPolicyDefaultAction::Unspec,
+        input: XfrmPolicyDefaultAction::Block,
+        forward: XfrmPolicyDefaultAction::Accept,
+        output: XfrmPolicyDefaultAction::Unspec,
     };
-    let message = XfrmDefaultMessage::new(user_policy);
+    let message = XfrmPolicyDefaultMessage::new(user_policy);
     assert_eq!(message.user_policy, user_policy);
     assert!(message.nlas.is_empty());
 }
@@ -648,7 +648,8 @@ fn test_xfrm_policy_get_default() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetPolicyDefault(XfrmDefaultMessage::default()).into(),
+        XfrmMessage::GetPolicyDefault(XfrmPolicyDefaultMessage::default())
+            .into(),
     );
 
     assert_eq!(
@@ -684,11 +685,11 @@ fn test_xfrm_policy_get_default_response() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetPolicyDefault(XfrmDefaultMessage::new(
+        XfrmMessage::GetPolicyDefault(XfrmPolicyDefaultMessage::new(
             XfrmUserPolicyDefault {
-                input: XfrmUserPolicyDefaultAction::Accept,
-                forward: XfrmUserPolicyDefaultAction::Accept,
-                output: XfrmUserPolicyDefaultAction::Block,
+                input: XfrmPolicyDefaultAction::Accept,
+                forward: XfrmPolicyDefaultAction::Accept,
+                output: XfrmPolicyDefaultAction::Block,
             },
         ))
         .into(),
@@ -720,11 +721,11 @@ fn test_xfrm_policy_set_default() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::SetPolicyDefault(XfrmDefaultMessage::new(
+        XfrmMessage::SetPolicyDefault(XfrmPolicyDefaultMessage::new(
             XfrmUserPolicyDefault {
-                input: XfrmUserPolicyDefaultAction::Accept,
-                forward: XfrmUserPolicyDefaultAction::Accept,
-                output: XfrmUserPolicyDefaultAction::Block,
+                input: XfrmPolicyDefaultAction::Accept,
+                forward: XfrmPolicyDefaultAction::Accept,
+                output: XfrmPolicyDefaultAction::Block,
             },
         ))
         .into(),

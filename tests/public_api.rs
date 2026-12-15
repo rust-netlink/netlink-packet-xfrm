@@ -7,14 +7,14 @@ use netlink_packet_xfrm::{
     IpProtocol, XfrmAcquireMessage, XfrmAddress, XfrmAddressFamily,
     XfrmAddressFilter, XfrmAlg, XfrmAlgAead, XfrmAlgAuth, XfrmAlgName,
     XfrmAllocSpiMessage, XfrmAsyncEventFlags, XfrmAsyncEventId, XfrmAttribute,
-    XfrmDefaultMessage, XfrmEncapTmpl, XfrmEncapType, XfrmExpireMessage,
-    XfrmGetAsyncEventMessage, XfrmGetDumpMessage, XfrmGetSadInfoMessage,
-    XfrmGetSpdInfoMessage, XfrmId, XfrmLifetime, XfrmLifetimeConfig,
-    XfrmMappingMessage, XfrmMark, XfrmMessage, XfrmMessageType,
-    XfrmMigrateMessage, XfrmMigrateStateFlags, XfrmMigrateStateMessage,
-    XfrmMode, XfrmMulticastGroup, XfrmNewAsyncEventMessage,
-    XfrmNewSadInfoMessage, XfrmNewSpdInfoMessage, XfrmOffloadFlags,
-    XfrmPolicyAction, XfrmPolicyDelGetMessage, XfrmPolicyDirection,
+    XfrmEncapTmpl, XfrmEncapType, XfrmExpireMessage, XfrmGetAsyncEventMessage,
+    XfrmGetDumpMessage, XfrmGetSadInfoMessage, XfrmGetSpdInfoMessage, XfrmId,
+    XfrmLifetime, XfrmLifetimeConfig, XfrmMappingMessage, XfrmMark,
+    XfrmMessage, XfrmMessageType, XfrmMigrateMessage, XfrmMigrateStateFlags,
+    XfrmMigrateStateMessage, XfrmMode, XfrmMulticastGroup,
+    XfrmNewAsyncEventMessage, XfrmNewSadInfoMessage, XfrmNewSpdInfoMessage,
+    XfrmOffloadFlags, XfrmPolicyAction, XfrmPolicyDefaultAction,
+    XfrmPolicyDefaultMessage, XfrmPolicyDelGetMessage, XfrmPolicyDirection,
     XfrmPolicyExpireMessage, XfrmPolicyFlags, XfrmPolicyFlushMessage,
     XfrmPolicyModifyMessage, XfrmPolicyShare, XfrmPolicyType, XfrmReplay,
     XfrmReplayEsn, XfrmReportMessage, XfrmSaDirection, XfrmSaExtraFlags,
@@ -24,9 +24,9 @@ use netlink_packet_xfrm::{
     XfrmStateFlushMessage, XfrmStateModifyMessage, XfrmStats, XfrmUserAcquire,
     XfrmUserExpire, XfrmUserKmAddress, XfrmUserMapping, XfrmUserMigrate,
     XfrmUserMigrateState, XfrmUserOffloadDev, XfrmUserPolicyDefault,
-    XfrmUserPolicyDefaultAction, XfrmUserPolicyExpire, XfrmUserPolicyId,
-    XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserReport, XfrmUserSaId,
-    XfrmUserSaInfo, XfrmUserSpiInfo, XfrmUserTemplate, IPSEC_PROTO_ANY,
+    XfrmUserPolicyExpire, XfrmUserPolicyId, XfrmUserPolicyInfo,
+    XfrmUserPolicyType, XfrmUserReport, XfrmUserSaId, XfrmUserSaInfo,
+    XfrmUserSpiInfo, XfrmUserTemplate, IPSEC_PROTO_ANY,
 };
 
 #[test]
@@ -266,13 +266,14 @@ fn public_values_are_constructible() {
     let _ = XfrmEncapType::UdpEspInUdp;
     let _ = XfrmEncapType::TcpEspInTcp;
     let _ = XfrmEncapType::Other(1);
-    let _ = XfrmUserPolicyDefaultAction::Unspec;
-    let _ = XfrmUserPolicyDefaultAction::Block;
-    let _ = XfrmUserPolicyDefaultAction::Accept;
-    let _ = XfrmUserPolicyDefaultAction::Other(1);
+    let _ = XfrmPolicyDefaultAction::Unspec;
+    let _ = XfrmPolicyDefaultAction::Block;
+    let _ = XfrmPolicyDefaultAction::Accept;
+    let _ = XfrmPolicyDefaultAction::Other(1);
     let mut policy_default = XfrmUserPolicyDefault::default();
-    policy_default.input = XfrmUserPolicyDefaultAction::Accept;
-    assert_eq!(policy_default.input, XfrmUserPolicyDefaultAction::Accept);
+    policy_default.input = XfrmPolicyDefaultAction::Accept;
+    assert_eq!(policy_default.input, XfrmPolicyDefaultAction::Accept);
+    let _ = XfrmPolicyDefaultMessage::new(policy_default);
 
     let _ = XfrmEncapTmpl::default();
     let _ = XfrmMark::default();
@@ -384,11 +385,11 @@ fn xfrm_message_variants_and_types_are_public() {
             0x1d,
         ),
         (
-            XfrmMessage::SetPolicyDefault(XfrmDefaultMessage::default()),
+            XfrmMessage::SetPolicyDefault(XfrmPolicyDefaultMessage::default()),
             0x27,
         ),
         (
-            XfrmMessage::GetPolicyDefault(XfrmDefaultMessage::default()),
+            XfrmMessage::GetPolicyDefault(XfrmPolicyDefaultMessage::default()),
             0x28,
         ),
         (XfrmMessage::NewSa(XfrmStateModifyMessage::default()), 0x10),
@@ -432,6 +433,15 @@ fn xfrm_message_variants_and_types_are_public() {
     for (message, expected) in cases {
         assert_eq!(u16::from(message.message_type()), expected);
     }
+
+    assert_eq!(
+        XfrmMessageType::from(0x27),
+        XfrmMessageType::SetPolicyDefault
+    );
+    assert_eq!(
+        XfrmMessageType::from(0x28),
+        XfrmMessageType::GetPolicyDefault
+    );
 
     let other = XfrmMessage::Other(DefaultMessage::new(0xffff, vec![1, 2, 3]));
     assert_eq!(other.message_type(), XfrmMessageType::Other(0xffff));

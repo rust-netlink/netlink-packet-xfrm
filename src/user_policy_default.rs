@@ -11,11 +11,11 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 #[non_exhaustive]
 pub struct XfrmUserPolicyDefault {
     /// Default action for inbound traffic.
-    pub input: XfrmUserPolicyDefaultAction,
+    pub input: XfrmPolicyDefaultAction,
     /// Default action for forwarded traffic.
-    pub forward: XfrmUserPolicyDefaultAction,
+    pub forward: XfrmPolicyDefaultAction,
     /// Default action for outbound traffic.
-    pub output: XfrmUserPolicyDefaultAction,
+    pub output: XfrmPolicyDefaultAction,
 }
 
 #[derive(
@@ -43,7 +43,7 @@ const XFRM_USERPOLICY_ACCEPT: u8 = 2;
 /// Default action for XFRM policy traffic.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 #[non_exhaustive]
-pub enum XfrmUserPolicyDefaultAction {
+pub enum XfrmPolicyDefaultAction {
     /// No default action was specified.
     #[default]
     Unspec,
@@ -55,7 +55,7 @@ pub enum XfrmUserPolicyDefaultAction {
     Other(u8),
 }
 
-impl From<u8> for XfrmUserPolicyDefaultAction {
+impl From<u8> for XfrmPolicyDefaultAction {
     fn from(value: u8) -> Self {
         match value {
             XFRM_USERPOLICY_UNSPEC => Self::Unspec,
@@ -66,13 +66,13 @@ impl From<u8> for XfrmUserPolicyDefaultAction {
     }
 }
 
-impl From<XfrmUserPolicyDefaultAction> for u8 {
-    fn from(value: XfrmUserPolicyDefaultAction) -> Self {
+impl From<XfrmPolicyDefaultAction> for u8 {
+    fn from(value: XfrmPolicyDefaultAction) -> Self {
         match value {
-            XfrmUserPolicyDefaultAction::Unspec => XFRM_USERPOLICY_UNSPEC,
-            XfrmUserPolicyDefaultAction::Block => XFRM_USERPOLICY_BLOCK,
-            XfrmUserPolicyDefaultAction::Accept => XFRM_USERPOLICY_ACCEPT,
-            XfrmUserPolicyDefaultAction::Other(value) => value,
+            XfrmPolicyDefaultAction::Unspec => XFRM_USERPOLICY_UNSPEC,
+            XfrmPolicyDefaultAction::Block => XFRM_USERPOLICY_BLOCK,
+            XfrmPolicyDefaultAction::Accept => XFRM_USERPOLICY_ACCEPT,
+            XfrmPolicyDefaultAction::Other(value) => value,
         }
     }
 }
@@ -88,9 +88,9 @@ impl XfrmUserPolicyDefault {
                 )
             })?;
         Ok(Self {
-            input: XfrmUserPolicyDefaultAction::from(raw.input),
-            forward: XfrmUserPolicyDefaultAction::from(raw.forward),
-            output: XfrmUserPolicyDefaultAction::from(raw.output),
+            input: XfrmPolicyDefaultAction::from(raw.input),
+            forward: XfrmPolicyDefaultAction::from(raw.forward),
+            output: XfrmPolicyDefaultAction::from(raw.output),
         })
     }
 }

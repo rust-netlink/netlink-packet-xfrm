@@ -78,9 +78,9 @@ pub enum XfrmMessageType {
     /// `XFRM_MSG_MAPPING`.
     Mapping,
     /// `XFRM_MSG_SETDEFAULT`.
-    SetDefault,
+    SetPolicyDefault,
     /// `XFRM_MSG_GETDEFAULT`.
-    GetDefault,
+    GetPolicyDefault,
     /// `XFRM_MSG_MIGRATE_STATE`.
     MigrateState,
     /// A message type that is unknown to this crate.
@@ -113,8 +113,8 @@ impl From<u16> for XfrmMessageType {
             XFRM_MSG_NEWSPDINFO => Self::NewSpdInfo,
             XFRM_MSG_GETSPDINFO => Self::GetSpdInfo,
             XFRM_MSG_MAPPING => Self::Mapping,
-            XFRM_MSG_SETDEFAULT => Self::SetDefault,
-            XFRM_MSG_GETDEFAULT => Self::GetDefault,
+            XFRM_MSG_SETDEFAULT => Self::SetPolicyDefault,
+            XFRM_MSG_GETDEFAULT => Self::GetPolicyDefault,
             XFRM_MSG_MIGRATE_STATE => Self::MigrateState,
             value => Self::Other(value),
         }
@@ -147,8 +147,8 @@ impl From<XfrmMessageType> for u16 {
             XfrmMessageType::NewSpdInfo => XFRM_MSG_NEWSPDINFO,
             XfrmMessageType::GetSpdInfo => XFRM_MSG_GETSPDINFO,
             XfrmMessageType::Mapping => XFRM_MSG_MAPPING,
-            XfrmMessageType::SetDefault => XFRM_MSG_SETDEFAULT,
-            XfrmMessageType::GetDefault => XFRM_MSG_GETDEFAULT,
+            XfrmMessageType::SetPolicyDefault => XFRM_MSG_SETDEFAULT,
+            XfrmMessageType::GetPolicyDefault => XFRM_MSG_GETDEFAULT,
             XfrmMessageType::MigrateState => XFRM_MSG_MIGRATE_STATE,
             XfrmMessageType::Other(value) => value,
         }

@@ -7,7 +7,7 @@ mod modify;
 mod spdinfo;
 
 pub use self::{
-    default::XfrmDefaultMessage,
+    default::XfrmPolicyDefaultMessage,
     delget::XfrmPolicyDelGetMessage,
     flush::XfrmPolicyFlushMessage,
     modify::XfrmPolicyModifyMessage,

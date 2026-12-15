@@ -97,7 +97,7 @@ pub use self::{
         XfrmUserTemplate,
     },
     policy::{
-        XfrmDefaultMessage, XfrmGetSpdInfoMessage, XfrmNewSpdInfoMessage,
+        XfrmGetSpdInfoMessage, XfrmNewSpdInfoMessage, XfrmPolicyDefaultMessage,
         XfrmPolicyDelGetMessage, XfrmPolicyFlushMessage,
         XfrmPolicyModifyMessage, XfrmSpdHInfo, XfrmSpdHThresh, XfrmSpdInfo,
         XfrmSpdInfoAttribute,
@@ -114,7 +114,7 @@ pub use self::{
     user_mapping::XfrmUserMapping,
     user_migrate_state::{XfrmMigrateStateFlags, XfrmUserMigrateState},
     user_polexpire::XfrmUserPolicyExpire,
-    user_policy_default::{XfrmUserPolicyDefault, XfrmUserPolicyDefaultAction},
+    user_policy_default::{XfrmPolicyDefaultAction, XfrmUserPolicyDefault},
     user_policy_id::XfrmUserPolicyId,
     user_policy_info::{
         XfrmPolicyAction, XfrmPolicyDirection, XfrmPolicyFlags,

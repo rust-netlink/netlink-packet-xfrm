@@ -13,14 +13,14 @@ use crate::{
 /// An `XFRM_MSG_SETDEFAULT` or `XFRM_MSG_GETDEFAULT` request or response.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
-pub struct XfrmDefaultMessage {
+pub struct XfrmPolicyDefaultMessage {
     /// Default policy values.
     pub user_policy: XfrmUserPolicyDefault,
     /// Additional attributes.
     pub nlas: Vec<XfrmAttribute>,
 }
 
-impl XfrmDefaultMessage {
+impl XfrmPolicyDefaultMessage {
     /// Create a default policy message from the policy values.
     pub fn new(user_policy: XfrmUserPolicyDefault) -> Self {
         Self {
@@ -30,7 +30,7 @@ impl XfrmDefaultMessage {
     }
 }
 
-impl Emitable for XfrmDefaultMessage {
+impl Emitable for XfrmPolicyDefaultMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let header_len = size_of::<UserPolicyDefaultBuffer>();
         self.user_policy.emit_nested(out)?;
@@ -40,7 +40,7 @@ impl Emitable for XfrmDefaultMessage {
     }
 }
 
-impl Parseable<[u8]> for XfrmDefaultMessage {
+impl Parseable<[u8]> for XfrmPolicyDefaultMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<UserPolicyDefaultBuffer>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
