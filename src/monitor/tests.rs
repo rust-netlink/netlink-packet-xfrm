@@ -43,7 +43,7 @@ fn test_xfrm_state_expire() {
     let expected = NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap();
     match &expected.payload {
         NetlinkPayload::InnerMessage(XfrmMessage::Expire(msg)) => {
-            assert_eq!(msg.expire.hard, 0);
+            assert!(!msg.expire.hard);
         }
         _ => panic!("expected EXPIRE"),
     }
@@ -84,7 +84,7 @@ fn test_xfrm_state_hard_expire() {
     let expected = NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap();
     match &expected.payload {
         NetlinkPayload::InnerMessage(XfrmMessage::Expire(msg)) => {
-            assert_eq!(msg.expire.hard, 1);
+            assert!(msg.expire.hard);
         }
         _ => panic!("expected EXPIRE"),
     }

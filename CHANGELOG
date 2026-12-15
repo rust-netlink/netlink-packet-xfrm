@@ -67,6 +67,8 @@
    `XfrmUserKmAddress`, `XfrmUserMigrate` and `XfrmUserMigrateState` from
    the public API. Parsed values are preserved privately for round-trip
    emission.
+ - Use `bool` for the kernel boolean fields `XfrmUserExpire::hard`,
+   `XfrmUserPolicyExpire::hard` and `XfrmUserTemplate::optional`.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
