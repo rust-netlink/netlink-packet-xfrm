@@ -165,11 +165,9 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
     encap.emit(&mut raw).unwrap();
     assert_eq!(XfrmEncapTmpl::parse(&raw).unwrap(), encap);
 
-    let ctx = XfrmSecurityCtx {
-        ctx_alg: XfrmSecurityCtxAlg::Other(0xf5),
-        ctx_doi: XfrmSecurityCtxDoi::Other(0xf4),
-        ..Default::default()
-    };
+    let mut ctx = XfrmSecurityCtx::default();
+    ctx.ctx_alg = XfrmSecurityCtxAlg::Other(0xf5);
+    ctx.ctx_doi = XfrmSecurityCtxDoi::Other(0xf4);
     let mut raw = Vec::new();
     ctx.emit(&mut raw).unwrap();
     assert_eq!(XfrmSecurityCtx::parse(&raw).unwrap(), ctx);
@@ -253,8 +251,6 @@ fn test_security_context_length_is_validated() {
     ];
 
     let ctx = XfrmSecurityCtx::parse(&payload).unwrap();
-    assert_eq!(ctx.len, 41);
-    assert_eq!(ctx.ctx_len, 33);
     assert_eq!(ctx.ctx_str, b"system_u:object_r:ipsec_spd_t:s0\0");
 
     let mut out = Vec::new();
@@ -262,17 +258,15 @@ fn test_security_context_length_is_validated() {
     assert_eq!(out, payload);
 
     let mut built = XfrmSecurityCtx::default();
-    built.context(b"system_u:object_r:ipsec_spd_t:s0");
-    assert_eq!(built.len, 41);
-    assert_eq!(built.ctx_len, 33);
+    built.context(b"system_u:object_r:ipsec_spd_t:s0").unwrap();
     assert_eq!(built.ctx_str, b"system_u:object_r:ipsec_spd_t:s0\0");
     let mut out = Vec::new();
     built.emit(&mut out).unwrap();
     assert_eq!(out, payload);
 
-    built.context(b"system_u:object_r:ipsec_spd_t:s0\0");
-    assert_eq!(built.len, 41);
-    assert_eq!(built.ctx_len, 33);
+    built
+        .context(b"system_u:object_r:ipsec_spd_t:s0\0")
+        .unwrap();
     assert_eq!(built.ctx_str, b"system_u:object_r:ipsec_spd_t:s0\0");
 
     // Parsing remains byte-exact for packets that omit the terminator, as
@@ -298,19 +292,36 @@ fn test_security_context_length_is_validated() {
 #[test]
 fn test_security_context_builder_keeps_nul_terminator() {
     let mut ctx = XfrmSecurityCtx::default();
-    ctx.context(&[b'x'; 256]);
-    assert_eq!(ctx.len, 264);
-    assert_eq!(ctx.ctx_len, 256);
-    assert_eq!(ctx.ctx_str.len(), 256);
-    assert_eq!(&ctx.ctx_str[..255], &[b'x'; 255]);
-    assert_eq!(ctx.ctx_str[255], 0);
+    assert!(ctx.context(&[b'x'; 256]).is_err());
+    assert!(ctx.ctx_str.is_empty());
 
-    ctx.context(&[b'y'; 255]);
-    assert_eq!(ctx.len, 264);
-    assert_eq!(ctx.ctx_len, 256);
+    ctx.context(&[b'y'; 255]).unwrap();
     assert_eq!(ctx.ctx_str.len(), 256);
     assert_eq!(&ctx.ctx_str[..255], &[b'y'; 255]);
     assert_eq!(ctx.ctx_str[255], 0);
+    let mut out = Vec::new();
+    ctx.emit(&mut out).unwrap();
+    assert_eq!(u16::from_ne_bytes([out[0], out[1]]), 264);
+    assert_eq!(u16::from_ne_bytes([out[6], out[7]]), 256);
+
+    let mut terminated = vec![b'z'; 255];
+    terminated.push(0);
+    ctx.context(&terminated).unwrap();
+    assert_eq!(ctx.ctx_str.len(), 256);
+    assert_eq!(&ctx.ctx_str[..255], &[b'z'; 255]);
+    assert_eq!(ctx.ctx_str[255], 0);
+
+    // Wire lengths follow direct edits to `ctx_str`.
+    ctx.ctx_str = vec![b'q'; 10];
+    let mut out = Vec::new();
+    ctx.emit(&mut out).unwrap();
+    assert_eq!(u16::from_ne_bytes([out[0], out[1]]), 18);
+    assert_eq!(u16::from_ne_bytes([out[6], out[7]]), 10);
+
+    ctx.ctx_str = vec![0; usize::from(u16::MAX)];
+    let mut out = Vec::new();
+    assert!(ctx.emit(&mut out).is_err());
+    assert!(out.is_empty());
 }
 
 #[test]
