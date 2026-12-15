@@ -72,6 +72,30 @@ impl Default for XfrmLifetimeConfig {
 }
 
 impl XfrmLifetimeConfig {
+    /// Create a lifetime configuration from its fields.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        soft_byte_limit: u64,
+        hard_byte_limit: u64,
+        soft_packet_limit: u64,
+        hard_packet_limit: u64,
+        soft_add_expires_seconds: u64,
+        hard_add_expires_seconds: u64,
+        soft_use_expires_seconds: u64,
+        hard_use_expires_seconds: u64,
+    ) -> Self {
+        Self {
+            soft_byte_limit,
+            hard_byte_limit,
+            soft_packet_limit,
+            hard_packet_limit,
+            soft_add_expires_seconds,
+            hard_add_expires_seconds,
+            soft_use_expires_seconds,
+            hard_use_expires_seconds,
+        }
+    }
+
     /// Infinite lifetime value (`XFRM_INF`).
     pub const INFINITE: u64 = u64::MAX;
 
@@ -156,6 +180,16 @@ pub(crate) struct LifetimeBuffer {
 }
 
 impl XfrmLifetime {
+    /// Create current lifetime counters from their fields.
+    pub fn new(bytes: u64, packets: u64, add_time: u64, use_time: u64) -> Self {
+        Self {
+            bytes,
+            packets,
+            add_time,
+            use_time,
+        }
+    }
+
     /// Parse current lifetime counters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

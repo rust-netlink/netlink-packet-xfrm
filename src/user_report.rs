@@ -50,6 +50,11 @@ pub(crate) struct UserReportBuffer {
 }
 
 impl XfrmUserReport {
+    /// Create report information from its fields.
+    pub fn new(protocol: IpProtocol, selector: XfrmSelector) -> Self {
+        Self { protocol, selector }
+    }
+
     /// Parse report information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

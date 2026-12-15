@@ -20,6 +20,13 @@ pub struct XfrmGetDumpMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmGetDumpMessage {
+    /// Create a dump request from its filter attributes.
+    pub fn new(nlas: Vec<XfrmAttribute>) -> Self {
+        Self { nlas }
+    }
+}
+
 impl Emitable for XfrmGetDumpMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.nlas.as_slice().emit_nested(out)?;

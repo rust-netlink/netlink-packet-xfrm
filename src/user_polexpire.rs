@@ -39,6 +39,11 @@ pub(crate) struct UserPolicyExpireBuffer {
 }
 
 impl XfrmUserPolicyExpire {
+    /// Create policy expiration information from its fields.
+    pub fn new(policy: XfrmUserPolicyInfo, hard: bool) -> Self {
+        Self { policy, hard }
+    }
+
     /// Parse policy expiration information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = UserPolicyExpireBuffer::ref_from_prefix(payload)

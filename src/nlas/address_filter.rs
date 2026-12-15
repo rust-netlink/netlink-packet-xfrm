@@ -46,6 +46,23 @@ pub(crate) struct AddressFilterBuffer {
 }
 
 impl XfrmAddressFilter {
+    /// Create an address filter from its fields.
+    pub fn new(
+        saddr: XfrmAddress,
+        daddr: XfrmAddress,
+        family: XfrmAddressFamily,
+        prefixlen_s: u8,
+        prefixlen_d: u8,
+    ) -> Self {
+        Self {
+            saddr,
+            daddr,
+            family,
+            prefixlen_s,
+            prefixlen_d,
+        }
+    }
+
     /// Parse an address filter from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

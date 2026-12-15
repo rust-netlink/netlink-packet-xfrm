@@ -72,6 +72,21 @@ bitflags! {
 }
 
 impl XfrmAsyncEventId {
+    /// Create an async event identity from its fields.
+    pub fn new(
+        sa_id: XfrmUserSaId,
+        saddr: XfrmAddress,
+        flags: XfrmAsyncEventFlags,
+        reqid: u32,
+    ) -> Self {
+        Self {
+            sa_id,
+            saddr,
+            flags,
+            reqid,
+        }
+    }
+
     /// Parse an async event identity from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

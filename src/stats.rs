@@ -39,6 +39,15 @@ pub(crate) struct StatsBuffer {
 }
 
 impl XfrmStats {
+    /// Create statistics from their fields.
+    pub fn new(replay_window: u32, replay: u32, integrity_failed: u32) -> Self {
+        Self {
+            replay_window,
+            replay,
+            integrity_failed,
+        }
+    }
+
     /// Parse statistics from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = StatsBuffer::ref_from_prefix(payload).map_err(|_| {

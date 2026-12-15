@@ -42,6 +42,20 @@ pub(crate) struct UserKmAddressBuffer {
 }
 
 impl XfrmUserKmAddress {
+    /// Create key manager addresses from their fields.
+    pub fn new(
+        local: XfrmAddress,
+        remote: XfrmAddress,
+        family: XfrmAddressFamily,
+    ) -> Self {
+        Self {
+            local,
+            remote,
+            family,
+            ..Self::default()
+        }
+    }
+
     /// Parse key manager addresses from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

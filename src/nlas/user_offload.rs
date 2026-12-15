@@ -58,6 +58,11 @@ bitflags! {
 }
 
 impl XfrmUserOffloadDev {
+    /// Create offload device parameters from their fields.
+    pub fn new(ifindex: i32, flags: XfrmOffloadFlags) -> Self {
+        Self { ifindex, flags }
+    }
+
     /// Parse offload device parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

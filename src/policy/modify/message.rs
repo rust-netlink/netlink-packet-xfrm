@@ -20,6 +20,16 @@ pub struct XfrmPolicyModifyMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmPolicyModifyMessage {
+    /// Create a policy create or update request from its policy info.
+    pub fn new(user_policy_info: XfrmUserPolicyInfo) -> Self {
+        Self {
+            user_policy_info,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmPolicyModifyMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.user_policy_info.emit_nested(out)?;

@@ -129,6 +129,21 @@ impl Default for XfrmSecurityCtx {
 }
 
 impl XfrmSecurityCtx {
+    /// Create a security context from its algorithm, DOI, and string.
+    pub fn new(
+        ctx_alg: XfrmSecurityCtxAlg,
+        ctx_doi: XfrmSecurityCtxDoi,
+        secctx: &[u8],
+    ) -> Result<Self, DecodeError> {
+        let mut ctx = Self {
+            ctx_alg,
+            ctx_doi,
+            ..Self::default()
+        };
+        ctx.context(secctx)?;
+        Ok(ctx)
+    }
+
     /// Parse a security context from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, ctx_str) = SecurityCtxBuffer::ref_from_prefix(payload)

@@ -58,6 +58,30 @@ pub(crate) struct UserAcquireBuffer {
 }
 
 impl XfrmUserAcquire {
+    /// Create acquire information from its fields.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        id: XfrmId,
+        saddr: XfrmAddress,
+        selector: XfrmSelector,
+        policy: XfrmUserPolicyInfo,
+        aalgos: u32,
+        ealgos: u32,
+        calgos: u32,
+        seq: u32,
+    ) -> Self {
+        Self {
+            id,
+            saddr,
+            selector,
+            policy,
+            aalgos,
+            ealgos,
+            calgos,
+            seq,
+        }
+    }
+
     /// Parse acquire information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

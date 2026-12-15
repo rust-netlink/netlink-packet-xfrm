@@ -78,6 +78,14 @@ impl From<XfrmPolicyType> for u8 {
 }
 
 impl XfrmUserPolicyType {
+    /// Create a policy type attribute from its value.
+    pub fn new(policy_type: XfrmPolicyType) -> Self {
+        Self {
+            policy_type,
+            ..Self::default()
+        }
+    }
+
     /// Parse a policy type from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

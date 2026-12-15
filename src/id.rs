@@ -58,6 +58,15 @@ pub(crate) struct IdBuffer {
 }
 
 impl XfrmId {
+    /// Create an XFRM state identifier from its fields.
+    pub fn new(daddr: XfrmAddress, spi: u32, protocol: IpProtocol) -> Self {
+        Self {
+            daddr,
+            spi,
+            protocol,
+        }
+    }
+
     /// Parse an XFRM state identifier from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = IdBuffer::ref_from_prefix(payload).map_err(|_| {

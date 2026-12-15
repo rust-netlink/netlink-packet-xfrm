@@ -20,6 +20,16 @@ pub struct XfrmMigrateMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmMigrateMessage {
+    /// Create a migrate request from its policy identifier.
+    pub fn new(user_policy_id: XfrmUserPolicyId) -> Self {
+        Self {
+            user_policy_id,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmMigrateMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.user_policy_id.emit_nested(out)?;

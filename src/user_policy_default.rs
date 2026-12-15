@@ -78,6 +78,19 @@ impl From<XfrmPolicyDefaultAction> for u8 {
 }
 
 impl XfrmUserPolicyDefault {
+    /// Create default policy actions from their fields.
+    pub fn new(
+        input: XfrmPolicyDefaultAction,
+        forward: XfrmPolicyDefaultAction,
+        output: XfrmPolicyDefaultAction,
+    ) -> Self {
+        Self {
+            input,
+            forward,
+            output,
+        }
+    }
+
     /// Parse default policy values from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = UserPolicyDefaultBuffer::ref_from_prefix(payload)

@@ -80,6 +80,33 @@ pub(crate) struct UserMigrateBuffer {
 }
 
 impl XfrmUserMigrate {
+    /// Create migration parameters from their fields.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        old_daddr: XfrmAddress,
+        old_saddr: XfrmAddress,
+        new_daddr: XfrmAddress,
+        new_saddr: XfrmAddress,
+        protocol: IpProtocol,
+        mode: XfrmMode,
+        reqid: u32,
+        old_family: XfrmAddressFamily,
+        new_family: XfrmAddressFamily,
+    ) -> Self {
+        Self {
+            old_daddr,
+            old_saddr,
+            new_daddr,
+            new_saddr,
+            protocol,
+            mode,
+            reqid,
+            old_family,
+            new_family,
+            ..Self::default()
+        }
+    }
+
     /// Parse migration parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

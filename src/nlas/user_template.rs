@@ -85,6 +85,34 @@ impl Default for XfrmUserTemplate {
 }
 
 impl XfrmUserTemplate {
+    /// Create a policy template from its fields.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        id: XfrmId,
+        family: XfrmAddressFamily,
+        saddr: XfrmAddress,
+        reqid: u32,
+        mode: XfrmMode,
+        share: XfrmPolicyShare,
+        optional: bool,
+        aalgos: u32,
+        ealgos: u32,
+        calgos: u32,
+    ) -> Self {
+        Self {
+            id,
+            family,
+            saddr,
+            reqid,
+            mode,
+            share,
+            optional,
+            aalgos,
+            ealgos,
+            calgos,
+        }
+    }
+
     /// Parse a policy template from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

@@ -20,6 +20,16 @@ pub struct XfrmPolicyExpireMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmPolicyExpireMessage {
+    /// Create a policy expire notification from its fixed-size payload.
+    pub fn new(expire: XfrmUserPolicyExpire) -> Self {
+        Self {
+            expire,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmPolicyExpireMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.expire.emit_nested(out)?;

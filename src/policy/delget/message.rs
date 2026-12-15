@@ -20,6 +20,16 @@ pub struct XfrmPolicyDelGetMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmPolicyDelGetMessage {
+    /// Create a policy delete or query request from its identifier.
+    pub fn new(user_policy_id: XfrmUserPolicyId) -> Self {
+        Self {
+            user_policy_id,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmPolicyDelGetMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.user_policy_id.emit_nested(out)?;

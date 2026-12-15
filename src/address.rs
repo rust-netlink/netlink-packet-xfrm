@@ -46,6 +46,11 @@ pub(crate) struct AddressBuffer {
 }
 
 impl XfrmAddress {
+    /// Create an address from its raw 16-byte XFRM representation.
+    pub const fn new(addr: [u8; XFRM_ADDRESS_LEN]) -> Self {
+        Self { addr }
+    }
+
     /// Parse an address from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

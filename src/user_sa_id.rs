@@ -62,6 +62,21 @@ pub(crate) struct UserSaIdBuffer {
 }
 
 impl XfrmUserSaId {
+    /// Create a state identifier from its fields.
+    pub fn new(
+        daddr: XfrmAddress,
+        spi: u32,
+        family: XfrmAddressFamily,
+        protocol: IpProtocol,
+    ) -> Self {
+        Self {
+            daddr,
+            spi,
+            family,
+            protocol,
+        }
+    }
+
     /// Parse a state identifier from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

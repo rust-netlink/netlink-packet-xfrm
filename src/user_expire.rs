@@ -37,6 +37,11 @@ pub(crate) struct UserExpireBuffer {
 }
 
 impl XfrmUserExpire {
+    /// Create expiration information from its fields.
+    pub fn new(state: XfrmUserSaInfo, hard: bool) -> Self {
+        Self { state, hard }
+    }
+
     /// Parse expiration information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

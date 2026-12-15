@@ -88,6 +88,21 @@ impl From<XfrmEncapType> for u16 {
 }
 
 impl XfrmEncapTmpl {
+    /// Create encapsulation parameters from their fields.
+    pub fn new(
+        encap_type: XfrmEncapType,
+        encap_sport: u16,
+        encap_dport: u16,
+        encap_oa: XfrmAddress,
+    ) -> Self {
+        Self {
+            encap_type,
+            encap_sport,
+            encap_dport,
+            encap_oa,
+        }
+    }
+
     /// Parse encapsulation parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

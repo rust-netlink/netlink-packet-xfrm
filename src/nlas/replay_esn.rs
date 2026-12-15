@@ -70,6 +70,27 @@ fn validate_bmp(bmp_len: u32, bmp_words: usize) -> Result<(), &'static str> {
 }
 
 impl XfrmReplayEsn {
+    /// Create extended replay state from its fields.
+    pub fn new(
+        bmp_len: u32,
+        oseq: u32,
+        seq: u32,
+        oseq_hi: u32,
+        seq_hi: u32,
+        replay_window: u32,
+        bmp: Vec<u32>,
+    ) -> Self {
+        Self {
+            bmp_len,
+            oseq,
+            seq,
+            oseq_hi,
+            seq_hi,
+            replay_window,
+            bmp,
+        }
+    }
+
     /// Parse extended replay state from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, bmp) =

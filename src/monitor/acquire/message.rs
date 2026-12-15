@@ -20,6 +20,16 @@ pub struct XfrmAcquireMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmAcquireMessage {
+    /// Create an acquire message from its fixed-size acquire information.
+    pub fn new(acquire: XfrmUserAcquire) -> Self {
+        Self {
+            acquire,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmAcquireMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.acquire.emit_nested(out)?;

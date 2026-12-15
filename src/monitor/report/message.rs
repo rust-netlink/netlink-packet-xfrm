@@ -20,6 +20,16 @@ pub struct XfrmReportMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmReportMessage {
+    /// Create a report notification from its fixed-size payload.
+    pub fn new(report: XfrmUserReport) -> Self {
+        Self {
+            report,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmReportMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.report.emit_nested(out)?;
