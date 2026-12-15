@@ -674,7 +674,9 @@ fn test_unknown_message_is_preserved_with_default_message() {
         XfrmMessage::parse_with_param(&payload, message_type).unwrap();
 
     let expected_type = XfrmMessageType::Other(message_type);
-    assert_eq!(message.message_type(), expected_type);
+    assert_eq!(message.message_type(), message_type);
+    assert_eq!(message.xfrm_message_type(), expected_type);
+    assert_eq!(NetlinkMessagePayload::message_type(&message), message_type);
     match &message {
         XfrmMessage::Other(other) => {
             assert_eq!(other.message_type(), u16::from(expected_type));

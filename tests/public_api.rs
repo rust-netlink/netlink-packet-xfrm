@@ -2,6 +2,7 @@
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
+use netlink_packet_core::NetlinkMessagePayload;
 use netlink_packet_xfrm::{
     DecodeError, DecodeErrorKind, DefaultMessage, DefaultNla, EncodeError,
     EncodeErrorKind, IpProtocol, XfrmAcquireMessage, XfrmAddress,
@@ -574,7 +575,12 @@ fn xfrm_message_variants_and_types_are_public() {
     ];
 
     for (message, expected) in cases {
-        assert_eq!(u16::from(message.message_type()), expected);
+        assert_eq!(message.message_type(), expected);
+        assert_eq!(
+            message.xfrm_message_type(),
+            XfrmMessageType::from(expected)
+        );
+        assert_eq!(NetlinkMessagePayload::message_type(&message), expected);
     }
 
     assert_eq!(
@@ -587,8 +593,8 @@ fn xfrm_message_variants_and_types_are_public() {
     );
 
     let other = XfrmMessage::Other(DefaultMessage::new(0xffff, vec![1, 2, 3]));
-    assert_eq!(other.message_type(), XfrmMessageType::Other(0xffff));
-    assert_eq!(u16::from(other.message_type()), 0xffff);
+    assert_eq!(other.message_type(), 0xffff);
+    assert_eq!(other.xfrm_message_type(), XfrmMessageType::Other(0xffff));
     assert!(other.is_other());
     assert_eq!(
         XfrmMessageType::from(0xffff),

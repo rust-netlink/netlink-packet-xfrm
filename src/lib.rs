@@ -31,7 +31,8 @@
 //!
 //! let message =
 //!     XfrmMessage::Other(DefaultMessage::new(0xffff, vec![1, 2, 3]));
-//! assert_eq!(message.message_type(), XfrmMessageType::Other(0xffff));
+//! assert_eq!(message.message_type(), 0xffff);
+//! assert_eq!(message.xfrm_message_type(), XfrmMessageType::Other(0xffff));
 //! ```
 //!
 //! Normally applications should use the `xfrmnetlink` crate instead of
