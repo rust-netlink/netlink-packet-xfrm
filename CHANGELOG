@@ -108,6 +108,7 @@
  - Add `Display` and `FromStr` implementations for `Address` and `AlgName`.
  - Document every public type and item and enable the `missing_docs` lint.
  - Split the tests into `state`, `policy`, `monitor` and top-level modules.
+ - Add a downstream-style public API compile test in `tests/public_api.rs`.
 
 ### Bug fixes
  - Document `XfrmReplayEsn::bmp_len` as the number of 32-bit bitmap words,
