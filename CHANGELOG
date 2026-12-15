@@ -87,6 +87,8 @@
  - Split the tests into `state`, `policy`, `monitor` and top-level modules.
 
 ### Bug fixes
+ - Document `XfrmReplayEsn::bmp_len` as the number of 32-bit bitmap words,
+   and reject lengths above 128 words or inconsistent bitmap payloads.
  - Return `DecodeError` instead of panicking when a message payload is
    shorter than its fixed header.
  - Reject malformed `XFRMA_TMPL`, `XFRMA_SEC_CTX` and algorithm attributes.

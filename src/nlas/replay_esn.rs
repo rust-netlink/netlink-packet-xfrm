@@ -4,15 +4,23 @@ use std::mem::size_of;
 
 use netlink_packet_core::{
     append_bytes, append_u32, parse_u32, DecodeError, EmitWriter, Emitable,
-    EncodeError,
+    EncodeError, EncodeErrorKind,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
+
+const XFRMA_REPLAY_ESN_MAX_BITS: usize = 4096;
+const XFRM_REPLAY_ESN_MAX_BMP_WORDS: u32 =
+    (XFRMA_REPLAY_ESN_MAX_BITS / (size_of::<u32>() * 8)) as u32;
 
 /// Extended sequence number replay window state.
 #[derive(Debug, Clone, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct XfrmReplayEsn {
-    /// Length of the replay bitmap in bits.
+    /// Number of 32-bit words in the replay bitmap.
+    ///
+    /// The kernel stores the count of `u32` entries in `bmp`, not a bit
+    /// count. A non-zero value with an empty `bmp` represents the
+    /// header-only request form accepted by the kernel.
     pub bmp_len: u32,
     /// Highest received sequence number.
     pub oseq: u32,
@@ -25,6 +33,8 @@ pub struct XfrmReplayEsn {
     /// Replay window size.
     pub replay_window: u32,
     /// Replay bitmap words.
+    ///
+    /// This may be empty for the kernel's header-only request form.
     pub bmp: Vec<u32>,
 }
 
@@ -49,6 +59,16 @@ pub(crate) struct ReplayEsnBuffer {
     replay_window: u32,
 }
 
+fn validate_bmp(bmp_len: u32, bmp_words: usize) -> Result<(), &'static str> {
+    if bmp_len > XFRM_REPLAY_ESN_MAX_BMP_WORDS {
+        return Err("XFRMA_REPLAY_ESN_VAL bitmap length exceeds 128 words");
+    }
+    if bmp_words != 0 && bmp_words != bmp_len as usize {
+        return Err("XFRMA_REPLAY_ESN_VAL bitmap length does not match bmp_len");
+    }
+    Ok(())
+}
+
 impl XfrmReplayEsn {
     /// Parse extended replay state from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
@@ -68,6 +88,7 @@ impl XfrmReplayEsn {
             .iter()
             .map(|word| parse_u32(word))
             .collect::<Result<Vec<u32>, DecodeError>>()?;
+        validate_bmp(raw.bmp_len, bmp.len()).map_err(DecodeError::from)?;
 
         Ok(Self {
             bmp_len: raw.bmp_len,
@@ -96,8 +117,10 @@ impl From<&XfrmReplayEsn> for ReplayEsnBuffer {
 
 impl Emitable for XfrmReplayEsn {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        validate_bmp(self.bmp_len, self.bmp.len()).map_err(|msg| {
+            EncodeError::new(EncodeErrorKind::InvalidValue, msg)
+        })?;
         let raw = ReplayEsnBuffer::from(self);
-        let _header_len = size_of::<ReplayEsnBuffer>();
         append_bytes(out, raw.as_bytes());
         for v in self.bmp.iter() {
             append_u32(out, *v);
