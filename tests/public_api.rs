@@ -88,7 +88,7 @@ fn public_values_are_constructible() {
         .unwrap()
         .with_selector(selector)
         .with_spi(0x100)
-        .with_proto(IpProtocol::Esp)
+        .with_protocol(IpProtocol::Esp)
         .with_mode(XfrmMode::Tunnel)
         .with_reqid(1)
         .with_seq(2)
@@ -154,11 +154,11 @@ fn public_values_are_constructible() {
     let mut migrate = XfrmUserMigrate::default();
     migrate.old_family = XfrmAddressFamily::Inet;
     migrate.new_family = XfrmAddressFamily::Inet;
-    migrate.proto = IPSEC_PROTO_ANY;
+    migrate.protocol = IPSEC_PROTO_ANY;
     migrate.mode = XfrmMode::Tunnel;
     assert_eq!(migrate.old_family, XfrmAddressFamily::Inet);
     assert_eq!(migrate.new_family, XfrmAddressFamily::Inet);
-    assert_eq!(migrate.proto, IPSEC_PROTO_ANY);
+    assert_eq!(migrate.protocol, IPSEC_PROTO_ANY);
     assert_eq!(migrate.mode, XfrmMode::Tunnel);
 
     let mut migrate_state = XfrmUserMigrateState::default();
@@ -186,7 +186,7 @@ fn public_values_are_constructible() {
     assert_eq!(template.family, XfrmAddressFamily::Inet);
     assert_eq!(template.saddr, XfrmAddress::from_ip(ip4));
     assert_eq!(template.id.daddr, XfrmAddress::from_ip(ip4));
-    assert_eq!(template.id.proto, IpProtocol::Esp);
+    assert_eq!(template.id.protocol, IpProtocol::Esp);
     assert_eq!(template.id.spi, 0x100);
     assert_eq!(template.mode, XfrmMode::Tunnel);
     assert!(!template.optional);
@@ -321,7 +321,7 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::Pad(Vec::new());
     let _ = XfrmAttribute::PolicyInfo(XfrmUserPolicyInfo::default());
     let _ = XfrmAttribute::PolicyType(XfrmUserPolicyType::default());
-    let _ = XfrmAttribute::Proto(IpProtocol::Esp);
+    let _ = XfrmAttribute::Protocol(IpProtocol::Esp);
     let _ = XfrmAttribute::ReplayState(XfrmReplay::default());
     let _ = XfrmAttribute::ReplayStateEsn(XfrmReplayEsn::default());
     let _ = XfrmAttribute::ReplayThreshold(0);

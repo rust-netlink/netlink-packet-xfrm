@@ -547,7 +547,7 @@ fn test_user_template_builders() {
     assert_eq!(template.family, AF_INET);
     assert_eq!(template.saddr.to_ipv4(), Ipv4Addr::new(192, 0, 2, 1));
     assert_eq!(template.id.daddr.to_ipv4(), Ipv4Addr::new(192, 0, 2, 1));
-    assert_eq!(template.id.proto, IpProtocol::Esp);
+    assert_eq!(template.id.protocol, IpProtocol::Esp);
     assert_eq!(template.mode, XfrmMode::Tunnel);
     assert_eq!(template.id.spi, 0x100);
     assert!(template.optional);
@@ -981,7 +981,7 @@ fn test_selector_and_info_constructors() {
     let sa = XfrmUserSaInfo::new(saddr, daddr)
         .unwrap()
         .with_spi(0x1234)
-        .with_proto(IpProtocol::Esp)
+        .with_protocol(IpProtocol::Esp)
         .with_mode(XfrmMode::Tunnel)
         .with_reqid(7)
         .with_seq(9)
@@ -990,7 +990,7 @@ fn test_selector_and_info_constructors() {
         .with_selector(selector);
     assert_eq!(sa.family, AF_INET);
     assert_eq!(sa.id.spi, 0x1234);
-    assert_eq!(sa.id.proto, IpProtocol::Esp);
+    assert_eq!(sa.id.protocol, IpProtocol::Esp);
     assert_eq!(sa.mode, XfrmMode::Tunnel);
     assert_eq!(sa.reqid, 7);
     assert_eq!(sa.selector, selector);
@@ -1019,14 +1019,14 @@ fn test_protocol_wildcard_is_distinct_from_raw() {
     assert_eq!(u8::try_from(IPSEC_PROTO_ANY).unwrap(), u8::MAX);
 
     let id = XfrmId {
-        proto: IPSEC_PROTO_ANY,
+        protocol: IPSEC_PROTO_ANY,
         ..Default::default()
     };
     let mut buffer = Vec::new();
     id.emit(&mut buffer).unwrap();
-    assert_eq!(XfrmId::parse(&buffer).unwrap().proto, IPSEC_PROTO_ANY);
+    assert_eq!(XfrmId::parse(&buffer).unwrap().protocol, IPSEC_PROTO_ANY);
 
-    let attribute = XfrmAttribute::Proto(IPSEC_PROTO_ANY);
+    let attribute = XfrmAttribute::Protocol(IPSEC_PROTO_ANY);
     let mut buffer = Vec::new();
     attribute.emit(&mut buffer).unwrap();
     let nla = NlaBuffer::new(&buffer).unwrap();
@@ -1051,7 +1051,7 @@ fn test_state_flush_wildcard() {
 #[test]
 fn test_out_of_range_protocol_is_rejected() {
     let id = XfrmId {
-        proto: IpProtocol::Mptcp,
+        protocol: IpProtocol::Mptcp,
         ..Default::default()
     };
     let mut buffer = Vec::new();
@@ -1068,7 +1068,7 @@ fn test_out_of_range_protocol_is_rejected() {
 
 #[test]
 fn test_known_attribute_parses_with_flag_bits() {
-    let attribute = XfrmAttribute::Proto(IpProtocol::Esp);
+    let attribute = XfrmAttribute::Protocol(IpProtocol::Esp);
     let mut buffer = Vec::new();
     attribute.emit(&mut buffer).unwrap();
 

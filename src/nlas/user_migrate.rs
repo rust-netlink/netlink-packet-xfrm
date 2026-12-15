@@ -24,7 +24,7 @@ pub struct XfrmUserMigrate {
     /// New source address.
     pub new_saddr: XfrmAddress,
     /// IPsec protocol, or [`crate::IPSEC_PROTO_ANY`].
-    pub proto: IpProtocol,
+    pub protocol: IpProtocol,
     /// XFRM mode.
     pub mode: XfrmMode,
     reserved: u16,
@@ -44,7 +44,7 @@ impl Default for XfrmUserMigrate {
             new_daddr: XfrmAddress::default(),
             new_saddr: XfrmAddress::default(),
             // Preserve the historical wire default of zero.
-            proto: IpProtocol::from(0u8),
+            protocol: IpProtocol::from(0u8),
             mode: XfrmMode::default(),
             reserved: 0,
             reqid: 0,
@@ -102,7 +102,7 @@ impl XfrmUserMigrate {
             old_saddr,
             new_daddr,
             new_saddr,
-            proto: protocol_from_u8(raw.proto),
+            protocol: protocol_from_u8(raw.proto),
             mode: XfrmMode::from(raw.mode),
             reserved: raw.reserved,
             reqid: raw.reqid,
@@ -133,7 +133,7 @@ impl TryFrom<&XfrmUserMigrate> for UserMigrateBuffer {
             old_saddr,
             new_daddr,
             new_saddr,
-            proto: protocol_to_u8(value.proto)?,
+            proto: protocol_to_u8(value.protocol)?,
             mode: value.mode.into(),
             reserved: value.reserved,
             reqid: value.reqid,

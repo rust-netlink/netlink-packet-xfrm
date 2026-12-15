@@ -440,7 +440,7 @@ fn test_xfrm_state_iptfs_output_attributes() {
     };
     assert_eq!(msg.user_sa_info.mode, XfrmMode::Iptfs);
     assert_eq!(msg.user_sa_info.family, AF_INET);
-    assert_eq!(msg.user_sa_info.id.proto, IpProtocol::Esp);
+    assert_eq!(msg.user_sa_info.id.protocol, IpProtocol::Esp);
     assert_eq!(msg.user_sa_info.id.spi, 0x201);
     assert!(msg.nlas.iter().any(
         |nla| matches!(nla, XfrmAttribute::SaDir(dir) if *dir == XfrmSaDirection::Outbound)
@@ -507,7 +507,7 @@ fn test_xfrm_state_iptfs_input_attributes() {
     };
     assert_eq!(msg.user_sa_info.mode, XfrmMode::Iptfs);
     assert_eq!(msg.user_sa_info.family, AF_INET);
-    assert_eq!(msg.user_sa_info.id.proto, IpProtocol::Esp);
+    assert_eq!(msg.user_sa_info.id.protocol, IpProtocol::Esp);
     assert_eq!(msg.user_sa_info.id.spi, 0x200);
     assert!(msg.nlas.iter().any(
         |nla| matches!(nla, XfrmAttribute::SaDir(dir) if *dir == XfrmSaDirection::Inbound)
@@ -769,7 +769,7 @@ fn test_xfrm_migrate_state() {
     };
     assert_eq!(msg.user_migrate_state.id.spi, 0x100);
     assert_eq!(msg.user_migrate_state.id.family, AF_INET);
-    assert_eq!(msg.user_migrate_state.id.proto, IpProtocol::Esp);
+    assert_eq!(msg.user_migrate_state.id.protocol, IpProtocol::Esp);
     assert_eq!(
         msg.user_migrate_state.id.daddr.to_ipv4(),
         Ipv4Addr::new(10, 23, 0, 2)
@@ -795,7 +795,10 @@ fn test_xfrm_migrate_state() {
     );
     assert_eq!(msg.user_migrate_state.new_selector.prefixlen_d, 32);
     assert_eq!(msg.user_migrate_state.new_selector.prefixlen_s, 32);
-    assert_eq!(msg.user_migrate_state.new_selector.proto, IpProtocol::Esp);
+    assert_eq!(
+        msg.user_migrate_state.new_selector.protocol,
+        IpProtocol::Esp
+    );
     assert_eq!(msg.user_migrate_state.new_reqid, 0x01020304);
     assert_eq!(
         msg.user_migrate_state.flags,
