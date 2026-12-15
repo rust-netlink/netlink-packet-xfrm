@@ -9,7 +9,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
     protocol_from_u8, protocol_to_u8, AddressBuffer, IpProtocol, XfrmAddress,
-    XfrmMode, XFRM_ADDRESS_LEN,
+    XfrmAddressFamily, XfrmMode, XFRM_ADDRESS_LEN,
 };
 /// An `XFRMA_MIGRATE` migration attribute.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -31,9 +31,9 @@ pub struct XfrmUserMigrate {
     /// Replay request ID.
     pub reqid: u32,
     /// Address family of the old addresses.
-    pub old_family: u16,
+    pub old_family: XfrmAddressFamily,
     /// Address family of the new addresses.
-    pub new_family: u16,
+    pub new_family: XfrmAddressFamily,
 }
 
 impl Default for XfrmUserMigrate {
@@ -48,8 +48,8 @@ impl Default for XfrmUserMigrate {
             mode: XfrmMode::default(),
             reserved: 0,
             reqid: 0,
-            old_family: 0,
-            new_family: 0,
+            old_family: XfrmAddressFamily::Unspec,
+            new_family: XfrmAddressFamily::Unspec,
         }
     }
 }
@@ -106,8 +106,8 @@ impl XfrmUserMigrate {
             mode: XfrmMode::from(raw.mode),
             reserved: raw.reserved,
             reqid: raw.reqid,
-            old_family: raw.old_family,
-            new_family: raw.new_family,
+            old_family: XfrmAddressFamily::from(raw.old_family),
+            new_family: XfrmAddressFamily::from(raw.new_family),
         })
     }
 }
@@ -137,8 +137,8 @@ impl TryFrom<&XfrmUserMigrate> for UserMigrateBuffer {
             mode: value.mode.into(),
             reserved: value.reserved,
             reqid: value.reqid,
-            old_family: value.old_family,
-            new_family: value.new_family,
+            old_family: value.old_family.into(),
+            new_family: value.new_family.into(),
         })
     }
 }

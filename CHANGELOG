@@ -71,6 +71,11 @@
    `XfrmUserPolicyExpire::hard` and `XfrmUserTemplate::optional`.
  - Take `IpAddr`, `Ipv4Addr` and `Ipv6Addr` by value in `XfrmAddress`
    constructors and address setter methods instead of by reference.
+ - Replace raw `u16` address-family fields with `XfrmAddressFamily` on
+   `XfrmSelector`, `XfrmUserSaInfo`, `XfrmUserSaId`, `XfrmUserMigrate`,
+   `XfrmUserTemplate`, `XfrmUserKmAddress`, `XfrmAddressFilter` and
+   `XfrmUserMigrateState`. Unknown values round-trip as
+   `XfrmAddressFamily::Other(u16)`.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its

@@ -7,7 +7,7 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{AddressBuffer, XfrmAddress, XFRM_ADDRESS_LEN};
+use crate::{AddressBuffer, XfrmAddress, XfrmAddressFamily, XFRM_ADDRESS_LEN};
 /// Key manager local and remote addresses.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
@@ -17,8 +17,8 @@ pub struct XfrmUserKmAddress {
     /// Remote address.
     pub remote: XfrmAddress,
     reserved: u32,
-    /// Address family (`AF_INET` or `AF_INET6`).
-    pub family: u16,
+    /// Address family.
+    pub family: XfrmAddressFamily,
 }
 
 #[derive(
@@ -59,7 +59,7 @@ impl XfrmUserKmAddress {
             local,
             remote,
             reserved: raw.reserved,
-            family: raw.family,
+            family: XfrmAddressFamily::from(raw.family),
         })
     }
 }
@@ -74,7 +74,7 @@ impl From<&XfrmUserKmAddress> for UserKmAddressBuffer {
             local,
             remote,
             reserved: value.reserved,
-            family: value.family,
+            family: value.family.into(),
             padding: [0; 2],
         }
     }

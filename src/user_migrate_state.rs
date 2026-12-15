@@ -9,8 +9,9 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    SelectorBuffer, UserSaIdBuffer, XfrmAddress, XfrmMark, XfrmSelector,
-    XfrmUserSaId, XFRM_ADDRESS_LEN, XFRM_SELECTOR_LEN, XFRM_USER_SA_ID_LEN,
+    SelectorBuffer, UserSaIdBuffer, XfrmAddress, XfrmAddressFamily, XfrmMark,
+    XfrmSelector, XfrmUserSaId, XFRM_ADDRESS_LEN, XFRM_SELECTOR_LEN,
+    XFRM_USER_SA_ID_LEN,
 };
 
 const XFRM_MIGRATE_STATE_CLEAR_OFFLOAD: u32 = 1;
@@ -48,7 +49,7 @@ pub struct XfrmUserMigrateState {
     /// Flags controlling the migration.
     pub flags: XfrmMigrateStateFlags,
     /// Address family of the new addresses.
-    pub new_family: u16,
+    pub new_family: XfrmAddressFamily,
     reserved: u16,
 }
 
@@ -106,7 +107,7 @@ impl XfrmUserMigrateState {
             new_sel,
             new_reqid: raw.new_reqid,
             flags: XfrmMigrateStateFlags::from_bits_retain(raw.flags),
-            new_family: raw.new_family,
+            new_family: XfrmAddressFamily::from(raw.new_family),
             reserved: raw.reserved,
         })
     }
@@ -131,7 +132,7 @@ impl TryFrom<&XfrmUserMigrateState> for UserMigrateStateBuffer {
             new_sel,
             new_reqid: value.new_reqid,
             flags: value.flags.bits(),
-            new_family: value.new_family,
+            new_family: value.new_family.into(),
             reserved: value.reserved,
         })
     }
