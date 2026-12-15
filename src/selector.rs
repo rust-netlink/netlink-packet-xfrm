@@ -9,11 +9,9 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress, XFRM_ADDRESS_LEN,
+    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress,
+    XfrmAddressFamily, XFRM_ADDRESS_LEN,
 };
-
-const AF_INET: u16 = libc::AF_INET as u16;
-const AF_INET6: u16 = libc::AF_INET6 as u16;
 
 /// An XFRM selector.
 ///
@@ -35,8 +33,8 @@ pub struct XfrmSelector {
     pub sport: u16,
     /// Source port mask in host byte order.
     pub sport_mask: u16,
-    /// Address family (`AF_INET` or `AF_INET6`).
-    pub family: u16,
+    /// Address family.
+    pub family: XfrmAddressFamily,
     /// Destination prefix length.
     pub prefixlen_d: u8,
     /// Source prefix length.
@@ -59,7 +57,7 @@ impl Default for XfrmSelector {
             dport_mask: 0,
             sport: 0,
             sport_mask: 0,
-            family: 0,
+            family: XfrmAddressFamily::Unspec,
             prefixlen_d: 0,
             prefixlen_s: 0,
             // Preserve the historical wire default of zero. In XFRM, zero
@@ -139,7 +137,7 @@ impl XfrmSelector {
             dport_mask: u16::from_be(raw.dport_mask),
             sport: u16::from_be(raw.sport),
             sport_mask: u16::from_be(raw.sport_mask),
-            family: raw.family,
+            family: XfrmAddressFamily::from(raw.family),
             prefixlen_d: raw.prefixlen_d,
             prefixlen_s: raw.prefixlen_s,
             proto: protocol_from_u8(raw.proto),
@@ -160,7 +158,7 @@ impl TryFrom<&XfrmSelector> for SelectorBuffer {
             dport_mask: value.dport_mask.to_be(),
             sport: value.sport.to_be(),
             sport_mask: value.sport_mask.to_be(),
-            family: value.family,
+            family: value.family.into(),
             prefixlen_d: value.prefixlen_d,
             prefixlen_s: value.prefixlen_s,
             proto: protocol_to_u8(value.proto)?,
@@ -247,11 +245,7 @@ impl XfrmSelector {
     }
 
     fn family(&mut self, addr: IpAddr) {
-        if addr.is_ipv4() {
-            self.family = AF_INET;
-        } else if addr.is_ipv6() {
-            self.family = AF_INET6;
-        }
+        self.family = addr.into();
     }
 
     /// Set the source prefix.

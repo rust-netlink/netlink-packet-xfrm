@@ -8,11 +8,10 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress, XFRM_ADDRESS_LEN,
+    protocol_from_u8, protocol_to_u8, IpProtocol, XfrmAddress,
+    XfrmAddressFamily, XFRM_ADDRESS_LEN,
 };
 
-const AF_INET: u16 = libc::AF_INET as u16;
-const AF_INET6: u16 = libc::AF_INET6 as u16;
 /// The fixed `xfrm_usersa_id` payload used to identify a state.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
@@ -21,8 +20,8 @@ pub struct XfrmUserSaId {
     pub daddr: XfrmAddress,
     /// Security Parameter Index in host byte order.
     pub spi: u32,
-    /// Address family (`AF_INET` or `AF_INET6`).
-    pub family: u16,
+    /// Address family.
+    pub family: XfrmAddressFamily,
     /// IPsec protocol, or [`crate::IPSEC_PROTO_ANY`] to match AH, ESP
     /// and IPComp. The zero protocol matches every protocol.
     pub proto: IpProtocol,
@@ -33,7 +32,7 @@ impl Default for XfrmUserSaId {
         Self {
             daddr: XfrmAddress::default(),
             spi: 0,
-            family: 0,
+            family: XfrmAddressFamily::Unspec,
             // Preserve the historical wire default of zero.
             proto: IpProtocol::from(0u8),
         }
@@ -77,7 +76,7 @@ impl XfrmUserSaId {
         Ok(Self {
             daddr,
             spi: u32::from_be(raw.spi),
-            family: raw.family,
+            family: XfrmAddressFamily::from(raw.family),
             proto: protocol_from_u8(raw.proto),
         })
     }
@@ -90,7 +89,7 @@ impl TryFrom<&XfrmUserSaId> for UserSaIdBuffer {
         Ok(Self {
             daddr: value.daddr.addr,
             spi: value.spi.to_be(),
-            family: value.family,
+            family: value.family.into(),
             proto: protocol_to_u8(value.proto)?,
             padding: [0; 1],
         })
@@ -107,11 +106,7 @@ impl Emitable for XfrmUserSaId {
 
 impl XfrmUserSaId {
     fn family(&mut self, addr: IpAddr) {
-        if addr.is_ipv4() {
-            self.family = AF_INET;
-        } else if addr.is_ipv6() {
-            self.family = AF_INET6;
-        }
+        self.family = addr.into();
     }
     /// Set the destination address and update the address family.
     pub fn destination(&mut self, addr: IpAddr) {

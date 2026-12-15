@@ -8,19 +8,20 @@ use std::{
 use netlink_packet_core::*;
 
 use crate::{
-    XfrmAddress, XfrmAlg, XfrmAlgAead, XfrmAlgAuth, XfrmAlgName, XfrmAttribute,
-    XfrmEncapTmpl, XfrmEncapType, XfrmId, XfrmMessage, XfrmMessageType,
-    XfrmMode, XfrmMulticastGroup, XfrmOffloadFlags, XfrmPolicyAction,
-    XfrmPolicyDirection, XfrmPolicyFlags, XfrmPolicyShare, XfrmPolicyType,
-    XfrmSaDirection, XfrmSaExtraFlags, XfrmSecurityCtx, XfrmSecurityCtxAlg,
-    XfrmSecurityCtxDoi, XfrmSelector, XfrmStateFlags, XfrmStateFlushMessage,
-    XfrmUserMapping, XfrmUserOffloadDev, XfrmUserPolicyDefault,
-    XfrmUserPolicyDefaultAction, XfrmUserPolicyId, XfrmUserPolicyInfo,
-    XfrmUserPolicyType, XfrmUserSaInfo, XfrmUserTemplate, IPSEC_PROTO_ANY,
+    XfrmAddress, XfrmAddressFamily, XfrmAlg, XfrmAlgAead, XfrmAlgAuth,
+    XfrmAlgName, XfrmAttribute, XfrmEncapTmpl, XfrmEncapType, XfrmId,
+    XfrmMessage, XfrmMessageType, XfrmMode, XfrmMulticastGroup,
+    XfrmOffloadFlags, XfrmPolicyAction, XfrmPolicyDirection, XfrmPolicyFlags,
+    XfrmPolicyShare, XfrmPolicyType, XfrmSaDirection, XfrmSaExtraFlags,
+    XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi, XfrmSelector,
+    XfrmStateFlags, XfrmStateFlushMessage, XfrmUserMapping, XfrmUserOffloadDev,
+    XfrmUserPolicyDefault, XfrmUserPolicyDefaultAction, XfrmUserPolicyId,
+    XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserSaInfo, XfrmUserTemplate,
+    IPSEC_PROTO_ANY,
 };
 
-pub(crate) const AF_INET: u16 = libc::AF_INET as u16;
-pub(crate) const AF_INET6: u16 = libc::AF_INET6 as u16;
+pub(crate) const AF_INET: XfrmAddressFamily = XfrmAddressFamily::Inet;
+pub(crate) const AF_INET6: XfrmAddressFamily = XfrmAddressFamily::Inet6;
 
 #[test]
 fn test_public_xfrm_protocol_types() {
@@ -37,6 +38,47 @@ fn test_public_xfrm_protocol_types() {
         XfrmMessageType::Other(0xffff)
     );
     assert_eq!(u16::from(XfrmMessageType::Other(0xffff)), 0xffff);
+}
+
+#[test]
+fn test_address_family_conversions() {
+    assert_eq!(
+        XfrmAddressFamily::from(libc::AF_UNSPEC as u16),
+        XfrmAddressFamily::Unspec
+    );
+    assert_eq!(
+        XfrmAddressFamily::from(libc::AF_INET as u16),
+        XfrmAddressFamily::Inet
+    );
+    assert_eq!(
+        XfrmAddressFamily::from(libc::AF_INET6 as u16),
+        XfrmAddressFamily::Inet6
+    );
+    assert_eq!(
+        XfrmAddressFamily::from(0xffff),
+        XfrmAddressFamily::Other(0xffff)
+    );
+    assert_eq!(u16::from(XfrmAddressFamily::Unspec), libc::AF_UNSPEC as u16);
+    assert_eq!(u16::from(XfrmAddressFamily::Inet), libc::AF_INET as u16);
+    assert_eq!(u16::from(XfrmAddressFamily::Inet6), libc::AF_INET6 as u16);
+    assert_eq!(u16::from(XfrmAddressFamily::Other(0xffff)), 0xffff);
+    assert_eq!(
+        XfrmAddressFamily::from(IpAddr::V4(Ipv4Addr::LOCALHOST)),
+        XfrmAddressFamily::Inet
+    );
+    assert_eq!(
+        XfrmAddressFamily::from(IpAddr::V6(Ipv6Addr::LOCALHOST)),
+        XfrmAddressFamily::Inet6
+    );
+
+    let mut selector = XfrmSelector::default();
+    selector.family = XfrmAddressFamily::Other(0xfffe);
+    let mut raw = Vec::new();
+    selector.emit(&mut raw).unwrap();
+    assert_eq!(
+        XfrmSelector::parse(&raw).unwrap().family,
+        XfrmAddressFamily::Other(0xfffe)
+    );
 }
 
 #[test]

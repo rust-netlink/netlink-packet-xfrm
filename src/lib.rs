@@ -38,6 +38,7 @@
 //! using this crate directly.
 
 mod address;
+mod address_family;
 mod async_event_id;
 mod buffer;
 mod get_dump;
@@ -73,6 +74,7 @@ pub use netlink_packet_core::DefaultMessage;
 
 pub use self::{
     address::XfrmAddress,
+    address_family::XfrmAddressFamily,
     async_event_id::{XfrmAsyncEventFlags, XfrmAsyncEventId},
     get_dump::XfrmGetDumpMessage,
     id::XfrmId,

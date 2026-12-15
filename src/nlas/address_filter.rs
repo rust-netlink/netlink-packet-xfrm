@@ -7,10 +7,8 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{AddressBuffer, XfrmAddress, XFRM_ADDRESS_LEN};
+use crate::{AddressBuffer, XfrmAddress, XfrmAddressFamily, XFRM_ADDRESS_LEN};
 
-const AF_INET: u16 = libc::AF_INET as u16;
-const AF_INET6: u16 = libc::AF_INET6 as u16;
 /// Source and destination address filter used by dump requests.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
@@ -19,8 +17,8 @@ pub struct XfrmAddressFilter {
     pub saddr: XfrmAddress,
     /// Destination address.
     pub daddr: XfrmAddress,
-    /// Address family (`AF_INET` or `AF_INET6`).
-    pub family: u16,
+    /// Address family.
+    pub family: XfrmAddressFamily,
     /// Source prefix length.
     pub splen: u8,
     /// Destination prefix length.
@@ -64,7 +62,7 @@ impl XfrmAddressFilter {
         Ok(Self {
             saddr,
             daddr,
-            family: raw.family,
+            family: XfrmAddressFamily::from(raw.family),
             splen: raw.splen,
             dplen: raw.dplen,
         })
@@ -80,7 +78,7 @@ impl From<&XfrmAddressFilter> for AddressFilterBuffer {
         Self {
             saddr,
             daddr,
-            family: value.family,
+            family: value.family.into(),
             splen: value.splen,
             dplen: value.dplen,
         }
@@ -97,11 +95,7 @@ impl Emitable for XfrmAddressFilter {
 
 impl XfrmAddressFilter {
     fn family(&mut self, addr: IpAddr) {
-        if addr.is_ipv4() {
-            self.family = AF_INET;
-        } else if addr.is_ipv6() {
-            self.family = AF_INET6;
-        }
+        self.family = addr.into();
     }
 
     /// Set the source prefix.

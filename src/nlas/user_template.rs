@@ -8,20 +8,18 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    AddressBuffer, IdBuffer, IpProtocol, XfrmAddress, XfrmId, XfrmMode,
-    XfrmPolicyShare, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
+    AddressBuffer, IdBuffer, IpProtocol, XfrmAddress, XfrmAddressFamily,
+    XfrmId, XfrmMode, XfrmPolicyShare, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
 };
 
-const AF_INET: u16 = libc::AF_INET as u16;
-const AF_INET6: u16 = libc::AF_INET6 as u16;
 /// An `XFRMA_TMPL` policy template.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmUserTemplate {
     /// Template state identifier.
     pub id: XfrmId,
-    /// Address family (`AF_INET` or `AF_INET6`).
-    pub family: u16,
+    /// Address family.
+    pub family: XfrmAddressFamily,
     /// Template source address.
     pub saddr: XfrmAddress,
     /// Replay request ID.
@@ -73,7 +71,7 @@ impl Default for XfrmUserTemplate {
     fn default() -> Self {
         XfrmUserTemplate {
             id: XfrmId::default(),
-            family: 0,
+            family: XfrmAddressFamily::Unspec,
             saddr: XfrmAddress::default(),
             reqid: 0,
             mode: XfrmMode::Transport,
@@ -102,7 +100,7 @@ impl XfrmUserTemplate {
             .context("failed to parse XfrmAddress in XfrmUserTemplate")?;
         Ok(Self {
             id,
-            family: raw.family,
+            family: XfrmAddressFamily::from(raw.family),
             saddr,
             reqid: raw.reqid,
             mode: XfrmMode::from(raw.mode),
@@ -125,7 +123,7 @@ impl TryFrom<&XfrmUserTemplate> for UserTemplateBuffer {
         saddr.copy_from_slice(AddressBuffer::from(&value.saddr).as_bytes());
         Ok(Self {
             id,
-            family: value.family,
+            family: value.family.into(),
             padding1: [0; 2],
             saddr,
             reqid: value.reqid,
@@ -150,15 +148,12 @@ impl Emitable for XfrmUserTemplate {
 
 impl XfrmUserTemplate {
     fn family(&mut self, addr: IpAddr) {
-        if addr.is_ipv4() {
-            self.family = AF_INET;
-        } else if addr.is_ipv6() {
-            self.family = AF_INET6;
-        }
+        self.family = addr.into();
     }
 
     /// Sets the source address. Automatically sets the
-    /// family to AF_INET or AF_INET6 depending on the type of
+    /// family to `XfrmAddressFamily::Inet` or `XfrmAddressFamily::Inet6`
+    /// depending on the type of
     /// the address. The source and destination addresses
     /// should be the same type.
     pub fn source(&mut self, addr: IpAddr) {
@@ -167,7 +162,8 @@ impl XfrmUserTemplate {
     }
 
     /// Sets the destination address. Automatically sets the
-    /// family to AF_INET or AF_INET6 depending on the type of
+    /// family to `XfrmAddressFamily::Inet` or `XfrmAddressFamily::Inet6`
+    /// depending on the type of
     /// the address. The source and destination addresses
     /// should be the same type.
     pub fn destination(&mut self, addr: IpAddr) {

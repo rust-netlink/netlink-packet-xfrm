@@ -11,14 +11,11 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
     AddressBuffer, IdBuffer, IpProtocol, LifetimeBuffer, LifetimeConfigBuffer,
-    SelectorBuffer, StatsBuffer, XfrmAddress, XfrmId, XfrmLifetime,
-    XfrmLifetimeConfig, XfrmSelector, XfrmStats, XFRM_ADDRESS_LEN, XFRM_ID_LEN,
-    XFRM_LIFETIME_CONFIG_LEN, XFRM_LIFETIME_LEN, XFRM_SELECTOR_LEN,
-    XFRM_STATS_LEN,
+    SelectorBuffer, StatsBuffer, XfrmAddress, XfrmAddressFamily, XfrmId,
+    XfrmLifetime, XfrmLifetimeConfig, XfrmSelector, XfrmStats,
+    XFRM_ADDRESS_LEN, XFRM_ID_LEN, XFRM_LIFETIME_CONFIG_LEN, XFRM_LIFETIME_LEN,
+    XFRM_SELECTOR_LEN, XFRM_STATS_LEN,
 };
-
-const AF_INET: u16 = libc::AF_INET as u16;
-const AF_INET6: u16 = libc::AF_INET6 as u16;
 
 const XFRM_MODE_TRANSPORT: u8 = 0;
 const XFRM_MODE_TUNNEL: u8 = 1;
@@ -171,8 +168,8 @@ pub struct XfrmUserSaInfo {
     pub seq: u32,
     /// Replay request ID.
     pub reqid: u32,
-    /// Address family (`AF_INET` or `AF_INET6`).
-    pub family: u16,
+    /// Address family.
+    pub family: XfrmAddressFamily,
     /// XFRM mode.
     pub mode: XfrmMode,
     /// Replay window size.
@@ -241,7 +238,7 @@ impl XfrmUserSaInfo {
             stats,
             seq: raw.seq,
             reqid: raw.reqid,
-            family: raw.family,
+            family: XfrmAddressFamily::from(raw.family),
             mode: XfrmMode::from(raw.mode),
             replay_window: raw.replay_window,
             flags: XfrmStateFlags::from_bits_retain(raw.flags),
@@ -280,7 +277,7 @@ impl TryFrom<&XfrmUserSaInfo> for UserSaInfoBuffer {
             stats,
             seq: value.seq,
             reqid: value.reqid,
-            family: value.family,
+            family: value.family.into(),
             mode: value.mode.into(),
             replay_window: value.replay_window,
             flags: value.flags.bits(),
@@ -387,11 +384,7 @@ impl XfrmUserSaInfo {
     }
 
     fn family(&mut self, addr: IpAddr) {
-        if addr.is_ipv4() {
-            self.family = AF_INET;
-        } else if addr.is_ipv6() {
-            self.family = AF_INET6;
-        }
+        self.family = addr.into();
     }
     /// Set the source address and update the address family.
     pub fn source(&mut self, addr: IpAddr) {
