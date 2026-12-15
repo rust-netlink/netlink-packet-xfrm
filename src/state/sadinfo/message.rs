@@ -10,7 +10,7 @@ use netlink_packet_core::{
 use crate::{
     nlas::VecXfrmAttribute,
     split_fixed_with_padding,
-    state::sadinfo::{nlas::VecSadInfoAttrs, XfrmSadInfoAttrs},
+    state::sadinfo::{nlas::VecXfrmSadInfoAttribute, XfrmSadInfoAttribute},
     XfrmAttribute,
 };
 /// An `XFRM_MSG_NEWSADINFO` request.
@@ -20,7 +20,7 @@ pub struct XfrmNewSadInfoMessage {
     /// SAD info flags.
     pub flags: u32,
     /// SAD info attributes.
-    pub nlas: Vec<XfrmSadInfoAttrs>,
+    pub nlas: Vec<XfrmSadInfoAttribute>,
 }
 
 impl Emitable for XfrmNewSadInfoMessage {
@@ -39,7 +39,7 @@ impl Parseable<[u8]> for XfrmNewSadInfoMessage {
             .context("failed to parse state new SAD info message flags")?;
         Ok(Self {
             flags,
-            nlas: VecSadInfoAttrs::parse(tail)
+            nlas: VecXfrmSadInfoAttribute::parse(tail)
                 .context("failed to parse state new SAD info message NLAs")?
                 .0,
         })

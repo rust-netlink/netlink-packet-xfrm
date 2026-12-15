@@ -79,6 +79,9 @@
  - Rename `XfrmAttribute::LifetimeBytes` to
    `XfrmAttribute::LifetimeValue` now that the variant carries all
    current lifetime counters.
+ - Rename `XfrmSpdInfoAttrs` and `XfrmSadInfoAttrs` to
+   `XfrmSpdInfoAttribute` and `XfrmSadInfoAttribute` to match
+   `XfrmAttribute`.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its

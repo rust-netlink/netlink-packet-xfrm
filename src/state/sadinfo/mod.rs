@@ -5,5 +5,5 @@ mod nlas;
 
 pub use self::{
     message::{XfrmGetSadInfoMessage, XfrmNewSadInfoMessage},
-    nlas::{XfrmSadHInfo, XfrmSadInfoAttrs},
+    nlas::{XfrmSadHInfo, XfrmSadInfoAttribute},
 };

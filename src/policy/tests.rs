@@ -588,20 +588,20 @@ fn test_xfrm_policy_new_spd_info() {
         XfrmMessage::NewSpdInfo(XfrmNewSpdInfoMessage {
             flags: 0xffff_ffff,
             nlas: vec![
-                XfrmSpdInfoAttrs::SpdInfo(XfrmSpdInfo {
+                XfrmSpdInfoAttribute::SpdInfo(XfrmSpdInfo {
                     incnt: 0,
                     outcnt: 1,
                     ..Default::default()
                 }),
-                XfrmSpdInfoAttrs::SpdHInfo(XfrmSpdHInfo {
+                XfrmSpdInfoAttribute::SpdHInfo(XfrmSpdHInfo {
                     spdhcnt: 7,
                     spdhmcnt: 1_048_576,
                 }),
-                XfrmSpdInfoAttrs::SpdIpv4HThresh(XfrmSpdHThresh {
+                XfrmSpdInfoAttribute::SpdIpv4HThresh(XfrmSpdHThresh {
                     lbits: 32,
                     rbits: 32,
                 }),
-                XfrmSpdInfoAttrs::SpdIpv6HThresh(XfrmSpdHThresh {
+                XfrmSpdInfoAttribute::SpdIpv6HThresh(XfrmSpdHThresh {
                     lbits: 128,
                     rbits: 128,
                 }),

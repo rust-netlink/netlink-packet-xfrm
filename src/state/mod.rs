@@ -15,7 +15,7 @@ pub use self::{
     modify::XfrmStateModifyMessage,
     sadinfo::{
         XfrmGetSadInfoMessage, XfrmNewSadInfoMessage, XfrmSadHInfo,
-        XfrmSadInfoAttrs,
+        XfrmSadInfoAttribute,
     },
 };
 

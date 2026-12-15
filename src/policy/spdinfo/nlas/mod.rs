@@ -13,13 +13,13 @@ const XFRMA_SPD_HINFO: u16 = 2;
 const XFRMA_SPD_IPV4_HTHRESH: u16 = 3;
 const XFRMA_SPD_IPV6_HTHRESH: u16 = 4;
 
-pub(crate) struct VecSpdInfoAttrs(pub(crate) Vec<XfrmSpdInfoAttrs>);
+pub(crate) struct VecXfrmSpdInfoAttribute(pub(crate) Vec<XfrmSpdInfoAttribute>);
 
-impl Parseable<[u8]> for VecSpdInfoAttrs {
+impl Parseable<[u8]> for VecXfrmSpdInfoAttribute {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let mut nlas = vec![];
         for nla_buf in NlasIterator::new(buf)? {
-            nlas.push(XfrmSpdInfoAttrs::parse(&nla_buf)?);
+            nlas.push(XfrmSpdInfoAttribute::parse(&nla_buf)?);
         }
         Ok(Self(nlas))
     }
@@ -28,7 +28,7 @@ impl Parseable<[u8]> for VecSpdInfoAttrs {
 /// An SPD info attribute.
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
-pub enum XfrmSpdInfoAttrs {
+pub enum XfrmSpdInfoAttribute {
     /// `XFRMA_SPD_INFO`.
     SpdInfo(spd_info::XfrmSpdInfo),
     /// `XFRMA_SPD_HINFO`.
@@ -41,10 +41,10 @@ pub enum XfrmSpdInfoAttrs {
     Other(DefaultNla),
 }
 
-impl Nla for XfrmSpdInfoAttrs {
+impl Nla for XfrmSpdInfoAttribute {
     #[rustfmt::skip]
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
-        use self::XfrmSpdInfoAttrs::*;
+        use self::XfrmSpdInfoAttribute::*;
         match *self {
             SpdInfo(ref v) => v.emit_nested(out)?,
             SpdHInfo(ref v) => v.emit_nested(out)?,
@@ -57,7 +57,7 @@ impl Nla for XfrmSpdInfoAttrs {
     }
 
     fn kind(&self) -> u16 {
-        use self::XfrmSpdInfoAttrs::*;
+        use self::XfrmSpdInfoAttribute::*;
         match *self {
             SpdInfo(_) => XFRMA_SPD_INFO,
             SpdHInfo(_) => XFRMA_SPD_HINFO,
@@ -68,9 +68,9 @@ impl Nla for XfrmSpdInfoAttrs {
     }
 }
 
-impl<'a> Parseable<NlaBuffer<'a>> for XfrmSpdInfoAttrs {
+impl<'a> Parseable<NlaBuffer<'a>> for XfrmSpdInfoAttribute {
     fn parse(buf: &NlaBuffer<'a>) -> Result<Self, DecodeError> {
-        use self::XfrmSpdInfoAttrs::*;
+        use self::XfrmSpdInfoAttribute::*;
         let payload = buf.value();
         Ok(match buf.kind_bare() {
             XFRMA_SPD_INFO => SpdInfo(
