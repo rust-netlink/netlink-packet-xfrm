@@ -49,8 +49,7 @@ pub struct XfrmUserMigrateState {
     pub flags: XfrmMigrateStateFlags,
     /// Address family of the new addresses.
     pub new_family: u16,
-    /// Reserved field.
-    pub reserved: u16,
+    reserved: u16,
 }
 
 #[derive(

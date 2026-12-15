@@ -88,9 +88,10 @@ fn test_xfrm_policy_flush_with_policy_type() {
     ];
 
     let flush_payload = XfrmPolicyFlushMessage {
-        nlas: vec![XfrmAttribute::PolicyType(XfrmUserPolicyType {
-            ptype: XfrmPolicyType::Sub,
-            ..Default::default()
+        nlas: vec![XfrmAttribute::PolicyType({
+            let mut policy_type = XfrmUserPolicyType::default();
+            policy_type.ptype = XfrmPolicyType::Sub;
+            policy_type
         })],
     };
     let mut nl_hdr = NetlinkHeader::default();
@@ -151,11 +152,8 @@ fn test_xfrm_policy_add_ipv4() {
         0x08, 0x00, 0x1f, 0x00, 0x05, 0x00, 0x00, 0x00,
     ];
 
-    let upt = XfrmUserPolicyType {
-        ptype: XfrmPolicyType::Sub,
-        reserved1: 0,
-        reserved2: 0,
-    };
+    let mut upt = XfrmUserPolicyType::default();
+    upt.ptype = XfrmPolicyType::Sub;
 
     let ut = XfrmUserTemplate {
         id: XfrmId {
@@ -333,11 +331,8 @@ fn test_xfrm_policy_add_ipv6() {
         0x08, 0x00, 0x1f, 0x00, 0x05, 0x00, 0x00, 0x00,
     ];
 
-    let upt = XfrmUserPolicyType {
-        ptype: XfrmPolicyType::Sub,
-        reserved1: 0,
-        reserved2: 0,
-    };
+    let mut upt = XfrmUserPolicyType::default();
+    upt.ptype = XfrmPolicyType::Sub;
 
     let ut = XfrmUserTemplate {
         id: XfrmId {
