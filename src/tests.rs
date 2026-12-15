@@ -337,7 +337,8 @@ fn test_security_context_length_is_validated() {
 #[test]
 fn test_security_context_builder_keeps_nul_terminator() {
     let mut ctx = XfrmSecurityCtx::default();
-    assert!(ctx.context(&[b'x'; 256]).is_err());
+    let err = ctx.context(&[b'x'; 256]).unwrap_err();
+    assert_eq!(err.kind(), DecodeErrorKind::InvalidLength);
     assert!(ctx.ctx_str.is_empty());
 
     ctx.context(&[b'y'; 255]).unwrap();

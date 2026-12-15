@@ -3,8 +3,8 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
-    EncodeErrorKind,
+    append_bytes, DecodeError, DecodeErrorKind, EmitWriter, Emitable,
+    EncodeError, EncodeErrorKind,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -200,14 +200,14 @@ impl XfrmSecurityCtx {
     /// The context is stored with a NUL terminator. An existing trailing NUL
     /// is not duplicated, and the total context length including the
     /// terminator is limited to 256 bytes.
-    pub fn context(&mut self, secctx: &[u8]) -> Result<(), EncodeError> {
+    pub fn context(&mut self, secctx: &[u8]) -> Result<(), DecodeError> {
         // The kernel limits the security context string to the page size,
         // which is commonly 4096. iproute2 uses a 256-byte buffer including
         // the NUL terminator, so keep the more restrictive bound.
         let secctx = secctx.strip_suffix(&[0]).unwrap_or(secctx);
         if secctx.len() > XFRM_SEC_CTX_MAX_STR_LEN - 1 {
-            return Err(EncodeError::new(
-                EncodeErrorKind::TooLarge,
+            return Err(DecodeError::new(
+                DecodeErrorKind::InvalidLength,
                 format!(
                     "security context is {} bytes, maximum is {} bytes",
                     secctx.len(),
