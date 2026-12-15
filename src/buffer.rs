@@ -7,7 +7,7 @@
 // headers. Keep this logic here until another protocol crate needs the same
 // behavior; move the generic `NLMSG_ALIGN` handling to
 // `netlink-packet-core` only when there is a second consumer.
-use netlink_packet_core::{DecodeError, EmitWriter};
+use netlink_packet_core::{DecodeError, EmitWriter, EncodeError};
 
 const NLMSG_ALIGNTO: usize = 4;
 
@@ -58,6 +58,6 @@ pub(crate) fn split_fixed_with_padding(
 pub(crate) fn append_nlmsg_padding(
     out: &mut EmitWriter<'_>,
     header_len: usize,
-) {
-    out.append_zeroed(nlmsg_padding(header_len));
+) -> Result<(), EncodeError> {
+    out.append_zeroed(nlmsg_padding(header_len))
 }
