@@ -20,7 +20,7 @@ pub struct XfrmNewSadInfoMessage {
     /// SAD info flags.
     pub flags: u32,
     /// SAD info attributes.
-    pub nlas: Vec<XfrmSadInfoAttribute>,
+    pub attributes: Vec<XfrmSadInfoAttribute>,
 }
 
 impl XfrmNewSadInfoMessage {
@@ -28,7 +28,7 @@ impl XfrmNewSadInfoMessage {
     pub fn new(flags: u32) -> Self {
         Self {
             flags,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -36,7 +36,7 @@ impl XfrmNewSadInfoMessage {
 impl Emitable for XfrmNewSadInfoMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -49,7 +49,7 @@ impl Parseable<[u8]> for XfrmNewSadInfoMessage {
             .context("failed to parse state new SAD info message flags")?;
         Ok(Self {
             flags,
-            nlas: VecXfrmSadInfoAttribute::parse(tail)
+            attributes: VecXfrmSadInfoAttribute::parse(tail)
                 .context("failed to parse state new SAD info message NLAs")?
                 .0,
         })
@@ -63,7 +63,7 @@ pub struct XfrmGetSadInfoMessage {
     /// SAD info flags.
     pub flags: u32,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmGetSadInfoMessage {
@@ -71,7 +71,7 @@ impl XfrmGetSadInfoMessage {
     pub fn new(flags: u32) -> Self {
         Self {
             flags,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -79,7 +79,7 @@ impl XfrmGetSadInfoMessage {
 impl Emitable for XfrmGetSadInfoMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -91,7 +91,7 @@ impl Parseable<[u8]> for XfrmGetSadInfoMessage {
         Ok(Self {
             flags: parse_u32(header)
                 .context("failed to parse state get SAD info message flags")?,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse state get SAD info message NLAs")?
                 .0,
         })

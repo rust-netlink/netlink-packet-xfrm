@@ -28,7 +28,7 @@ fn test_xfrm_state_dump_request() {
     let expected = NetlinkMessage::new(
         header,
         XfrmMessage::GetDumpSa(XfrmGetDumpMessage {
-            nlas: vec![XfrmAttribute::AddressFilter(
+            attributes: vec![XfrmAttribute::AddressFilter(
                 XfrmAddressFilter::default(),
             )],
         })
@@ -262,9 +262,9 @@ fn test_xfrm_state_add_sa_dir_and_pcpu() {
     match &expected.payload {
         NetlinkPayload::InnerMessage(XfrmMessage::NewSa(msg)) => {
             assert!(msg
-                .nlas
+                .attributes
                 .contains(&XfrmAttribute::SaDir(XfrmSaDirection::Inbound)));
-            assert!(msg.nlas.contains(&XfrmAttribute::SaPcpu(1)));
+            assert!(msg.attributes.contains(&XfrmAttribute::SaPcpu(1)));
         }
         _ => panic!("expected NEWSA"),
     }
@@ -334,25 +334,25 @@ fn test_xfrm_state_add_all_supported_attrs() {
     let expected = NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap();
     match &expected.payload {
         NetlinkPayload::InnerMessage(XfrmMessage::NewSa(msg)) => {
-            assert_eq!(msg.nlas.len(), 10);
-            assert!(msg.nlas.iter().any(|nla| matches!(
+            assert_eq!(msg.attributes.len(), 10);
+            assert!(msg.attributes.iter().any(|nla| matches!(
                 nla,
                 XfrmAttribute::AuthenticationAlgTrunc(alg)
                     if alg.alg_key_len() == 256 && alg.alg_trunc_len == 128
             )));
-            assert!(msg.nlas.iter().any(|nla| matches!(
+            assert!(msg.attributes.iter().any(|nla| matches!(
                 nla,
                 XfrmAttribute::EncryptionAlg(alg) if alg.alg_key_len() == 128
             )));
-            assert!(msg.nlas.contains(&XfrmAttribute::EncapsulationTemplate(
-                XfrmEncapTmpl {
+            assert!(msg.attributes.contains(
+                &XfrmAttribute::EncapsulationTemplate(XfrmEncapTmpl {
                     encap_type: XfrmEncapType::UdpEspInUdp,
                     encap_sport: 4500,
                     encap_dport: 4500,
                     encap_oa: XfrmAddress::default(),
-                }
-            )));
-            assert!(msg.nlas.iter().any(|nla| matches!(
+                })
+            ));
+            assert!(msg.attributes.iter().any(|nla| matches!(
                 nla,
                 XfrmAttribute::ReplayStateEsn(XfrmReplayEsn {
                     bmp_len: 1,
@@ -360,19 +360,19 @@ fn test_xfrm_state_add_all_supported_attrs() {
                     ..
                 })
             )));
-            assert!(msg.nlas.contains(&XfrmAttribute::SaExtraFlags(
+            assert!(msg.attributes.contains(&XfrmAttribute::SaExtraFlags(
                 XfrmSaExtraFlags::DontEncapDscp
             )));
-            assert!(msg.nlas.contains(&XfrmAttribute::Mark(XfrmMark {
+            assert!(msg.attributes.contains(&XfrmAttribute::Mark(XfrmMark {
                 value: 8,
                 mask: 0xffff,
             })));
-            assert!(msg.nlas.contains(&XfrmAttribute::IfId(0x1f)));
-            assert!(msg.nlas.contains(&XfrmAttribute::TfcPadding(1400)));
-            assert!(msg.nlas.contains(&XfrmAttribute::MarkVal(5)));
-            assert!(msg.nlas.contains(&XfrmAttribute::MarkMask(0xff)));
+            assert!(msg.attributes.contains(&XfrmAttribute::IfId(0x1f)));
+            assert!(msg.attributes.contains(&XfrmAttribute::TfcPadding(1400)));
+            assert!(msg.attributes.contains(&XfrmAttribute::MarkVal(5)));
+            assert!(msg.attributes.contains(&XfrmAttribute::MarkMask(0xff)));
             assert!(!msg
-                .nlas
+                .attributes
                 .iter()
                 .any(|nla| matches!(nla, XfrmAttribute::Other(_))));
         }
@@ -442,13 +442,17 @@ fn test_xfrm_state_iptfs_output_attributes() {
     assert_eq!(msg.user_sa_info.family, AF_INET);
     assert_eq!(msg.user_sa_info.id.protocol, XfrmStateProtocol::Esp);
     assert_eq!(msg.user_sa_info.id.spi, 0x201);
-    assert!(msg.nlas.iter().any(
+    assert!(msg.attributes.iter().any(
         |nla| matches!(nla, XfrmAttribute::SaDir(dir) if *dir == XfrmSaDirection::Outbound)
     ));
-    assert!(msg.nlas.contains(&XfrmAttribute::IptfsDontFrag));
-    assert!(msg.nlas.contains(&XfrmAttribute::IptfsInitDelay(1000)));
-    assert!(msg.nlas.contains(&XfrmAttribute::IptfsMaxQsize(1_000_000)));
-    assert!(msg.nlas.contains(&XfrmAttribute::IptfsPktSize(1400)));
+    assert!(msg.attributes.contains(&XfrmAttribute::IptfsDontFrag));
+    assert!(msg
+        .attributes
+        .contains(&XfrmAttribute::IptfsInitDelay(1000)));
+    assert!(msg
+        .attributes
+        .contains(&XfrmAttribute::IptfsMaxQsize(1_000_000)));
+    assert!(msg.attributes.contains(&XfrmAttribute::IptfsPktSize(1400)));
 
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
@@ -509,11 +513,15 @@ fn test_xfrm_state_iptfs_input_attributes() {
     assert_eq!(msg.user_sa_info.family, AF_INET);
     assert_eq!(msg.user_sa_info.id.protocol, XfrmStateProtocol::Esp);
     assert_eq!(msg.user_sa_info.id.spi, 0x200);
-    assert!(msg.nlas.iter().any(
+    assert!(msg.attributes.iter().any(
         |nla| matches!(nla, XfrmAttribute::SaDir(dir) if *dir == XfrmSaDirection::Inbound)
     ));
-    assert!(msg.nlas.contains(&XfrmAttribute::IptfsDropTime(100_000)));
-    assert!(msg.nlas.contains(&XfrmAttribute::IptfsReorderWindow(64)));
+    assert!(msg
+        .attributes
+        .contains(&XfrmAttribute::IptfsDropTime(100_000)));
+    assert!(msg
+        .attributes
+        .contains(&XfrmAttribute::IptfsReorderWindow(64)));
 
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
@@ -634,7 +642,7 @@ fn test_xfrm_state_new_sad_info() {
         header,
         XfrmMessage::NewSadInfo(XfrmNewSadInfoMessage {
             flags: 0xffff_ffff,
-            nlas: vec![
+            attributes: vec![
                 XfrmSadInfoAttribute::SadCount(1),
                 XfrmSadInfoAttribute::SadHInfo(XfrmSadHInfo {
                     sadhcnt: 8,
@@ -808,7 +816,7 @@ fn test_xfrm_migrate_state() {
             | XfrmMigrateStateFlags::UpdateH2hSelector
     );
     assert_eq!(msg.user_migrate_state.new_family, AF_INET);
-    assert!(msg.nlas.contains(&XfrmAttribute::Mark(XfrmMark {
+    assert!(msg.attributes.contains(&XfrmAttribute::Mark(XfrmMark {
         value: 0x55667788,
         mask: 0x99aabbcc,
     })));

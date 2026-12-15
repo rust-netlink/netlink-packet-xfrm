@@ -5,6 +5,8 @@
    now `XfrmAddress`, `UserSaInfo` is now `XfrmUserSaInfo`, and
    `PolicyModifyMessage` is now `XfrmPolicyModifyMessage`. Public
    constants, enum variants and fields keep their existing names.
+ - Rename all public message `nlas` fields to `attributes`, matching
+   `XfrmAttribute` and the other netlink packet crates.
  - The `state`, `policy` and `monitor` modules are no longer public. All
    public message types are re-exported from the crate root. The policy and
    state variants of `DelGetMessage`, `FlushMessage` and `ModifyMessage` are
@@ -24,12 +26,12 @@
    `message_type()` and `payload()`.
  - `XfrmAttribute::Pad()` now carries the raw attribute payload so non-empty PAD
    attributes round-trip.
- - `XfrmDefaultMessage` now exposes parsed attributes through `nlas` and
+ - `XfrmDefaultMessage` now exposes parsed attributes through `attributes` and
    has a `new()` constructor. The NLMSG alignment padding after the
    three-byte default policy structure is no longer stored as message data.
  - `ExpireMessage`, `GetAsyncEventMessage`, `StateFlushMessage`,
    `GetSadInfoMessage` and `GetSpdInfoMessage` now expose parsed attribute
-   lists through `nlas` instead of raw trailing bytes. Use the new `new()`
+   lists through `attributes` instead of raw trailing bytes. Use the new `new()`
    constructors when building these messages.
  - `MappingMessage` no longer accepts trailing bytes; the kernel
    does not define attributes for this message.

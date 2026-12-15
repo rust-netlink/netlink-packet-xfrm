@@ -17,7 +17,7 @@ pub struct XfrmAllocSpiMessage {
     /// SPI allocation parameters.
     pub spi_info: XfrmUserSpiInfo,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmAllocSpiMessage {
@@ -25,7 +25,7 @@ impl XfrmAllocSpiMessage {
     pub fn new(spi_info: XfrmUserSpiInfo) -> Self {
         Self {
             spi_info,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -33,7 +33,7 @@ impl XfrmAllocSpiMessage {
 impl Emitable for XfrmAllocSpiMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.spi_info.emit_nested(out)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -46,7 +46,7 @@ impl Parseable<[u8]> for XfrmAllocSpiMessage {
             .context("failed to parse state allocspi message spi info")?;
         Ok(Self {
             spi_info,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse state allocspi message NLAs")?
                 .0,
         })

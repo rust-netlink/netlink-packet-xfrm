@@ -18,7 +18,7 @@ pub struct XfrmMigrateStateMessage {
     /// Migration parameters.
     pub user_migrate_state: XfrmUserMigrateState,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmMigrateStateMessage {
@@ -26,7 +26,7 @@ impl XfrmMigrateStateMessage {
     pub fn new(user_migrate_state: XfrmUserMigrateState) -> Self {
         Self {
             user_migrate_state,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -34,7 +34,7 @@ impl XfrmMigrateStateMessage {
 impl Emitable for XfrmMigrateStateMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.user_migrate_state.emit_nested(out)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -47,7 +47,7 @@ impl Parseable<[u8]> for XfrmMigrateStateMessage {
             .context("failed to parse migrate state message payload")?;
         Ok(Self {
             user_migrate_state,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse migrate state message NLAs")?
                 .0,
         })

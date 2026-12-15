@@ -17,7 +17,7 @@ pub struct XfrmExpireMessage {
     /// Details of the expired state.
     pub expire: XfrmUserExpire,
     /// Additional attributes such as `XFRMA_MARK` and `XFRMA_IF_ID`.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmExpireMessage {
@@ -25,7 +25,7 @@ impl XfrmExpireMessage {
     pub fn new(expire: XfrmUserExpire) -> Self {
         Self {
             expire,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -33,7 +33,7 @@ impl XfrmExpireMessage {
 impl Emitable for XfrmExpireMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.expire.emit_nested(out)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -46,7 +46,7 @@ impl Parseable<[u8]> for XfrmExpireMessage {
             .context("failed to parse monitor expire message info")?;
         Ok(Self {
             expire,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse monitor expire message NLAs")?
                 .0,
         })

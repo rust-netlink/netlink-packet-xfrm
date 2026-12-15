@@ -17,7 +17,7 @@ pub struct XfrmReportMessage {
     /// Details of the reported packet.
     pub report: XfrmUserReport,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmReportMessage {
@@ -25,7 +25,7 @@ impl XfrmReportMessage {
     pub fn new(report: XfrmUserReport) -> Self {
         Self {
             report,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -33,7 +33,7 @@ impl XfrmReportMessage {
 impl Emitable for XfrmReportMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.report.emit_nested(out)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -46,7 +46,7 @@ impl Parseable<[u8]> for XfrmReportMessage {
             .context("failed to parse monitor report message info")?;
         Ok(Self {
             report,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse monitor report message NLAs")?
                 .0,
         })

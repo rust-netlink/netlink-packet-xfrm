@@ -88,7 +88,7 @@ fn test_xfrm_policy_flush_with_policy_type() {
     ];
 
     let flush_payload = XfrmPolicyFlushMessage {
-        nlas: vec![XfrmAttribute::PolicyType({
+        attributes: vec![XfrmAttribute::PolicyType({
             let mut policy_type = XfrmUserPolicyType::default();
             policy_type.policy_type = XfrmPolicyType::Sub;
             policy_type
@@ -222,7 +222,7 @@ fn test_xfrm_policy_add_ipv4() {
             flags: XfrmPolicyFlags::LocalOk,
             share: XfrmPolicyShare::Any,
         },
-        nlas: vec![
+        attributes: vec![
             XfrmAttribute::PolicyType(upt),
             XfrmAttribute::Template(vec![ut]),
             XfrmAttribute::Mark(mark),
@@ -401,7 +401,7 @@ fn test_xfrm_policy_add_ipv6() {
             flags: XfrmPolicyFlags::LocalOk,
             share: XfrmPolicyShare::Any,
         },
-        nlas: vec![
+        attributes: vec![
             XfrmAttribute::PolicyType(upt),
             XfrmAttribute::Template(vec![ut]),
             XfrmAttribute::Mark(mark),
@@ -587,7 +587,7 @@ fn test_xfrm_policy_new_spd_info() {
         header,
         XfrmMessage::NewSpdInfo(XfrmNewSpdInfoMessage {
             flags: 0xffff_ffff,
-            nlas: vec![
+            attributes: vec![
                 XfrmSpdInfoAttribute::SpdInfo(XfrmSpdInfo {
                     incnt: 0,
                     outcnt: 1,
@@ -629,7 +629,7 @@ fn test_policy_default_message_constructor() {
     };
     let message = XfrmPolicyDefaultMessage::new(user_policy);
     assert_eq!(message.user_policy, user_policy);
-    assert!(message.nlas.is_empty());
+    assert!(message.attributes.is_empty());
 }
 
 #[test]
@@ -868,7 +868,7 @@ fn test_xfrm_policy_packet_offload_request() {
     assert_eq!(msg.user_policy_info.selector.prefixlen_d, 24);
     assert_eq!(msg.user_policy_info.direction, XfrmPolicyDirection::Out);
     assert_eq!(msg.user_policy_info.action, XfrmPolicyAction::Allow);
-    assert!(msg.nlas.iter().any(|nla| matches!(
+    assert!(msg.attributes.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::OffloadDevice(dev)
             if dev.ifindex == 1 && dev.flags == XfrmOffloadFlags::Packet
@@ -938,10 +938,10 @@ fn test_xfrm_policy_expire() {
     assert_eq!(msg.expire.policy.direction, XfrmPolicyDirection::Out);
     assert_eq!(msg.expire.policy.action, XfrmPolicyAction::Allow);
     assert_eq!(msg.expire.policy.lifetime_cfg.hard_add_expires_seconds, 2);
-    assert!(msg.nlas.iter().any(
+    assert!(msg.attributes.iter().any(
         |nla| matches!(nla, XfrmAttribute::Template(templates) if templates.len() == 1)
     ));
-    assert!(msg.nlas.iter().any(|nla| matches!(
+    assert!(msg.attributes.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::PolicyType(ptype)
             if ptype.policy_type == XfrmPolicyType::Main

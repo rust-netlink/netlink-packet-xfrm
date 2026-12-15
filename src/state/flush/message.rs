@@ -21,7 +21,7 @@ pub struct XfrmStateFlushMessage {
     /// [`XfrmStateFlushMessage::WILDCARD`] flushes every protocol.
     pub protocol: XfrmStateFilterProtocol,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl Default for XfrmStateFlushMessage {
@@ -30,7 +30,7 @@ impl Default for XfrmStateFlushMessage {
             // Preserve the historical wire default of zero, which flushes
             // every protocol.
             protocol: Self::WILDCARD,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -44,7 +44,7 @@ impl XfrmStateFlushMessage {
     pub fn new(protocol: XfrmStateFilterProtocol) -> Self {
         Self {
             protocol,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -54,7 +54,7 @@ impl Emitable for XfrmStateFlushMessage {
         let header_len = size_of::<u8>();
         out.push(self.protocol.into());
         append_nlmsg_padding(out, header_len)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -65,7 +65,7 @@ impl Parseable<[u8]> for XfrmStateFlushMessage {
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
         Ok(Self {
             protocol: XfrmStateFilterProtocol::from(header[0]),
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse state flush message NLAs")?
                 .0,
         })

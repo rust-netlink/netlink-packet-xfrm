@@ -179,7 +179,7 @@ fn test_xfrm_acquire() {
     assert_eq!(msg.acquire.selector.dport, 1025);
     assert_eq!(msg.acquire.policy.direction, XfrmPolicyDirection::Out);
     assert_eq!(msg.acquire.policy.action, XfrmPolicyAction::Allow);
-    assert!(msg.nlas.iter().any(
+    assert!(msg.attributes.iter().any(
         |nla| matches!(nla, XfrmAttribute::Template(templates) if templates.len() == 1)
     ));
 
@@ -332,7 +332,7 @@ fn test_xfrm_report() {
     assert_eq!(msg.report.selector.dport, 54321);
     assert_eq!(msg.report.selector.ifindex, 1);
     assert!(matches!(
-        msg.nlas.as_slice(),
+        msg.attributes.as_slice(),
         [XfrmAttribute::CareOfAddr(coaddr)]
             if coaddr.to_ipv6()
                 == Ipv6Addr::from_str("2001:db8:23::1").unwrap()
@@ -441,7 +441,7 @@ fn test_xfrm_migrate() {
         msg.user_policy_id.selector.daddr.to_ipv4(),
         Ipv4Addr::new(10, 23, 0, 2)
     );
-    assert!(msg.nlas.iter().any(|nla| matches!(
+    assert!(msg.attributes.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::Migrate(migrate)
             if migrate.old_saddr.to_ipv4() == Ipv4Addr::new(10, 23, 0, 1)
@@ -457,14 +457,14 @@ fn test_xfrm_migrate() {
                 && migrate.old_family == AF_INET
                 && migrate.new_family == AF_INET
     )));
-    assert!(msg.nlas.iter().any(|nla| matches!(
+    assert!(msg.attributes.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::KmAddress(km)
             if km.local.to_ipv4() == Ipv4Addr::new(10, 23, 0, 3)
                 && km.remote.to_ipv4() == Ipv4Addr::new(10, 23, 0, 4)
                 && km.family == AF_INET
     )));
-    assert!(msg.nlas.iter().any(|nla| matches!(
+    assert!(msg.attributes.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::PolicyType(ptype)
             if ptype.policy_type == XfrmPolicyType::Main

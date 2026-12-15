@@ -17,19 +17,19 @@ use crate::{nlas::VecXfrmAttribute, XfrmAttribute};
 #[non_exhaustive]
 pub struct XfrmGetDumpMessage {
     /// Attributes filtering the dump request.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmGetDumpMessage {
     /// Create a dump request from its filter attributes.
-    pub fn new(nlas: Vec<XfrmAttribute>) -> Self {
-        Self { nlas }
+    pub fn new(attributes: Vec<XfrmAttribute>) -> Self {
+        Self { attributes }
     }
 }
 
 impl Emitable for XfrmGetDumpMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -37,7 +37,7 @@ impl Emitable for XfrmGetDumpMessage {
 impl Parseable<[u8]> for XfrmGetDumpMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         Ok(Self {
-            nlas: VecXfrmAttribute::parse(buf)
+            attributes: VecXfrmAttribute::parse(buf)
                 .context("failed to parse XFRM dump request NLAs")?
                 .0,
         })

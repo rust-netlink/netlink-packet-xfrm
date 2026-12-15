@@ -17,7 +17,7 @@ pub struct XfrmPolicyModifyMessage {
     /// Security policy description.
     pub user_policy_info: XfrmUserPolicyInfo,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmPolicyModifyMessage {
@@ -25,7 +25,7 @@ impl XfrmPolicyModifyMessage {
     pub fn new(user_policy_info: XfrmUserPolicyInfo) -> Self {
         Self {
             user_policy_info,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -33,7 +33,7 @@ impl XfrmPolicyModifyMessage {
 impl Emitable for XfrmPolicyModifyMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.user_policy_info.emit_nested(out)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -47,7 +47,7 @@ impl Parseable<[u8]> for XfrmPolicyModifyMessage {
         )?;
         Ok(Self {
             user_policy_info,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse policy modify message NLAs")?
                 .0,
         })
