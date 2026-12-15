@@ -76,6 +76,9 @@
    `XfrmUserTemplate`, `XfrmUserKmAddress`, `XfrmAddressFilter` and
    `XfrmUserMigrateState`. Unknown values round-trip as
    `XfrmAddressFamily::Other(u16)`.
+ - Rename `XfrmAttribute::LifetimeBytes` to
+   `XfrmAttribute::LifetimeValue` now that the variant carries all
+   current lifetime counters.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its

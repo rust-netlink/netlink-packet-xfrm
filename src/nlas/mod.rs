@@ -161,8 +161,8 @@ pub enum XfrmAttribute {
     KmAddress(XfrmUserKmAddress),
     /// `XFRMA_LASTUSED`.
     LastUsed(u64),
-    /// `XFRMA_LTIME_VAL` byte lifetime value.
-    LifetimeBytes(XfrmLifetime),
+    /// `XFRMA_LTIME_VAL` current lifetime counters.
+    LifetimeValue(XfrmLifetime),
     /// `XFRMA_MTIMER_THRESH`.
     MappingTimeThreshold(u32),
     /// `XFRMA_MARK`.
@@ -233,7 +233,7 @@ impl Nla for XfrmAttribute {
             IptfsReorderWindow(ref v) => append_u16(out, *v),
             KmAddress(ref v) => v.emit_nested(out)?,
             LastUsed(ref v) => append_u64(out, *v),
-            LifetimeBytes(ref v) => v.emit_nested(out)?,
+            LifetimeValue(ref v) => v.emit_nested(out)?,
             MappingTimeThreshold(ref v) => append_u32(out, *v),
             Mark(ref v) => v.emit_nested(out)?,
             MarkMask(ref v) => append_u32(out, *v),
@@ -287,7 +287,7 @@ impl Nla for XfrmAttribute {
             IptfsReorderWindow(_) => XFRMA_IPTFS_REORDER_WINDOW,
             KmAddress(_) => XFRMA_KMADDRESS,
             LastUsed(_) => XFRMA_LASTUSED,
-            LifetimeBytes(_) => XFRMA_LTIME_VAL,
+            LifetimeValue(_) => XFRMA_LTIME_VAL,
             MappingTimeThreshold(_) => XFRMA_MTIMER_THRESH,
             Mark(_) => XFRMA_MARK,
             MarkMask(_) => XFRMA_SET_MARK_MASK,
@@ -390,7 +390,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
             XFRMA_LASTUSED => {
                 LastUsed(parse_u64(payload).context("invalid XFRMA_LASTUSED")?)
             }
-            XFRMA_LTIME_VAL => LifetimeBytes(
+            XFRMA_LTIME_VAL => LifetimeValue(
                 XfrmLifetime::parse(payload)
                     .context("invalid XFRMA_LTIME_VAL")?,
             ),
