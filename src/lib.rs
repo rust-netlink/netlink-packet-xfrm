@@ -87,7 +87,6 @@ pub use self::{
     id::XfrmId,
     ip::{
         IpProtocol, XfrmIpProtocol, XfrmStateFilterProtocol, XfrmStateProtocol,
-        IPSEC_PROTO_ANY,
     },
     lifetime::{XfrmLifetime, XfrmLifetimeConfig},
     message::XfrmMessage,

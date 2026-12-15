@@ -29,7 +29,7 @@ use netlink_packet_xfrm::{
     XfrmUserMigrateState, XfrmUserOffloadDev, XfrmUserPolicyDefault,
     XfrmUserPolicyExpire, XfrmUserPolicyId, XfrmUserPolicyInfo,
     XfrmUserPolicyType, XfrmUserReport, XfrmUserSaId, XfrmUserSaInfo,
-    XfrmUserSpiInfo, XfrmUserTemplate, IPSEC_PROTO_ANY,
+    XfrmUserSpiInfo, XfrmUserTemplate,
 };
 
 #[test]
@@ -106,7 +106,7 @@ fn public_values_are_constructible() {
         XfrmStateFilterProtocol::from(255),
         XfrmStateFilterProtocol::IpsecAny
     );
-    assert_eq!(u8::from(IPSEC_PROTO_ANY), 255);
+    assert_eq!(u8::from(XfrmStateFilterProtocol::IpsecAny), 255);
     assert_eq!(u8::from(XfrmStateFilterProtocol::Other(0xfd)), 0xfd);
 
     let _: XfrmAlgName = XfrmAlgName::new("cbc(aes)").unwrap();
@@ -381,7 +381,7 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::Pad(Vec::new());
     let _ = XfrmAttribute::PolicyInfo(XfrmUserPolicyInfo::default());
     let _ = XfrmAttribute::PolicyType(XfrmUserPolicyType::default());
-    let _ = XfrmAttribute::Protocol(IPSEC_PROTO_ANY);
+    let _ = XfrmAttribute::Protocol(XfrmStateFilterProtocol::IpsecAny);
     let _ = XfrmAttribute::ReplayState(XfrmReplay::default());
     let _ = XfrmAttribute::ReplayStateEsn(XfrmReplayEsn::default());
     let _ = XfrmAttribute::ReplayThreshold(0);

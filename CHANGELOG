@@ -48,13 +48,13 @@
  - Change the `alg_name` field of `Alg`, `AlgAead` and `AlgAuth` from a raw
    byte array to `AlgName`.
  - Replace `IpProtocol` on XFRM fields with context-specific protocol
-   types and remove the `IPPROTO_*` constants. Selector fields use
-   `XfrmIpProtocol`, transform IDs use `XfrmStateProtocol`, and state
-   filters use `XfrmStateFilterProtocol`. `IPSEC_PROTO_ANY` now has type
-   `XfrmStateFilterProtocol`, while `XfrmUserReport::protocol` remains a
-   literal `netlink_packet_core::IpProtocol`. Public constructors and
-   builders take the matching context type, and `XfrmAttribute::Protocol`
-   carries `XfrmStateFilterProtocol`.
+   types and remove the `IPPROTO_*` and `IPSEC_PROTO_ANY` constants.
+   Selector fields use `XfrmIpProtocol`, transform IDs use
+   `XfrmStateProtocol`, and state filters use `XfrmStateFilterProtocol`,
+   while `XfrmUserReport::protocol` remains a literal
+   `netlink_packet_core::IpProtocol`. Public constructors and builders take
+   the matching context type, and `XfrmAttribute::Protocol` carries
+   `XfrmStateFilterProtocol`.
  - Update to netlink-packet-core 1.0.0-rc3. `Emitable` and `Nla`
    implementations now write through `EmitWriter`, and nested values are
    emitted with `emit_nested()`. Attribute type dispatch uses
