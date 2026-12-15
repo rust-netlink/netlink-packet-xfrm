@@ -8,12 +8,10 @@ use netlink_packet_core::{
 };
 
 use crate::{
-    nlas::VecXfrmAttribute,
     split_fixed_with_padding,
     state::sadinfo::{nlas::VecXfrmSadInfoAttribute, XfrmSadInfoAttribute},
-    XfrmAttribute,
 };
-/// An `XFRM_MSG_NEWSADINFO` request.
+/// An `XFRM_MSG_NEWSADINFO` SAD info response.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct XfrmNewSadInfoMessage {
@@ -62,24 +60,18 @@ impl Parseable<[u8]> for XfrmNewSadInfoMessage {
 pub struct XfrmGetSadInfoMessage {
     /// SAD info flags.
     pub flags: u32,
-    /// Additional attributes.
-    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmGetSadInfoMessage {
     /// Create a SAD info query from its flags.
     pub fn new(flags: u32) -> Self {
-        Self {
-            flags,
-            attributes: Vec::new(),
-        }
+        Self { flags }
     }
 }
 
 impl Emitable for XfrmGetSadInfoMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);
-        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -88,12 +80,14 @@ impl Parseable<[u8]> for XfrmGetSadInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<u32>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
+        if !tail.is_empty() {
+            return Err(DecodeError::from(
+                "unexpected trailing bytes in XFRM_MSG_GETSADINFO message",
+            ));
+        }
         Ok(Self {
             flags: parse_u32(header)
                 .context("failed to parse state get SAD info message flags")?,
-            attributes: VecXfrmAttribute::parse(tail)
-                .context("failed to parse state get SAD info message NLAs")?
-                .0,
         })
     }
 }

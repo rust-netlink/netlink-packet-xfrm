@@ -807,7 +807,7 @@ fn message_nla_count(message: &XfrmMessage) -> Option<usize> {
         GetDumpPolicy(message) | GetDumpSa(message) => {
             Some(message.attributes.len())
         }
-        GetSpdInfo(message) => Some(message.attributes.len()),
+        GetSpdInfo(_) => None,
         NewSpdInfo(message) => Some(message.attributes.len()),
         SetPolicy(message) => Some(message.attributes.len()),
         FlushPolicy(message) => Some(message.attributes.len()),
@@ -819,7 +819,7 @@ fn message_nla_count(message: &XfrmMessage) -> Option<usize> {
         DelSa(message) => Some(message.attributes.len()),
         FlushSa(message) => Some(message.attributes.len()),
         GetSa(message) => Some(message.attributes.len()),
-        GetSadInfo(message) => Some(message.attributes.len()),
+        GetSadInfo(_) => None,
         NewSadInfo(message) => Some(message.attributes.len()),
         SetSa(message) => Some(message.attributes.len()),
         Acquire(message) => Some(message.attributes.len()),
@@ -865,9 +865,7 @@ fn test_attribute_tail_messages_parse_to_end_of_payload() {
         (0x20, 60),  // XFRM_MSG_REPORT
         (0x21, 64),  // XFRM_MSG_MIGRATE
         (0x22, 4),   // XFRM_MSG_NEWSADINFO
-        (0x23, 4),   // XFRM_MSG_GETSADINFO
         (0x24, 4),   // XFRM_MSG_NEWSPDINFO
-        (0x25, 4),   // XFRM_MSG_GETSPDINFO
         (0x27, 3),   // XFRM_MSG_SETDEFAULT
         (0x28, 3),   // XFRM_MSG_GETDEFAULT
         (0x29, 132), // XFRM_MSG_MIGRATE_STATE
@@ -947,25 +945,31 @@ fn test_unaligned_header_accepts_omitted_padding() {
 }
 
 #[test]
-fn test_mapping_message_rejects_trailing_bytes() {
-    let header_len = 64;
+fn test_attribute_less_messages_reject_trailing_bytes() {
     let valid_nla = [0x08, 0x00, 0x34, 0x12, 0xaa, 0xbb, 0xcc, 0xdd];
     let invalid_tail = [0xde, 0xad, 0xbe, 0xef];
 
-    for trailing in [valid_nla.as_slice(), invalid_tail.as_slice()] {
-        let mut payload = vec![0u8; header_len];
-        payload.extend_from_slice(trailing);
-        assert!(
-            XfrmMessage::parse_with_param(&payload, 0x26).is_err(),
-            "XFRM_MSG_MAPPING must not silently accept trailing bytes"
-        );
-    }
+    for (message_type, header_len) in [
+        (0x23, 4),  // XFRM_MSG_GETSADINFO
+        (0x25, 4),  // XFRM_MSG_GETSPDINFO
+        (0x26, 64), // XFRM_MSG_MAPPING
+    ] {
+        for trailing in [valid_nla.as_slice(), invalid_tail.as_slice()] {
+            let mut payload = vec![0u8; header_len];
+            payload.extend_from_slice(trailing);
+            assert!(
+                XfrmMessage::parse_with_param(&payload, message_type).is_err(),
+                "message type {message_type:#x} must not accept trailing bytes"
+            );
+        }
 
-    let payload = vec![0u8; header_len];
-    let message = XfrmMessage::parse_with_param(&payload, 0x26).unwrap();
-    let mut emitted = Vec::new();
-    message.emit(&mut emitted).unwrap();
-    assert_eq!(emitted, payload);
+        let payload = vec![0u8; header_len];
+        let message =
+            XfrmMessage::parse_with_param(&payload, message_type).unwrap();
+        let mut emitted = Vec::new();
+        message.emit(&mut emitted).unwrap();
+        assert_eq!(emitted, payload);
+    }
 }
 
 #[test]
