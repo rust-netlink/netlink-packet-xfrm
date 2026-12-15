@@ -202,6 +202,7 @@ impl TryFrom<&XfrmSecurityCtx> for SecurityCtxBuffer {
 
 impl Emitable for XfrmSecurityCtx {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
+        validate_ctx_str(&self.ctx_str)?;
         let raw = SecurityCtxBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         append_bytes(out, &self.ctx_str);
@@ -236,4 +237,24 @@ impl XfrmSecurityCtx {
         self.ctx_str = ctx_str;
         Ok(())
     }
+}
+
+fn validate_ctx_str(ctx_str: &[u8]) -> Result<(), EncodeError> {
+    if ctx_str.len() > XFRM_SEC_CTX_MAX_STR_LEN {
+        return Err(EncodeError::new(
+            EncodeErrorKind::TooLarge,
+            format!(
+                "security context is {} bytes, maximum is {} bytes",
+                ctx_str.len(),
+                XFRM_SEC_CTX_MAX_STR_LEN
+            ),
+        ));
+    }
+    if ctx_str.last() != Some(&0) {
+        return Err(EncodeError::new(
+            EncodeErrorKind::InvalidValue,
+            "security context must end with a NUL byte",
+        ));
+    }
+    Ok(())
 }

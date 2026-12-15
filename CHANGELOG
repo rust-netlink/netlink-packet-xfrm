@@ -94,6 +94,8 @@
    `XfrmUserSaId::set_destination`, `XfrmUserSaInfo::set_source`,
    `XfrmUserSaInfo::set_destination`, `XfrmUserSpiInfo::set_protocol` and
    `XfrmUserSpiInfo::set_spi_range`.
+ - Change `XfrmReplayEsn::new()` to validate the bitmap length and return
+   `Result<Self, DecodeError>`.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
@@ -129,7 +131,9 @@
  - Emit canonical NLMSG alignment padding and accept request messages that
    omit it, matching both kernel-generated and iproute2-generated layouts.
  - Make `XfrmSecurityCtx::set_context()` emit a NUL-terminated context
-   string, matching iproute2 and kernel-generated packets.
+   string, matching iproute2 and kernel-generated packets. Emission now
+   rejects values whose public `ctx_str` is not NUL-terminated or exceeds
+   256 bytes.
  - Use real nlmon packets for state expiration and default policy tests.
  - Remove live netlink socket calls from unit tests.
 

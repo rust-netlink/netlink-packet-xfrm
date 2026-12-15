@@ -268,6 +268,7 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
     let mut ctx = XfrmSecurityCtx::default();
     ctx.ctx_alg = XfrmSecurityCtxAlg::Other(0xf5);
     ctx.ctx_doi = XfrmSecurityCtxDoi::Other(0xf4);
+    ctx.ctx_str = vec![0];
     let mut raw = Vec::new();
     ctx.emit(&mut raw).unwrap();
     assert_eq!(XfrmSecurityCtx::parse(&raw).unwrap(), ctx);
@@ -371,16 +372,17 @@ fn test_security_context_length_is_validated() {
         .unwrap();
     assert_eq!(built.ctx_str, b"system_u:object_r:ipsec_spd_t:s0\0");
 
-    // Parsing remains byte-exact for packets that omit the terminator, as
-    // the kernel accepts that form.
+    // Parsing accepts packets that omit the terminator, as the kernel does,
+    // but emitting such a value must fail rather than preserve malformed
+    // input.
     let mut no_nul_payload = payload[..40].to_vec();
     no_nul_payload[0..2].copy_from_slice(&40u16.to_ne_bytes());
     no_nul_payload[6..8].copy_from_slice(&32u16.to_ne_bytes());
     let ctx = XfrmSecurityCtx::parse(&no_nul_payload).unwrap();
     assert_eq!(ctx.ctx_str, b"system_u:object_r:ipsec_spd_t:s0");
     let mut out = Vec::new();
-    ctx.emit(&mut out).unwrap();
-    assert_eq!(out, no_nul_payload);
+    assert!(ctx.emit(&mut out).is_err());
+    assert!(out.is_empty());
 
     let mut bad = payload.clone();
     bad[6..8].copy_from_slice(&32u16.to_ne_bytes());
@@ -422,12 +424,23 @@ fn test_security_context_builder_keeps_nul_terminator() {
     assert_eq!(&ctx.ctx_str[..255], &[b'z'; 255]);
     assert_eq!(ctx.ctx_str[255], 0);
 
-    // Wire lengths follow direct edits to `ctx_str`.
-    ctx.ctx_str = vec![b'q'; 10];
+    // Direct edits to `ctx_str` must remain NUL-terminated and within the
+    // documented limit.
+    ctx.ctx_str = b"unterminated".to_vec();
+    let mut out = Vec::new();
+    let err = ctx.emit(&mut out).unwrap_err();
+    assert_eq!(err.kind(), EncodeErrorKind::InvalidValue);
+    assert!(out.is_empty());
+
+    ctx.ctx_str = b"terminated\0".to_vec();
+    ctx.emit(&mut out).unwrap();
+    assert_eq!(u16::from_ne_bytes([out[0], out[1]]), 19);
+    assert_eq!(u16::from_ne_bytes([out[6], out[7]]), 11);
+
+    ctx.ctx_str = vec![0; 256];
     let mut out = Vec::new();
     ctx.emit(&mut out).unwrap();
-    assert_eq!(u16::from_ne_bytes([out[0], out[1]]), 18);
-    assert_eq!(u16::from_ne_bytes([out[6], out[7]]), 10);
+    assert_eq!(out.len(), 264);
 
     ctx.ctx_str = vec![0; usize::from(u16::MAX)];
     let mut out = Vec::new();
