@@ -277,6 +277,7 @@ fn public_values_are_constructible() {
 
     let _ = XfrmEncapTmpl::default();
     let _ = XfrmMark::default();
+    assert_eq!(XfrmStateFlushMessage::WILDCARD, IpProtocol::Other(0));
     let _ = XfrmReplay::default();
     let mapping_message = XfrmMappingMessage::new(XfrmUserMapping::default());
     assert_eq!(mapping_message.mapping, XfrmUserMapping::default());

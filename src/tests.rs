@@ -1034,6 +1034,21 @@ fn test_protocol_wildcard_is_distinct_from_raw() {
 }
 
 #[test]
+fn test_state_flush_wildcard() {
+    assert_eq!(XfrmStateFlushMessage::WILDCARD, IpProtocol::Other(0));
+    let message = XfrmStateFlushMessage::default();
+    assert_eq!(message.protocol, XfrmStateFlushMessage::WILDCARD);
+
+    let mut raw = Vec::new();
+    message.emit(&mut raw).unwrap();
+    assert_eq!(raw[0], 0);
+    assert_eq!(
+        XfrmStateFlushMessage::parse(&raw).unwrap().protocol,
+        XfrmStateFlushMessage::WILDCARD
+    );
+}
+
+#[test]
 fn test_out_of_range_protocol_is_rejected() {
     let id = XfrmId {
         proto: IpProtocol::Mptcp,
