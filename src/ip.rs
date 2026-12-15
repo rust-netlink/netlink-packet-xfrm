@@ -15,8 +15,8 @@ const XFRM_PROTO_COMP: u8 = 108;
 ///
 /// XFRM uses wire value `0` to match every packet protocol. Nonzero values
 /// match exactly, including `255`, which denotes [`IpProtocol::Raw`] in a
-/// selector. Use [`XfrmStateFilterProtocol`] where `255` has the different
-/// `IPSEC_PROTO_ANY` meaning.
+/// selector. Use [`XfrmStateFilterProtocol`] where `255` has the kernel's
+/// IPsec wildcard meaning.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[non_exhaustive]
 pub enum XfrmIpProtocol {
@@ -131,7 +131,7 @@ pub enum XfrmStateFilterProtocol {
     /// Match every state protocol (`0`).
     #[default]
     Wildcard,
-    /// Match AH, ESP and IPComp (`255`, `IPSEC_PROTO_ANY`).
+    /// Match AH, ESP and IPComp (`255`, kernel `IPSEC_PROTO_ANY`).
     IpsecAny,
     /// Match Authentication Header (`IPPROTO_AH`).
     Ah,
@@ -176,10 +176,6 @@ impl From<XfrmStateFilterProtocol> for u8 {
         }
     }
 }
-
-/// State filter protocol matching AH, ESP and IPComp (`255`).
-pub const IPSEC_PROTO_ANY: XfrmStateFilterProtocol =
-    XfrmStateFilterProtocol::IpsecAny;
 
 /// Convert an [`IpProtocol`] into its 8-bit wire protocol number.
 pub(crate) fn protocol_to_u8(protocol: IpProtocol) -> Result<u8, EncodeError> {

@@ -19,7 +19,7 @@ use crate::{
     XfrmStateProtocol, XfrmUserMapping, XfrmUserOffloadDev,
     XfrmUserPolicyDefault, XfrmUserPolicyId, XfrmUserPolicyInfo,
     XfrmUserPolicyType, XfrmUserReport, XfrmUserSaId, XfrmUserSaInfo,
-    XfrmUserTemplate, IPSEC_PROTO_ANY,
+    XfrmUserTemplate,
 };
 
 pub(crate) const AF_INET: XfrmAddressFamily = XfrmAddressFamily::Inet;
@@ -1127,8 +1127,7 @@ fn test_selector_and_info_constructors() {
 
 #[test]
 fn test_protocol_semantics_are_context_specific() {
-    assert_eq!(IPSEC_PROTO_ANY, XfrmStateFilterProtocol::IpsecAny);
-    assert_eq!(u8::from(IPSEC_PROTO_ANY), u8::MAX);
+    assert_eq!(u8::from(XfrmStateFilterProtocol::IpsecAny), u8::MAX);
     assert_eq!(
         XfrmStateProtocol::from(u8::MAX),
         XfrmStateProtocol::Other(u8::MAX)
@@ -1149,7 +1148,7 @@ fn test_protocol_semantics_are_context_specific() {
         XfrmIpProtocol::Protocol(IpProtocol::Raw)
     );
 
-    let ipsec_any = XfrmAttribute::Protocol(IPSEC_PROTO_ANY);
+    let ipsec_any = XfrmAttribute::Protocol(XfrmStateFilterProtocol::IpsecAny);
     let mut buffer = Vec::new();
     ipsec_any.emit(&mut buffer).unwrap();
     let nla = NlaBuffer::new(&buffer).unwrap();
