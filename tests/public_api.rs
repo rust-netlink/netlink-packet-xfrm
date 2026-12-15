@@ -174,16 +174,23 @@ fn public_values_are_constructible() {
             | XfrmMigrateStateFlags::UpdateH2hSel
     );
 
-    let mut template = XfrmUserTemplate::default();
-    template.source(ip4);
-    template.destination(ip4);
-    template.optional = true;
-    template.optional(false);
-    template.protocol(IpProtocol::Esp);
-    template.mode(XfrmMode::Tunnel);
-    template.spi(0x100);
-    template.reqid(1);
+    let template = XfrmUserTemplate::default()
+        .with_source(ip4)
+        .with_destination(ip4)
+        .with_optional(true)
+        .with_optional(false)
+        .with_protocol(IpProtocol::Esp)
+        .with_mode(XfrmMode::Tunnel)
+        .with_spi(0x100)
+        .with_reqid(1);
     assert_eq!(template.family, XfrmAddressFamily::Inet);
+    assert_eq!(template.saddr, XfrmAddress::from_ip(ip4));
+    assert_eq!(template.id.daddr, XfrmAddress::from_ip(ip4));
+    assert_eq!(template.id.proto, IpProtocol::Esp);
+    assert_eq!(template.id.spi, 0x100);
+    assert_eq!(template.mode, XfrmMode::Tunnel);
+    assert!(!template.optional);
+    assert_eq!(template.reqid, 1);
 
     let mut expire = XfrmUserExpire::default();
     expire.hard = true;
