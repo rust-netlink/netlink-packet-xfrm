@@ -430,7 +430,7 @@ fn test_security_context_builder_keeps_nul_terminator() {
     let mut ctx = XfrmSecurityCtx::default();
     let err = ctx.set_context(&[b'x'; 256]).unwrap_err();
     assert_eq!(err.kind(), DecodeErrorKind::InvalidLength);
-    assert!(ctx.ctx_str.is_empty());
+    assert_eq!(ctx.ctx_str, [0]);
 
     ctx.set_context(&[b'y'; 255]).unwrap();
     assert_eq!(ctx.ctx_str.len(), 256);
@@ -470,6 +470,17 @@ fn test_security_context_builder_keeps_nul_terminator() {
     let mut out = Vec::new();
     assert!(ctx.emit(&mut out).is_err());
     assert!(out.is_empty());
+}
+
+#[test]
+fn test_security_context_default_is_encodable() {
+    let ctx = XfrmSecurityCtx::default();
+    let mut raw = Vec::new();
+    ctx.emit(&mut raw).unwrap();
+
+    assert_eq!(raw.len(), 9);
+    assert_eq!(&raw[8..], &[0]);
+    assert_eq!(XfrmSecurityCtx::parse(&raw).unwrap(), ctx);
 }
 
 #[test]
