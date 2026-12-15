@@ -447,7 +447,9 @@ fn new_constructors_are_public() {
     let _ = XfrmLifetimeConfig::new(1, 2, 3, 4, 5, 6, 7, 8);
     let _ = XfrmLifetime::new(1, 2, 3, 4);
     let _ = XfrmReplay::new(1, 2, 3);
-    let _ = XfrmReplayEsn::new(1, 1, 1, 0, 0, 32, vec![0]);
+    let _ = XfrmReplayEsn::new(1, 1, 1, 0, 0, 32, vec![0]).unwrap();
+    assert!(XfrmReplayEsn::new(2, 1, 1, 0, 0, 32, vec![0]).is_err());
+    assert!(XfrmReplayEsn::new(129, 1, 1, 0, 0, 32, Vec::new()).is_err());
     let _ = XfrmSecurityCtx::new(
         XfrmSecurityCtxAlg::Selinux,
         XfrmSecurityCtxDoi::Lsm,

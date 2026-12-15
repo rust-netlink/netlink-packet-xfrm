@@ -71,6 +71,9 @@ fn validate_bmp(bmp_len: u32, bmp_words: usize) -> Result<(), &'static str> {
 
 impl XfrmReplayEsn {
     /// Create extended replay state from its fields.
+    ///
+    /// The bitmap length is validated against `bmp` and the kernel's
+    /// 128-word limit.
     pub fn new(
         bmp_len: u32,
         oseq: u32,
@@ -79,8 +82,9 @@ impl XfrmReplayEsn {
         seq_hi: u32,
         replay_window: u32,
         bmp: Vec<u32>,
-    ) -> Self {
-        Self {
+    ) -> Result<Self, DecodeError> {
+        validate_bmp(bmp_len, bmp.len()).map_err(DecodeError::from)?;
+        Ok(Self {
             bmp_len,
             oseq,
             seq,
@@ -88,7 +92,7 @@ impl XfrmReplayEsn {
             seq_hi,
             replay_window,
             bmp,
-        }
+        })
     }
 
     /// Parse extended replay state from its netlink payload.
