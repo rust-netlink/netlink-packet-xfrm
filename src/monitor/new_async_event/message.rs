@@ -17,7 +17,7 @@ pub struct XfrmNewAsyncEventMessage {
     /// Identity of the async event to update.
     pub id: XfrmAsyncEventId,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmNewAsyncEventMessage {
@@ -25,7 +25,7 @@ impl XfrmNewAsyncEventMessage {
     pub fn new(id: XfrmAsyncEventId) -> Self {
         Self {
             id,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -33,7 +33,7 @@ impl XfrmNewAsyncEventMessage {
 impl Emitable for XfrmNewAsyncEventMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.id.emit_nested(out)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -46,7 +46,7 @@ impl Parseable<[u8]> for XfrmNewAsyncEventMessage {
             .context("failed to parse monitor new async event id")?;
         Ok(Self {
             id,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context(
                     "failed to parse monitor new async event message NLAs",
                 )?

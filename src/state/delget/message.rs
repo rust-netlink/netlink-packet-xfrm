@@ -17,7 +17,7 @@ pub struct XfrmStateDelGetMessage {
     /// Identifier of the security association.
     pub user_sa_id: XfrmUserSaId,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmStateDelGetMessage {
@@ -25,7 +25,7 @@ impl XfrmStateDelGetMessage {
     pub fn new(user_sa_id: XfrmUserSaId) -> Self {
         Self {
             user_sa_id,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -33,7 +33,7 @@ impl XfrmStateDelGetMessage {
 impl Emitable for XfrmStateDelGetMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.user_sa_id.emit_nested(out)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -46,7 +46,7 @@ impl Parseable<[u8]> for XfrmStateDelGetMessage {
             .context("failed to parse state delget message user sa id")?;
         Ok(Self {
             user_sa_id,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse state delget message NLAs")?
                 .0,
         })

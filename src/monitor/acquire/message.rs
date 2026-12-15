@@ -17,7 +17,7 @@ pub struct XfrmAcquireMessage {
     /// Details of the state that the kernel wants to acquire.
     pub acquire: XfrmUserAcquire,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmAcquireMessage {
@@ -25,7 +25,7 @@ impl XfrmAcquireMessage {
     pub fn new(acquire: XfrmUserAcquire) -> Self {
         Self {
             acquire,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -33,7 +33,7 @@ impl XfrmAcquireMessage {
 impl Emitable for XfrmAcquireMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.acquire.emit_nested(out)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -46,7 +46,7 @@ impl Parseable<[u8]> for XfrmAcquireMessage {
             .context("failed to parse monitor acquire message info")?;
         Ok(Self {
             acquire,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse monitor acquire message NLAs")?
                 .0,
         })

@@ -17,7 +17,7 @@ pub struct XfrmPolicyDelGetMessage {
     /// Identifier of the security policy.
     pub user_policy_id: XfrmUserPolicyId,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmPolicyDelGetMessage {
@@ -25,7 +25,7 @@ impl XfrmPolicyDelGetMessage {
     pub fn new(user_policy_id: XfrmUserPolicyId) -> Self {
         Self {
             user_policy_id,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -33,7 +33,7 @@ impl XfrmPolicyDelGetMessage {
 impl Emitable for XfrmPolicyDelGetMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.user_policy_id.emit_nested(out)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -46,7 +46,7 @@ impl Parseable<[u8]> for XfrmPolicyDelGetMessage {
             .context("failed to parse policy delget message user policy id")?;
         Ok(Self {
             user_policy_id,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse policy delget message NLAs")?
                 .0,
         })

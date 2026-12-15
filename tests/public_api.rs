@@ -538,7 +538,10 @@ fn new_constructors_are_public() {
 
     let _ = XfrmAcquireMessage::new(acquire);
     let _ = XfrmAllocSpiMessage::new(spi_info);
-    let _ = XfrmGetDumpMessage::new(Vec::new());
+    let mut dump = XfrmGetDumpMessage::new(Vec::new());
+    dump.attributes
+        .push(XfrmAttribute::Protocol(XfrmStateFilterProtocol::Esp));
+    assert_eq!(dump.attributes.len(), 1);
     let _ = XfrmMigrateMessage::new(policy_id);
     let _ = XfrmMigrateStateMessage::new(migrate_state);
     let _ = XfrmNewAsyncEventMessage::new(async_id);

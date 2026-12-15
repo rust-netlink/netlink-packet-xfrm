@@ -10,19 +10,19 @@ use crate::{nlas::VecXfrmAttribute, XfrmAttribute};
 #[non_exhaustive]
 pub struct XfrmPolicyFlushMessage {
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmPolicyFlushMessage {
     /// Create a policy flush request from its attributes.
-    pub fn new(nlas: Vec<XfrmAttribute>) -> Self {
-        Self { nlas }
+    pub fn new(attributes: Vec<XfrmAttribute>) -> Self {
+        Self { attributes }
     }
 }
 
 impl Emitable for XfrmPolicyFlushMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -30,7 +30,7 @@ impl Emitable for XfrmPolicyFlushMessage {
 impl Parseable<[u8]> for XfrmPolicyFlushMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         Ok(Self {
-            nlas: VecXfrmAttribute::parse(buf)
+            attributes: VecXfrmAttribute::parse(buf)
                 .context("failed to parse policy flush message NLAs")?
                 .0,
         })

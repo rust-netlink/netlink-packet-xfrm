@@ -17,7 +17,7 @@ pub struct XfrmPolicyDefaultMessage {
     /// Default policy values.
     pub user_policy: XfrmUserPolicyDefault,
     /// Additional attributes.
-    pub nlas: Vec<XfrmAttribute>,
+    pub attributes: Vec<XfrmAttribute>,
 }
 
 impl XfrmPolicyDefaultMessage {
@@ -25,7 +25,7 @@ impl XfrmPolicyDefaultMessage {
     pub fn new(user_policy: XfrmUserPolicyDefault) -> Self {
         Self {
             user_policy,
-            nlas: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 }
@@ -35,7 +35,7 @@ impl Emitable for XfrmPolicyDefaultMessage {
         let header_len = size_of::<UserPolicyDefaultBuffer>();
         self.user_policy.emit_nested(out)?;
         append_nlmsg_padding(out, header_len)?;
-        self.nlas.as_slice().emit_nested(out)?;
+        self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
 }
@@ -48,7 +48,7 @@ impl Parseable<[u8]> for XfrmPolicyDefaultMessage {
             .context("failed to parse policy default message user policy")?;
         Ok(Self {
             user_policy,
-            nlas: VecXfrmAttribute::parse(tail)
+            attributes: VecXfrmAttribute::parse(tail)
                 .context("failed to parse policy default message NLAs")?
                 .0,
         })

@@ -801,33 +801,35 @@ fn test_short_message_payloads_return_errors() {
 fn message_nla_count(message: &XfrmMessage) -> Option<usize> {
     use XfrmMessage::*;
     match message {
-        NewPolicy(message) => Some(message.nlas.len()),
-        DelPolicy(message) => Some(message.nlas.len()),
-        GetPolicy(message) => Some(message.nlas.len()),
-        GetDumpPolicy(message) | GetDumpSa(message) => Some(message.nlas.len()),
-        GetSpdInfo(message) => Some(message.nlas.len()),
-        NewSpdInfo(message) => Some(message.nlas.len()),
-        SetPolicy(message) => Some(message.nlas.len()),
-        FlushPolicy(message) => Some(message.nlas.len()),
-        SetPolicyDefault(message) | GetPolicyDefault(message) => {
-            Some(message.nlas.len())
+        NewPolicy(message) => Some(message.attributes.len()),
+        DelPolicy(message) => Some(message.attributes.len()),
+        GetPolicy(message) => Some(message.attributes.len()),
+        GetDumpPolicy(message) | GetDumpSa(message) => {
+            Some(message.attributes.len())
         }
-        NewSa(message) => Some(message.nlas.len()),
-        AllocSpi(message) => Some(message.nlas.len()),
-        DelSa(message) => Some(message.nlas.len()),
-        FlushSa(message) => Some(message.nlas.len()),
-        GetSa(message) => Some(message.nlas.len()),
-        GetSadInfo(message) => Some(message.nlas.len()),
-        NewSadInfo(message) => Some(message.nlas.len()),
-        SetSa(message) => Some(message.nlas.len()),
-        Acquire(message) => Some(message.nlas.len()),
-        Expire(message) => Some(message.nlas.len()),
-        GetAsyncEvent(message) => Some(message.nlas.len()),
-        NewAsyncEvent(message) => Some(message.nlas.len()),
-        PolicyExpire(message) => Some(message.nlas.len()),
-        Report(message) => Some(message.nlas.len()),
-        Migrate(message) => Some(message.nlas.len()),
-        MigrateState(message) => Some(message.nlas.len()),
+        GetSpdInfo(message) => Some(message.attributes.len()),
+        NewSpdInfo(message) => Some(message.attributes.len()),
+        SetPolicy(message) => Some(message.attributes.len()),
+        FlushPolicy(message) => Some(message.attributes.len()),
+        SetPolicyDefault(message) | GetPolicyDefault(message) => {
+            Some(message.attributes.len())
+        }
+        NewSa(message) => Some(message.attributes.len()),
+        AllocSpi(message) => Some(message.attributes.len()),
+        DelSa(message) => Some(message.attributes.len()),
+        FlushSa(message) => Some(message.attributes.len()),
+        GetSa(message) => Some(message.attributes.len()),
+        GetSadInfo(message) => Some(message.attributes.len()),
+        NewSadInfo(message) => Some(message.attributes.len()),
+        SetSa(message) => Some(message.attributes.len()),
+        Acquire(message) => Some(message.attributes.len()),
+        Expire(message) => Some(message.attributes.len()),
+        GetAsyncEvent(message) => Some(message.attributes.len()),
+        NewAsyncEvent(message) => Some(message.attributes.len()),
+        PolicyExpire(message) => Some(message.attributes.len()),
+        Report(message) => Some(message.attributes.len()),
+        Migrate(message) => Some(message.attributes.len()),
+        MigrateState(message) => Some(message.attributes.len()),
         Mapping(_) | Other(_) => None,
     }
 }
