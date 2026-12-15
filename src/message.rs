@@ -275,8 +275,13 @@ impl XfrmMessage {
         matches!(self, Self::Other(_))
     }
 
+    /// Return the numeric netlink message type of this message.
+    pub fn message_type(&self) -> u16 {
+        u16::from(self.xfrm_message_type())
+    }
+
     /// Return the [`XfrmMessageType`] of this message.
-    pub fn message_type(&self) -> XfrmMessageType {
+    pub fn xfrm_message_type(&self) -> XfrmMessageType {
         use self::XfrmMessage::*;
 
         match self {
@@ -500,7 +505,7 @@ impl Emitable for XfrmMessage {
 
 impl NetlinkMessagePayload for XfrmMessage {
     fn message_type(&self) -> u16 {
-        u16::from(XfrmMessage::message_type(self))
+        XfrmMessage::message_type(self)
     }
 }
 
