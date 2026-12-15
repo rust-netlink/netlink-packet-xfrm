@@ -93,22 +93,22 @@ fn test_address_setters_accept_ip_types() {
 
     let mut selector = XfrmSelector::new(v4, 24, v4, 24).unwrap();
     assert_eq!(selector.family, AF_INET);
-    selector.source_prefix(v6, 64);
-    selector.destination_prefix(v6, 64);
+    selector.set_source_prefix(v6, 64);
+    selector.set_destination_prefix(v6, 64);
     assert_eq!(selector.family, AF_INET6);
 
     let mut filter = XfrmAddressFilter::default();
-    filter.source_prefix(v4, 24);
-    filter.destination_prefix(v4, 24);
+    filter.set_source_prefix(v4, 24);
+    filter.set_destination_prefix(v4, 24);
     assert_eq!(filter.family, AF_INET);
 
     let mut sa = XfrmUserSaInfo::new(v4, v4).unwrap();
-    sa.source(v6);
-    sa.destination(v6);
+    sa.set_source(v6);
+    sa.set_destination(v6);
     assert_eq!(sa.family, AF_INET6);
 
     let mut sa_id = XfrmUserSaId::default();
-    sa_id.destination(v4);
+    sa_id.set_destination(v4);
     assert_eq!(sa_id.family, AF_INET);
 
     let template = XfrmUserTemplate::default()
@@ -358,14 +358,16 @@ fn test_security_context_length_is_validated() {
     assert_eq!(out, payload);
 
     let mut built = XfrmSecurityCtx::default();
-    built.context(b"system_u:object_r:ipsec_spd_t:s0").unwrap();
+    built
+        .set_context(b"system_u:object_r:ipsec_spd_t:s0")
+        .unwrap();
     assert_eq!(built.ctx_str, b"system_u:object_r:ipsec_spd_t:s0\0");
     let mut out = Vec::new();
     built.emit(&mut out).unwrap();
     assert_eq!(out, payload);
 
     built
-        .context(b"system_u:object_r:ipsec_spd_t:s0\0")
+        .set_context(b"system_u:object_r:ipsec_spd_t:s0\0")
         .unwrap();
     assert_eq!(built.ctx_str, b"system_u:object_r:ipsec_spd_t:s0\0");
 
@@ -400,11 +402,11 @@ fn test_security_context_builder_keeps_nul_terminator() {
     assert_eq!(ctx.ctx_str, b"ctx\0");
 
     let mut ctx = XfrmSecurityCtx::default();
-    let err = ctx.context(&[b'x'; 256]).unwrap_err();
+    let err = ctx.set_context(&[b'x'; 256]).unwrap_err();
     assert_eq!(err.kind(), DecodeErrorKind::InvalidLength);
     assert!(ctx.ctx_str.is_empty());
 
-    ctx.context(&[b'y'; 255]).unwrap();
+    ctx.set_context(&[b'y'; 255]).unwrap();
     assert_eq!(ctx.ctx_str.len(), 256);
     assert_eq!(&ctx.ctx_str[..255], &[b'y'; 255]);
     assert_eq!(ctx.ctx_str[255], 0);
@@ -415,7 +417,7 @@ fn test_security_context_builder_keeps_nul_terminator() {
 
     let mut terminated = vec![b'z'; 255];
     terminated.push(0);
-    ctx.context(&terminated).unwrap();
+    ctx.set_context(&terminated).unwrap();
     assert_eq!(ctx.ctx_str.len(), 256);
     assert_eq!(&ctx.ctx_str[..255], &[b'z'; 255]);
     assert_eq!(ctx.ctx_str[255], 0);

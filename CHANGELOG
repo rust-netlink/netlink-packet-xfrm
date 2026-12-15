@@ -58,8 +58,8 @@
    netlink-packet-core replaces the crate-local conversion.
  - `XfrmSecurityCtx` no longer exposes the derived wire length fields or
    the constant `exttype`; lengths are computed during emission.
-   `XfrmSecurityCtx::context()` now returns `Result` and rejects contexts
-   longer than 255 bytes instead of truncating them.
+   `XfrmSecurityCtx::set_context()` now returns `Result` and rejects
+   contexts longer than 255 bytes instead of truncating them.
  - `XfrmAlg`, `XfrmAlgAead` and `XfrmAlgAuth` no longer expose
    `alg_key_len` as a public field. Use `alg_key_len()` to read the derived
    key length in bits.
@@ -86,6 +86,14 @@
    `XfrmUserMigrateState::new_selector`, `XfrmAddressFilter::prefixlen_s`
    and `prefixlen_d`, `XfrmUserPolicyType::policy_type`, and
    `XfrmAttribute::SaExtraFlags`.
+ - Rename mutating setters to use explicit `set_*` names:
+   `XfrmAddressFilter::set_source_prefix`,
+   `XfrmAddressFilter::set_destination_prefix`,
+   `XfrmSelector::set_source_prefix`,
+   `XfrmSelector::set_destination_prefix`, `XfrmSecurityCtx::set_context`,
+   `XfrmUserSaId::set_destination`, `XfrmUserSaInfo::set_source`,
+   `XfrmUserSaInfo::set_destination`, `XfrmUserSpiInfo::set_protocol` and
+   `XfrmUserSpiInfo::set_spi_range`.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
@@ -120,8 +128,8 @@
    SAD info and SPD info fixed headers instead of silently dropping them.
  - Emit canonical NLMSG alignment padding and accept request messages that
    omit it, matching both kernel-generated and iproute2-generated layouts.
- - Make `SecurityCtx::context()` emit a NUL-terminated context string,
-   matching iproute2 and kernel-generated packets.
+ - Make `XfrmSecurityCtx::set_context()` emit a NUL-terminated context
+   string, matching iproute2 and kernel-generated packets.
  - Use real nlmon packets for state expiration and default policy tests.
  - Remove live netlink socket calls from unit tests.
 

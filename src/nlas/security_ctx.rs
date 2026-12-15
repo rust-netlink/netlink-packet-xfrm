@@ -140,7 +140,7 @@ impl XfrmSecurityCtx {
             ctx_doi,
             ..Self::default()
         };
-        ctx.context(secctx)?;
+        ctx.set_context(secctx)?;
         Ok(ctx)
     }
 
@@ -215,7 +215,7 @@ impl XfrmSecurityCtx {
     /// The context is stored with a NUL terminator. An existing trailing NUL
     /// is not duplicated, and the total context length including the
     /// terminator is limited to 256 bytes.
-    pub fn context(&mut self, secctx: &[u8]) -> Result<(), DecodeError> {
+    pub fn set_context(&mut self, secctx: &[u8]) -> Result<(), DecodeError> {
         // The kernel limits the security context string to the page size,
         // which is commonly 4096. iproute2 uses a 256-byte buffer including
         // the NUL terminator, so keep the more restrictive bound.
