@@ -151,24 +151,26 @@ impl XfrmUserTemplate {
         self.family = addr.into();
     }
 
-    /// Sets the source address. Automatically sets the
-    /// family to `XfrmAddressFamily::Inet` or `XfrmAddressFamily::Inet6`
-    /// depending on the type of
-    /// the address. The source and destination addresses
-    /// should be the same type.
-    pub fn source(&mut self, addr: IpAddr) {
+    /// Set the source address and update the address family.
+    ///
+    /// The family is set to `XfrmAddressFamily::Inet` or
+    /// `XfrmAddressFamily::Inet6` from the address. The source and
+    /// destination addresses should use the same family.
+    pub fn with_source(mut self, addr: IpAddr) -> Self {
         self.saddr = XfrmAddress::from_ip(addr);
         self.family(addr);
+        self
     }
 
-    /// Sets the destination address. Automatically sets the
-    /// family to `XfrmAddressFamily::Inet` or `XfrmAddressFamily::Inet6`
-    /// depending on the type of
-    /// the address. The source and destination addresses
-    /// should be the same type.
-    pub fn destination(&mut self, addr: IpAddr) {
+    /// Set the destination address and update the address family.
+    ///
+    /// The family is set to `XfrmAddressFamily::Inet` or
+    /// `XfrmAddressFamily::Inet6` from the address. The source and
+    /// destination addresses should use the same family.
+    pub fn with_destination(mut self, addr: IpAddr) -> Self {
         self.id.daddr = XfrmAddress::from_ip(addr);
         self.family(addr);
+        self
     }
 
     /// Set the transform protocol.
@@ -176,28 +178,34 @@ impl XfrmUserTemplate {
     /// Typical values are [`IpProtocol::Esp`], [`IpProtocol::Ah`],
     /// [`IpProtocol::Comp`], IPv6 extension header protocols represented by
     /// [`IpProtocol::Other`], and [`crate::IPSEC_PROTO_ANY`].
-    pub fn protocol(&mut self, proto: IpProtocol) {
+    pub fn with_protocol(mut self, proto: IpProtocol) -> Self {
         self.id.proto = proto;
+        self
     }
 
-    /// Sets the transform mode.
-    pub fn mode(&mut self, mode: XfrmMode) {
+    /// Set the transform mode.
+    pub fn with_mode(mut self, mode: XfrmMode) -> Self {
         self.mode = mode;
+        self
     }
 
-    /// Sets the SPI.
-    pub fn spi(&mut self, spi: u32) {
+    /// Set the SPI.
+    pub fn with_spi(mut self, spi: u32) -> Self {
         self.id.spi = spi;
+        self
     }
 
-    /// Set true to make the use of this template optional.
-    /// The default is false (required).
-    pub fn optional(&mut self, optional: bool) {
+    /// Set whether the template is optional.
+    ///
+    /// The default is `false` (required).
+    pub fn with_optional(mut self, optional: bool) -> Self {
         self.optional = optional;
+        self
     }
 
-    /// Sets the replay request ID.
-    pub fn reqid(&mut self, reqid: u32) {
+    /// Set the replay request ID.
+    pub fn with_reqid(mut self, reqid: u32) -> Self {
         self.reqid = reqid;
+        self
     }
 }

@@ -530,6 +530,28 @@ fn test_xfrm_template_payload_length_is_validated() {
 }
 
 #[test]
+fn test_user_template_builders() {
+    let addr = IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1));
+    let template = XfrmUserTemplate::default()
+        .with_source(addr)
+        .with_destination(addr)
+        .with_protocol(IpProtocol::Esp)
+        .with_mode(XfrmMode::Tunnel)
+        .with_spi(0x100)
+        .with_optional(true)
+        .with_reqid(7);
+
+    assert_eq!(template.family, AF_INET);
+    assert_eq!(template.saddr.to_ipv4(), Ipv4Addr::new(192, 0, 2, 1));
+    assert_eq!(template.id.daddr.to_ipv4(), Ipv4Addr::new(192, 0, 2, 1));
+    assert_eq!(template.id.proto, IpProtocol::Esp);
+    assert_eq!(template.mode, XfrmMode::Tunnel);
+    assert_eq!(template.id.spi, 0x100);
+    assert!(template.optional);
+    assert_eq!(template.reqid, 7);
+}
+
+#[test]
 fn test_replay_esn_rejects_partial_bitmap_word() {
     // The replay ESN header is 24 bytes followed by a bitmap made of u32
     // words. A payload with a partial trailing word must not be silently
