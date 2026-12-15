@@ -2,4 +2,4 @@
 
 mod message;
 
-pub use self::message::XfrmDefaultMessage;
+pub use self::message::XfrmPolicyDefaultMessage;

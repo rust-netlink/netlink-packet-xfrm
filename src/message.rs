@@ -15,7 +15,7 @@ use crate::{
         XfrmPolicyExpireMessage, XfrmReportMessage,
     },
     policy::{
-        XfrmDefaultMessage, XfrmGetSpdInfoMessage, XfrmNewSpdInfoMessage,
+        XfrmGetSpdInfoMessage, XfrmNewSpdInfoMessage, XfrmPolicyDefaultMessage,
         XfrmPolicyDelGetMessage, XfrmPolicyFlushMessage,
         XfrmPolicyModifyMessage,
     },
@@ -50,9 +50,9 @@ pub enum XfrmMessage {
     /// Flush security policies (`XFRM_MSG_FLUSHPOLICY`).
     FlushPolicy(XfrmPolicyFlushMessage),
     /// Set the default policy actions (`XFRM_MSG_SETDEFAULT`).
-    SetPolicyDefault(XfrmDefaultMessage),
+    SetPolicyDefault(XfrmPolicyDefaultMessage),
     /// Query the default policy actions (`XFRM_MSG_GETDEFAULT`).
-    GetPolicyDefault(XfrmDefaultMessage),
+    GetPolicyDefault(XfrmPolicyDefaultMessage),
     /// Create a security association (`XFRM_MSG_NEWSA`).
     NewSa(XfrmStateModifyMessage),
     /// Allocate an SPI for a security association (`XFRM_MSG_ALLOCSPI`).
@@ -288,8 +288,8 @@ impl XfrmMessage {
             NewSpdInfo(_) => XfrmMessageType::NewSpdInfo,
             SetPolicy(_) => XfrmMessageType::SetPolicy,
             FlushPolicy(_) => XfrmMessageType::FlushPolicy,
-            SetPolicyDefault(_) => XfrmMessageType::SetDefault,
-            GetPolicyDefault(_) => XfrmMessageType::GetDefault,
+            SetPolicyDefault(_) => XfrmMessageType::SetPolicyDefault,
+            GetPolicyDefault(_) => XfrmMessageType::GetPolicyDefault,
             NewSa(_) => XfrmMessageType::NewSa,
             AllocSpi(_) => XfrmMessageType::AllocSpi,
             DelSa(_) => XfrmMessageType::DelSa,
@@ -441,14 +441,14 @@ impl ParseableParametrized<[u8], u16> for XfrmMessage {
                 let msg = XfrmMappingMessage::parse(buf).context(err)?;
                 Mapping(msg)
             }
-            XfrmMessageType::SetDefault => {
+            XfrmMessageType::SetPolicyDefault => {
                 let err = "failed to parse XFRM_MSG_SETDEFAULT message";
-                let msg = XfrmDefaultMessage::parse(buf).context(err)?;
+                let msg = XfrmPolicyDefaultMessage::parse(buf).context(err)?;
                 SetPolicyDefault(msg)
             }
-            XfrmMessageType::GetDefault => {
+            XfrmMessageType::GetPolicyDefault => {
                 let err = "failed to parse XFRM_MSG_GETDEFAULT message";
-                let msg = XfrmDefaultMessage::parse(buf).context(err)?;
+                let msg = XfrmPolicyDefaultMessage::parse(buf).context(err)?;
                 GetPolicyDefault(msg)
             }
             XfrmMessageType::Other(i) => {

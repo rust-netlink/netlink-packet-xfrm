@@ -11,13 +11,13 @@ use crate::{
     XfrmAddress, XfrmAddressFamily, XfrmAlg, XfrmAlgAead, XfrmAlgAuth,
     XfrmAlgName, XfrmAttribute, XfrmEncapTmpl, XfrmEncapType, XfrmId,
     XfrmMessage, XfrmMessageType, XfrmMode, XfrmMulticastGroup,
-    XfrmOffloadFlags, XfrmPolicyAction, XfrmPolicyDirection, XfrmPolicyFlags,
-    XfrmPolicyShare, XfrmPolicyType, XfrmSaDirection, XfrmSaExtraFlags,
-    XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi, XfrmSelector,
-    XfrmStateFlags, XfrmStateFlushMessage, XfrmUserMapping, XfrmUserOffloadDev,
-    XfrmUserPolicyDefault, XfrmUserPolicyDefaultAction, XfrmUserPolicyId,
-    XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserSaInfo, XfrmUserTemplate,
-    IPSEC_PROTO_ANY,
+    XfrmOffloadFlags, XfrmPolicyAction, XfrmPolicyDefaultAction,
+    XfrmPolicyDirection, XfrmPolicyFlags, XfrmPolicyShare, XfrmPolicyType,
+    XfrmSaDirection, XfrmSaExtraFlags, XfrmSecurityCtx, XfrmSecurityCtxAlg,
+    XfrmSecurityCtxDoi, XfrmSelector, XfrmStateFlags, XfrmStateFlushMessage,
+    XfrmUserMapping, XfrmUserOffloadDev, XfrmUserPolicyDefault,
+    XfrmUserPolicyId, XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserSaInfo,
+    XfrmUserTemplate, IPSEC_PROTO_ANY,
 };
 
 pub(crate) const AF_INET: XfrmAddressFamily = XfrmAddressFamily::Inet;
@@ -25,7 +25,8 @@ pub(crate) const AF_INET6: XfrmAddressFamily = XfrmAddressFamily::Inet6;
 
 #[test]
 fn test_public_xfrm_protocol_types() {
-    assert_eq!(u16::from(XfrmMessageType::GetDefault), 0x28);
+    assert_eq!(u16::from(XfrmMessageType::SetPolicyDefault), 0x27);
+    assert_eq!(u16::from(XfrmMessageType::GetPolicyDefault), 0x28);
     assert_eq!(u16::from(XfrmMessageType::MigrateState), 0x29);
     assert_eq!(u32::from(XfrmMulticastGroup::Migrate), 7);
     assert_eq!(u32::from(XfrmMulticastGroup::Mapping), 8);
@@ -145,8 +146,8 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
     assert_eq!(u8::from(XfrmPolicyType::Any), 255);
     assert_eq!(XfrmPolicyType::from(0xfa), XfrmPolicyType::Other(0xfa));
     assert_eq!(
-        XfrmUserPolicyDefaultAction::from(0xf9),
-        XfrmUserPolicyDefaultAction::Other(0xf9)
+        XfrmPolicyDefaultAction::from(0xf9),
+        XfrmPolicyDefaultAction::Other(0xf9)
     );
     assert_eq!(u8::from(XfrmSaDirection::Outbound), 2);
     assert_eq!(XfrmSaDirection::from(0xf8), XfrmSaDirection::Other(0xf8));
@@ -191,9 +192,9 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
     assert_eq!(XfrmUserPolicyType::parse(&raw).unwrap(), policy_type);
 
     let policy_default = XfrmUserPolicyDefault {
-        input: XfrmUserPolicyDefaultAction::Other(0xf8),
-        forward: XfrmUserPolicyDefaultAction::Other(0xf7),
-        output: XfrmUserPolicyDefaultAction::Other(0xf6),
+        input: XfrmPolicyDefaultAction::Other(0xf8),
+        forward: XfrmPolicyDefaultAction::Other(0xf7),
+        output: XfrmPolicyDefaultAction::Other(0xf6),
     };
     let mut raw = Vec::new();
     policy_default.emit(&mut raw).unwrap();
