@@ -113,15 +113,15 @@ impl From<XfrmAlgName> for [u8; XfrmAlgName::LEN] {
 
 /// An authentication or compression algorithm attribute.
 ///
-/// `alg_key_len` is the length of `alg_key` in bits. Use [`XfrmAlg::new`] to
-/// build a value whose key length always matches the key.
+/// The key length in bits is derived from `alg_key` and can be read with
+/// [`XfrmAlg::alg_key_len`]. Use [`XfrmAlg::new`] to build a value whose key
+/// length always matches the key.
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmAlg {
     /// Algorithm name.
     pub alg_name: XfrmAlgName,
-    /// Length of [`XfrmAlg::alg_key`] in bits.
-    pub alg_key_len: u32,
+    alg_key_len: u32,
     /// Algorithm key. For compression algorithms this is usually empty.
     pub alg_key: Vec<u8>,
 }
@@ -154,6 +154,11 @@ impl XfrmAlg {
             alg_key_len: key_len_bits(key)?,
             alg_key: key.to_vec(),
         })
+    }
+
+    /// Return the length of [`XfrmAlg::alg_key`] in bits.
+    pub fn alg_key_len(&self) -> u32 {
+        self.alg_key_len
     }
 
     /// Parse an algorithm attribute from its netlink payload.

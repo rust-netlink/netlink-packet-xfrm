@@ -15,16 +15,16 @@ const XFRM_ALG_AEAD_NAME_LEN: usize = 64;
 
 /// An AEAD algorithm attribute.
 ///
-/// `alg_key_len` is the length of `alg_key` in bits and `alg_icv_len` is the
-/// length of the integrity check value in bits. Use [`XfrmAlgAead::new`] to
-/// build a value whose key length always matches the key.
+/// The key length in bits is derived from `alg_key` and can be read with
+/// [`XfrmAlgAead::alg_key_len`]. `alg_icv_len` is the length of the integrity
+/// check value in bits. Use [`XfrmAlgAead::new`] to build a value whose key
+/// length always matches the key.
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmAlgAead {
     /// Algorithm name.
     pub alg_name: XfrmAlgName,
-    /// Length of [`XfrmAlgAead::alg_key`] in bits.
-    pub alg_key_len: u32,
+    alg_key_len: u32,
     /// Length of the integrity check value in bits.
     pub alg_icv_len: u32,
     /// Algorithm key.
@@ -65,6 +65,11 @@ impl XfrmAlgAead {
             alg_icv_len: icv_len,
             alg_key: key.to_vec(),
         })
+    }
+
+    /// Return the length of [`XfrmAlgAead::alg_key`] in bits.
+    pub fn alg_key_len(&self) -> u32 {
+        self.alg_key_len
     }
 
     /// Parse an AEAD algorithm attribute from its netlink payload.

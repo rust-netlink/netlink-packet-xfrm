@@ -337,18 +337,12 @@ fn test_xfrm_state_add_all_supported_attrs() {
             assert_eq!(msg.nlas.len(), 10);
             assert!(msg.nlas.iter().any(|nla| matches!(
                 nla,
-                XfrmAttribute::AuthenticationAlgTrunc(XfrmAlgAuth {
-                    alg_key_len: 256,
-                    alg_trunc_len: 128,
-                    ..
-                })
+                XfrmAttribute::AuthenticationAlgTrunc(alg)
+                    if alg.alg_key_len() == 256 && alg.alg_trunc_len == 128
             )));
             assert!(msg.nlas.iter().any(|nla| matches!(
                 nla,
-                XfrmAttribute::EncryptionAlg(XfrmAlg {
-                    alg_key_len: 128,
-                    ..
-                })
+                XfrmAttribute::EncryptionAlg(alg) if alg.alg_key_len() == 128
             )));
             assert!(msg.nlas.contains(&XfrmAttribute::EncapsulationTemplate(
                 XfrmEncapTmpl {
