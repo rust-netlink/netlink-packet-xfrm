@@ -52,7 +52,7 @@ const TCP_ENCAP_ESPINTCP: u16 = 7;
 pub enum XfrmEncapType {
     /// No encapsulation type was specified.
     #[default]
-    Unspecified,
+    Unspec,
     /// UDP encapsulation for ESP in UDP without IKE.
     UdpEspInUdpNonIke,
     /// UDP encapsulation for ESP in UDP.
@@ -66,7 +66,7 @@ pub enum XfrmEncapType {
 impl From<u16> for XfrmEncapType {
     fn from(value: u16) -> Self {
         match value {
-            0 => Self::Unspecified,
+            0 => Self::Unspec,
             UDP_ENCAP_ESPINUDP_NON_IKE => Self::UdpEspInUdpNonIke,
             UDP_ENCAP_ESPINUDP => Self::UdpEspInUdp,
             TCP_ENCAP_ESPINTCP => Self::TcpEspInTcp,
@@ -78,7 +78,7 @@ impl From<u16> for XfrmEncapType {
 impl From<XfrmEncapType> for u16 {
     fn from(value: XfrmEncapType) -> Self {
         match value {
-            XfrmEncapType::Unspecified => 0,
+            XfrmEncapType::Unspec => 0,
             XfrmEncapType::UdpEspInUdpNonIke => UDP_ENCAP_ESPINUDP_NON_IKE,
             XfrmEncapType::UdpEspInUdp => UDP_ENCAP_ESPINUDP,
             XfrmEncapType::TcpEspInTcp => TCP_ENCAP_ESPINTCP,
