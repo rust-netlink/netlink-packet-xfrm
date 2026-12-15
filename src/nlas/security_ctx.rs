@@ -4,6 +4,7 @@ use std::mem::size_of;
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    EncodeErrorKind,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -85,17 +86,14 @@ impl From<XfrmSecurityCtxAlg> for u8 {
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmSecurityCtx {
-    /// Total length of the attribute value.
-    pub len: u16,
-    /// Attribute type.
-    pub exttype: u16,
+    exttype: u16,
     /// Security context algorithm.
     pub ctx_alg: XfrmSecurityCtxAlg,
     /// Security context DOI.
     pub ctx_doi: XfrmSecurityCtxDoi,
-    /// Length of the context string.
-    pub ctx_len: u16,
     /// Security context string.
+    ///
+    /// The wire length fields are derived from this value when emitting.
     pub ctx_str: Vec<u8>,
 }
 
@@ -122,11 +120,9 @@ pub(crate) struct SecurityCtxBuffer {
 impl Default for XfrmSecurityCtx {
     fn default() -> Self {
         XfrmSecurityCtx {
-            len: XFRM_SEC_CTX_HEADER_LEN as u16,
             exttype: XFRMA_SEC_CTX,
             ctx_alg: XfrmSecurityCtxAlg::Selinux,
             ctx_doi: XfrmSecurityCtxDoi::Lsm,
-            ctx_len: 0,
             ctx_str: Vec::default(),
         }
     }
@@ -154,32 +150,44 @@ impl XfrmSecurityCtx {
             return Err(DecodeError::from("invalid XFRMA_SEC_CTX length"));
         }
         Ok(Self {
-            len: raw.len,
             exttype: raw.exttype,
             ctx_alg: XfrmSecurityCtxAlg::from(raw.ctx_alg),
             ctx_doi: XfrmSecurityCtxDoi::from(raw.ctx_doi),
-            ctx_len: raw.ctx_len,
             ctx_str: ctx_str.to_vec(),
         })
     }
 }
 
-impl From<&XfrmSecurityCtx> for SecurityCtxBuffer {
-    fn from(value: &XfrmSecurityCtx) -> Self {
-        Self {
-            len: value.len,
+impl TryFrom<&XfrmSecurityCtx> for SecurityCtxBuffer {
+    type Error = EncodeError;
+
+    fn try_from(value: &XfrmSecurityCtx) -> Result<Self, Self::Error> {
+        let max_ctx_len = u16::MAX as usize - XFRM_SEC_CTX_HEADER_LEN;
+        if value.ctx_str.len() > max_ctx_len {
+            return Err(EncodeError::new(
+                EncodeErrorKind::TooLarge,
+                format!(
+                    "security context is {} bytes, maximum is {} bytes",
+                    value.ctx_str.len(),
+                    max_ctx_len
+                ),
+            ));
+        }
+        let ctx_len = value.ctx_str.len() as u16;
+        let len = XFRM_SEC_CTX_HEADER_LEN as u16 + ctx_len;
+        Ok(Self {
+            len,
             exttype: value.exttype,
             ctx_alg: value.ctx_alg.into(),
             ctx_doi: value.ctx_doi.into(),
-            ctx_len: value.ctx_len,
-        }
+            ctx_len,
+        })
     }
 }
 
 impl Emitable for XfrmSecurityCtx {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
-        let raw = SecurityCtxBuffer::from(self);
-        let _header_len = size_of::<SecurityCtxBuffer>();
+        let raw = SecurityCtxBuffer::try_from(self)?;
         append_bytes(out, raw.as_bytes());
         append_bytes(out, &self.ctx_str);
         Ok(())
@@ -187,22 +195,30 @@ impl Emitable for XfrmSecurityCtx {
 }
 
 impl XfrmSecurityCtx {
-    /// Set the security context string and update the length fields.
+    /// Set the security context string.
     ///
     /// The context is stored with a NUL terminator. An existing trailing NUL
     /// is not duplicated, and the total context length including the
     /// terminator is limited to 256 bytes.
-    pub fn context(&mut self, secctx: &[u8]) {
+    pub fn context(&mut self, secctx: &[u8]) -> Result<(), EncodeError> {
         // The kernel limits the security context string to the page size,
         // which is commonly 4096. iproute2 uses a 256-byte buffer including
         // the NUL terminator, so keep the more restrictive bound.
         let secctx = secctx.strip_suffix(&[0]).unwrap_or(secctx);
-        let secctx = &secctx[..secctx.len().min(XFRM_SEC_CTX_MAX_STR_LEN - 1)];
+        if secctx.len() > XFRM_SEC_CTX_MAX_STR_LEN - 1 {
+            return Err(EncodeError::new(
+                EncodeErrorKind::TooLarge,
+                format!(
+                    "security context is {} bytes, maximum is {} bytes",
+                    secctx.len(),
+                    XFRM_SEC_CTX_MAX_STR_LEN - 1
+                ),
+            ));
+        }
         let mut ctx_str = Vec::with_capacity(secctx.len() + 1);
         ctx_str.extend_from_slice(secctx);
         ctx_str.push(0);
-        self.ctx_len = ctx_str.len() as u16;
         self.ctx_str = ctx_str;
-        self.len = XFRM_SEC_CTX_HEADER_LEN as u16 + self.ctx_len;
+        Ok(())
     }
 }

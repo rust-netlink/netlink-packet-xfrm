@@ -56,6 +56,10 @@
    `Nla::kind_bare()`, while unknown attributes keep their raw type word and
    flag bits. The blanket `NetlinkPayload` conversion in
    netlink-packet-core replaces the crate-local conversion.
+ - `XfrmSecurityCtx` no longer exposes the derived wire length fields or
+   the constant `exttype`; lengths are computed during emission.
+   `XfrmSecurityCtx::context()` now returns `Result` and rejects contexts
+   longer than 255 bytes instead of truncating them.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
