@@ -20,6 +20,16 @@ pub struct XfrmAllocSpiMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmAllocSpiMessage {
+    /// Create an SPI allocation request from its fixed-size SPI info.
+    pub fn new(spi_info: XfrmUserSpiInfo) -> Self {
+        Self {
+            spi_info,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmAllocSpiMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.spi_info.emit_nested(out)?;

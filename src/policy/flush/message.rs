@@ -13,6 +13,13 @@ pub struct XfrmPolicyFlushMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmPolicyFlushMessage {
+    /// Create a policy flush request from its attributes.
+    pub fn new(nlas: Vec<XfrmAttribute>) -> Self {
+        Self { nlas }
+    }
+}
+
 impl Emitable for XfrmPolicyFlushMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.nlas.as_slice().emit_nested(out)?;

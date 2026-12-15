@@ -79,6 +79,31 @@ pub(crate) struct UserMigrateStateBuffer {
 }
 
 impl XfrmUserMigrateState {
+    /// Create migrate-state parameters from their fields.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        id: XfrmUserSaId,
+        new_daddr: XfrmAddress,
+        new_saddr: XfrmAddress,
+        old_mark: XfrmMark,
+        new_selector: XfrmSelector,
+        new_reqid: u32,
+        flags: XfrmMigrateStateFlags,
+        new_family: XfrmAddressFamily,
+    ) -> Self {
+        Self {
+            id,
+            new_daddr,
+            new_saddr,
+            old_mark,
+            new_selector,
+            new_reqid,
+            flags,
+            new_family,
+            ..Self::default()
+        }
+    }
+
     /// Parse migrate-state parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = UserMigrateStateBuffer::ref_from_prefix(payload)

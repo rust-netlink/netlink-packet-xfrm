@@ -23,6 +23,16 @@ pub struct XfrmNewSadInfoMessage {
     pub nlas: Vec<XfrmSadInfoAttribute>,
 }
 
+impl XfrmNewSadInfoMessage {
+    /// Create a SAD info message from its flags.
+    pub fn new(flags: u32) -> Self {
+        Self {
+            flags,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmNewSadInfoMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);

@@ -352,6 +352,115 @@ fn public_values_are_constructible() {
 }
 
 #[test]
+fn new_constructors_are_public() {
+    let addr = XfrmAddress::default();
+    let selector = XfrmSelector::default();
+    let policy = XfrmUserPolicyInfo::new(selector);
+    let sa_info = XfrmUserSaInfo::default();
+    let id = XfrmId::new(addr, 0x100, IpProtocol::Esp);
+    let sa_id = XfrmUserSaId::new(
+        addr,
+        0x100,
+        XfrmAddressFamily::Inet,
+        IpProtocol::Esp,
+    );
+    let mark = XfrmMark::new(1, 0xffff);
+    let policy_id =
+        XfrmUserPolicyId::new(selector, 1, XfrmPolicyDirection::Out);
+    let migrate_state = XfrmUserMigrateState::new(
+        sa_id,
+        addr,
+        addr,
+        mark,
+        selector,
+        1,
+        XfrmMigrateStateFlags::ClearOffload,
+        XfrmAddressFamily::Inet,
+    );
+    let template = XfrmUserTemplate::new(
+        id,
+        XfrmAddressFamily::Inet,
+        addr,
+        1,
+        XfrmMode::Tunnel,
+        XfrmPolicyShare::Any,
+        false,
+        u32::MAX,
+        u32::MAX,
+        u32::MAX,
+    );
+    let acquire = XfrmUserAcquire::new(id, addr, selector, policy, 0, 0, 0, 0);
+    let policy_default = XfrmUserPolicyDefault::new(
+        XfrmPolicyDefaultAction::Accept,
+        XfrmPolicyDefaultAction::Block,
+        XfrmPolicyDefaultAction::Unspec,
+    );
+    let policy_expire = XfrmUserPolicyExpire::new(policy, true);
+    let report = XfrmUserReport::new(IpProtocol::Esp, selector);
+    let spi_info = XfrmUserSpiInfo::new(sa_info, 0x100, 0xffff);
+    let async_id = XfrmAsyncEventId::new(
+        sa_id,
+        addr,
+        XfrmAsyncEventFlags::ReplayThreshold,
+        1,
+    );
+
+    assert_eq!(template.id.protocol, IpProtocol::Esp);
+    assert_eq!(policy_default.input, XfrmPolicyDefaultAction::Accept);
+
+    let _ = XfrmAddress::new([0; 16]);
+    let _ = XfrmAddressFilter::new(addr, addr, XfrmAddressFamily::Inet, 24, 24);
+    let _ = XfrmEncapTmpl::new(XfrmEncapType::UdpEspInUdp, 4500, 4501, addr);
+    let _ = XfrmLifetimeConfig::new(1, 2, 3, 4, 5, 6, 7, 8);
+    let _ = XfrmLifetime::new(1, 2, 3, 4);
+    let _ = XfrmReplay::new(1, 2, 3);
+    let _ = XfrmReplayEsn::new(1, 1, 1, 0, 0, 32, vec![0]);
+    let _ = XfrmSecurityCtx::new(
+        XfrmSecurityCtxAlg::Selinux,
+        XfrmSecurityCtxDoi::Lsm,
+        b"ctx",
+    )
+    .unwrap();
+    let _ = XfrmUserKmAddress::new(addr, addr, XfrmAddressFamily::Inet);
+    let _ = XfrmUserMigrate::new(
+        addr,
+        addr,
+        addr,
+        addr,
+        IpProtocol::Esp,
+        XfrmMode::Tunnel,
+        1,
+        XfrmAddressFamily::Inet,
+        XfrmAddressFamily::Inet,
+    );
+    let _ = XfrmUserOffloadDev::new(1, XfrmOffloadFlags::Inbound);
+    let _ = XfrmSpdInfo::new(1, 2, 3, 4, 5, 6);
+    let _ = XfrmSpdHInfo::new(1, 2);
+    let _ = XfrmSpdHThresh::new(1, 2);
+    let _ = XfrmSadHInfo::new(1, 2);
+    let _ = XfrmStats::new(1, 2, 3);
+    let _ = XfrmUserExpire::new(sa_info, false);
+    let _ = XfrmUserMapping::new(sa_id, 1, addr, addr, 4500, 4501);
+    let _ = XfrmUserPolicyType::new(XfrmPolicyType::Sub);
+
+    let _ = XfrmAcquireMessage::new(acquire);
+    let _ = XfrmAllocSpiMessage::new(spi_info);
+    let _ = XfrmGetDumpMessage::new(Vec::new());
+    let _ = XfrmMigrateMessage::new(policy_id);
+    let _ = XfrmMigrateStateMessage::new(migrate_state);
+    let _ = XfrmNewAsyncEventMessage::new(async_id);
+    let _ = XfrmNewSadInfoMessage::new(0);
+    let _ = XfrmNewSpdInfoMessage::new(0);
+    let _ = XfrmPolicyDelGetMessage::new(policy_id);
+    let _ = XfrmPolicyExpireMessage::new(policy_expire);
+    let _ = XfrmPolicyFlushMessage::new(Vec::new());
+    let _ = XfrmPolicyModifyMessage::new(policy);
+    let _ = XfrmReportMessage::new(report);
+    let _ = XfrmStateDelGetMessage::new(sa_id);
+    let _ = XfrmStateModifyMessage::new(sa_info);
+}
+
+#[test]
 fn xfrm_message_variants_and_types_are_public() {
     let cases = [
         (

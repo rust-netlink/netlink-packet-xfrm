@@ -34,6 +34,11 @@ pub(crate) struct MarkBuffer {
 }
 
 impl XfrmMark {
+    /// Create a mark from its value and mask.
+    pub fn new(value: u32, mask: u32) -> Self {
+        Self { value, mask }
+    }
+
     /// Parse a mark from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = MarkBuffer::ref_from_prefix(payload).map_err(|_| {

@@ -336,6 +336,14 @@ fn test_security_context_length_is_validated() {
 
 #[test]
 fn test_security_context_builder_keeps_nul_terminator() {
+    let ctx = XfrmSecurityCtx::new(
+        XfrmSecurityCtxAlg::Selinux,
+        XfrmSecurityCtxDoi::Lsm,
+        b"ctx",
+    )
+    .unwrap();
+    assert_eq!(ctx.ctx_str, b"ctx\0");
+
     let mut ctx = XfrmSecurityCtx::default();
     let err = ctx.context(&[b'x'; 256]).unwrap_err();
     assert_eq!(err.kind(), DecodeErrorKind::InvalidLength);

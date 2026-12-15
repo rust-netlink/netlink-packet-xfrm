@@ -46,6 +46,25 @@ pub(crate) struct SpdInfoBuffer {
 }
 
 impl XfrmSpdInfo {
+    /// Create SPD counters from their fields.
+    pub fn new(
+        incnt: u32,
+        outcnt: u32,
+        fwdcnt: u32,
+        inscnt: u32,
+        outscnt: u32,
+        fwdscnt: u32,
+    ) -> Self {
+        Self {
+            incnt,
+            outcnt,
+            fwdcnt,
+            inscnt,
+            outscnt,
+            fwdscnt,
+        }
+    }
+
     /// Parse SPD counters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -115,6 +134,11 @@ pub(crate) struct SpdHInfoBuffer {
 }
 
 impl XfrmSpdHInfo {
+    /// Create SPD hash table information from its fields.
+    pub fn new(spdhcnt: u32, spdhmcnt: u32) -> Self {
+        Self { spdhcnt, spdhmcnt }
+    }
+
     /// Parse SPD hash table information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
@@ -176,6 +200,11 @@ pub(crate) struct SpdHThreshBuffer {
 }
 
 impl XfrmSpdHThresh {
+    /// Create an SPD hash threshold from its fields.
+    pub fn new(lbits: u8, rbits: u8) -> Self {
+        Self { lbits, rbits }
+    }
+
     /// Parse an SPD hash threshold from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

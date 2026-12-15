@@ -52,6 +52,11 @@ impl Default for XfrmUserSpiInfo {
 }
 
 impl XfrmUserSpiInfo {
+    /// Create SPI allocation parameters from their fields.
+    pub fn new(info: XfrmUserSaInfo, min: u32, max: u32) -> Self {
+        Self { info, min, max }
+    }
+
     /// Parse SPI allocation parameters from their netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

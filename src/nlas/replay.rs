@@ -37,6 +37,11 @@ pub(crate) struct ReplayBuffer {
 }
 
 impl XfrmReplay {
+    /// Create replay state from its fields.
+    pub fn new(oseq: u32, seq: u32, bitmap: u32) -> Self {
+        Self { oseq, seq, bitmap }
+    }
+
     /// Parse replay state from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

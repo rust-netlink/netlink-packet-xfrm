@@ -20,6 +20,16 @@ pub struct XfrmNewAsyncEventMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmNewAsyncEventMessage {
+    /// Create an async event update from its fixed-size identity.
+    pub fn new(id: XfrmAsyncEventId) -> Self {
+        Self {
+            id,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmNewAsyncEventMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.id.emit_nested(out)?;

@@ -42,6 +42,19 @@ pub(crate) struct UserPolicyIdBuffer {
 }
 
 impl XfrmUserPolicyId {
+    /// Create a policy identifier from its fields.
+    pub fn new(
+        selector: XfrmSelector,
+        index: u32,
+        direction: XfrmPolicyDirection,
+    ) -> Self {
+        Self {
+            selector,
+            index,
+            direction,
+        }
+    }
+
     /// Parse a policy identifier from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

@@ -21,6 +21,16 @@ pub struct XfrmMigrateStateMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmMigrateStateMessage {
+    /// Create a migrate-state message from its fixed-size parameters.
+    pub fn new(user_migrate_state: XfrmUserMigrateState) -> Self {
+        Self {
+            user_migrate_state,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmMigrateStateMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.user_migrate_state.emit_nested(out)?;

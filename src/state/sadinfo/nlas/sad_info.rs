@@ -34,6 +34,11 @@ pub(crate) struct SadHInfoBuffer {
 }
 
 impl XfrmSadHInfo {
+    /// Create SAD hash table information from its fields.
+    pub fn new(sadhcnt: u32, sadhmcnt: u32) -> Self {
+        Self { sadhcnt, sadhmcnt }
+    }
+
     /// Parse SAD hash table information from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =

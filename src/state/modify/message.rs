@@ -20,6 +20,16 @@ pub struct XfrmStateModifyMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmStateModifyMessage {
+    /// Create a state create or update request from its state info.
+    pub fn new(user_sa_info: XfrmUserSaInfo) -> Self {
+        Self {
+            user_sa_info,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmStateModifyMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.user_sa_info.emit_nested(out)?;

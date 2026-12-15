@@ -22,6 +22,16 @@ pub struct XfrmNewSpdInfoMessage {
     pub nlas: Vec<XfrmSpdInfoAttribute>,
 }
 
+impl XfrmNewSpdInfoMessage {
+    /// Create an SPD info message from its flags.
+    pub fn new(flags: u32) -> Self {
+        Self {
+            flags,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmNewSpdInfoMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         append_u32(out, self.flags);

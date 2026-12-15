@@ -20,6 +20,16 @@ pub struct XfrmStateDelGetMessage {
     pub nlas: Vec<XfrmAttribute>,
 }
 
+impl XfrmStateDelGetMessage {
+    /// Create a state delete or query request from its identifier.
+    pub fn new(user_sa_id: XfrmUserSaId) -> Self {
+        Self {
+            user_sa_id,
+            nlas: Vec::new(),
+        }
+    }
+}
+
 impl Emitable for XfrmStateDelGetMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         self.user_sa_id.emit_nested(out)?;
