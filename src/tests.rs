@@ -903,10 +903,9 @@ fn test_algorithm_name_and_constructors() {
 }
 
 #[test]
-fn test_address_display_and_from_str() {
+fn test_address_from_str_and_ip_conversions() {
     let ipv4: XfrmAddress = "192.0.2.1".parse().unwrap();
     assert_eq!(ipv4.to_ipv4(), Ipv4Addr::new(192, 0, 2, 1));
-    assert_eq!(ipv4.to_string(), "192.0.2.1");
     assert_eq!(
         XfrmAddress::from(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1))),
         ipv4
@@ -914,7 +913,15 @@ fn test_address_display_and_from_str() {
 
     let ipv6: XfrmAddress = "2001:db8::1".parse().unwrap();
     assert_eq!(ipv6.to_ipv6(), Ipv6Addr::from_str("2001:db8::1").unwrap());
-    assert_eq!(ipv6.to_string(), "2001:db8::1");
+
+    // `2001:db8::` has zeroes in bytes 4..16. Keep the raw and IPv6 views
+    // intact instead of inferring an IPv4 family from trailing zero bytes.
+    let ipv6_prefix: XfrmAddress = "2001:db8::".parse().unwrap();
+    assert_eq!(
+        ipv6_prefix.to_ipv6(),
+        Ipv6Addr::from_str("2001:db8::").unwrap()
+    );
+    assert_eq!(&ipv6_prefix.addr[4..], &[0u8; 12]);
 
     assert!("not-an-address".parse::<XfrmAddress>().is_err());
 }

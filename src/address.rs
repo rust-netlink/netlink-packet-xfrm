@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 
 use std::{
-    fmt,
     mem::size_of,
     net::{AddrParseError, IpAddr, Ipv4Addr, Ipv6Addr},
     str::FromStr,
@@ -91,23 +90,6 @@ impl XfrmAddress {
         match ip {
             IpAddr::V4(v4) => Self::from_ipv4(v4),
             IpAddr::V6(v6) => Self::from_ipv6(v6),
-        }
-    }
-}
-
-impl fmt::Display for XfrmAddress {
-    /// Format the address using the same heuristic as the XFRM wire format.
-    ///
-    /// If all bytes after the first four are zero the value is treated as an
-    /// IPv4 address, otherwise it is treated as an IPv6 address. This makes
-    /// the all-zero address format as `0.0.0.0`; format the result of
-    /// [`XfrmAddress::to_ipv6`] directly if the IPv6 unspecified address is
-    /// required.
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if self.addr[4..].iter().all(|byte| *byte == 0) {
-            self.to_ipv4().fmt(f)
-        } else {
-            self.to_ipv6().fmt(f)
         }
     }
 }
