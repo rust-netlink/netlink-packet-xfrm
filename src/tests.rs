@@ -8,16 +8,16 @@ use std::{
 use netlink_packet_core::*;
 
 use crate::{
-    XfrmAddress, XfrmAddressFamily, XfrmAlg, XfrmAlgAead, XfrmAlgAuth,
-    XfrmAlgName, XfrmAttribute, XfrmEncapTmpl, XfrmEncapType, XfrmId,
-    XfrmMessage, XfrmMessageType, XfrmMode, XfrmMulticastGroup,
+    XfrmAddress, XfrmAddressFamily, XfrmAddressFilter, XfrmAlg, XfrmAlgAead,
+    XfrmAlgAuth, XfrmAlgName, XfrmAttribute, XfrmEncapTmpl, XfrmEncapType,
+    XfrmId, XfrmMessage, XfrmMessageType, XfrmMode, XfrmMulticastGroup,
     XfrmOffloadFlags, XfrmPolicyAction, XfrmPolicyDefaultAction,
     XfrmPolicyDirection, XfrmPolicyFlags, XfrmPolicyShare, XfrmPolicyType,
     XfrmSaDirection, XfrmSaExtraFlags, XfrmSecurityCtx, XfrmSecurityCtxAlg,
     XfrmSecurityCtxDoi, XfrmSelector, XfrmStateFlags, XfrmStateFlushMessage,
     XfrmUserMapping, XfrmUserOffloadDev, XfrmUserPolicyDefault,
-    XfrmUserPolicyId, XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserSaInfo,
-    XfrmUserTemplate, IPSEC_PROTO_ANY,
+    XfrmUserPolicyId, XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserSaId,
+    XfrmUserSaInfo, XfrmUserTemplate, IPSEC_PROTO_ANY,
 };
 
 pub(crate) const AF_INET: XfrmAddressFamily = XfrmAddressFamily::Inet;
@@ -82,6 +82,41 @@ fn test_address_family_conversions() {
         XfrmSelector::parse(&raw).unwrap().family,
         XfrmAddressFamily::Other(0xfffe)
     );
+}
+
+#[test]
+fn test_address_setters_accept_ip_types() {
+    let v4 = Ipv4Addr::new(192, 0, 2, 1);
+    let v6 = Ipv6Addr::from_str("2001:db8::1").unwrap();
+
+    assert_eq!(XfrmAddress::from_ip(v4), XfrmAddress::from_ipv4(v4));
+
+    let mut selector = XfrmSelector::new(v4, 24, v4, 24).unwrap();
+    assert_eq!(selector.family, AF_INET);
+    selector.source_prefix(v6, 64);
+    selector.destination_prefix(v6, 64);
+    assert_eq!(selector.family, AF_INET6);
+
+    let mut filter = XfrmAddressFilter::default();
+    filter.source_prefix(v4, 24);
+    filter.destination_prefix(v4, 24);
+    assert_eq!(filter.family, AF_INET);
+
+    let mut sa = XfrmUserSaInfo::new(v4, v4).unwrap();
+    sa.source(v6);
+    sa.destination(v6);
+    assert_eq!(sa.family, AF_INET6);
+
+    let mut sa_id = XfrmUserSaId::default();
+    sa_id.destination(v4);
+    assert_eq!(sa_id.family, AF_INET);
+
+    let template = XfrmUserTemplate::default()
+        .with_source(v4)
+        .with_destination(v4);
+    assert_eq!(template.family, AF_INET);
+    assert_eq!(template.saddr, XfrmAddress::from_ipv4(v4));
+    assert_eq!(template.id.daddr, XfrmAddress::from_ipv4(v4));
 }
 
 #[test]

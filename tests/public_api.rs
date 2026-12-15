@@ -370,6 +370,7 @@ fn core_reexports_are_public() {
 
 #[test]
 fn new_constructors_are_public() {
+    let ipv4 = Ipv4Addr::new(192, 0, 2, 1);
     let addr = XfrmAddress::default();
     let selector = XfrmSelector::default();
     let policy = XfrmUserPolicyInfo::new(selector);
@@ -426,6 +427,20 @@ fn new_constructors_are_public() {
     assert_eq!(policy_default.input, XfrmPolicyDefaultAction::Accept);
 
     let _ = XfrmAddress::new([0; 16]);
+    let _ = XfrmAddress::from_ip(ipv4);
+    let mut direct_selector = XfrmSelector::new(ipv4, 24, ipv4, 24).unwrap();
+    direct_selector.source_prefix(ipv4, 24);
+    direct_selector.destination_prefix(ipv4, 24);
+    let mut direct_filter = XfrmAddressFilter::default();
+    direct_filter.source_prefix(ipv4, 24);
+    direct_filter.destination_prefix(ipv4, 24);
+    let mut direct_sa = XfrmUserSaInfo::new(ipv4, ipv4).unwrap();
+    direct_sa.source(ipv4);
+    direct_sa.destination(ipv4);
+    XfrmUserSaId::default().destination(ipv4);
+    let _ = XfrmUserTemplate::default()
+        .with_source(ipv4)
+        .with_destination(ipv4);
     let _ = XfrmAddressFilter::new(addr, addr, XfrmAddressFamily::Inet, 24, 24);
     let _ = XfrmEncapTmpl::new(XfrmEncapType::UdpEspInUdp, 4500, 4501, addr);
     let _ = XfrmLifetimeConfig::new(1, 2, 3, 4, 5, 6, 7, 8);

@@ -185,11 +185,13 @@ impl XfrmSelector {
     /// gets a prefix length of zero, matching the behavior of the kernel
     /// helper macros.
     pub fn new(
-        saddr: IpAddr,
+        saddr: impl Into<IpAddr>,
         prefixlen_s: u8,
-        daddr: IpAddr,
+        daddr: impl Into<IpAddr>,
         prefixlen_d: u8,
     ) -> Result<Self, DecodeError> {
+        let saddr = saddr.into();
+        let daddr = daddr.into();
         if saddr.is_ipv4() != daddr.is_ipv4() {
             return Err(DecodeError::new(
                 DecodeErrorKind::InvalidValue,
@@ -249,7 +251,8 @@ impl XfrmSelector {
     }
 
     /// Set the source prefix.
-    pub fn source_prefix(&mut self, addr: IpAddr, prefixlen: u8) {
+    pub fn source_prefix(&mut self, addr: impl Into<IpAddr>, prefixlen: u8) {
+        let addr = addr.into();
         self.saddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
@@ -261,7 +264,12 @@ impl XfrmSelector {
     }
 
     /// Set the destination prefix.
-    pub fn destination_prefix(&mut self, addr: IpAddr, prefixlen: u8) {
+    pub fn destination_prefix(
+        &mut self,
+        addr: impl Into<IpAddr>,
+        prefixlen: u8,
+    ) {
+        let addr = addr.into();
         self.daddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {

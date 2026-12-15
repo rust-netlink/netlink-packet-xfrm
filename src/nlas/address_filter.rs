@@ -116,7 +116,8 @@ impl XfrmAddressFilter {
     }
 
     /// Set the source prefix.
-    pub fn source_prefix(&mut self, addr: IpAddr, prefixlen: u8) {
+    pub fn source_prefix(&mut self, addr: impl Into<IpAddr>, prefixlen: u8) {
+        let addr = addr.into();
         self.saddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
@@ -128,7 +129,12 @@ impl XfrmAddressFilter {
     }
 
     /// Set the destination prefix.
-    pub fn destination_prefix(&mut self, addr: IpAddr, prefixlen: u8) {
+    pub fn destination_prefix(
+        &mut self,
+        addr: impl Into<IpAddr>,
+        prefixlen: u8,
+    ) {
+        let addr = addr.into();
         self.daddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
