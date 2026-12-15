@@ -34,7 +34,7 @@ impl Emitable for XfrmDefaultMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
         let header_len = size_of::<UserPolicyDefaultBuffer>();
         self.user_policy.emit_nested(out)?;
-        append_nlmsg_padding(out, header_len);
+        append_nlmsg_padding(out, header_len)?;
         self.nlas.as_slice().emit_nested(out)?;
         Ok(())
     }
