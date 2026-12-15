@@ -10,7 +10,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 const XFRMA_REPLAY_ESN_MAX_BITS: usize = 4096;
 const XFRM_REPLAY_ESN_MAX_BMP_WORDS: u32 =
-    (XFRMA_REPLAY_ESN_MAX_BITS / (size_of::<u32>() * 8)) as u32;
+    (XFRMA_REPLAY_ESN_MAX_BITS / (u32::BITS as usize)) as u32;
 
 /// Extended sequence number replay window state.
 #[derive(Debug, Clone, Eq, PartialEq, Default)]

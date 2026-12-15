@@ -71,8 +71,10 @@ fn test_address_family_conversions() {
         XfrmAddressFamily::Inet6
     );
 
-    let mut selector = XfrmSelector::default();
-    selector.family = XfrmAddressFamily::Other(0xfffe);
+    let selector = XfrmSelector {
+        family: XfrmAddressFamily::Other(0xfffe),
+        ..Default::default()
+    };
     let mut raw = Vec::new();
     selector.emit(&mut raw).unwrap();
     assert_eq!(
