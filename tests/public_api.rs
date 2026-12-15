@@ -75,15 +75,15 @@ fn public_values_are_constructible() {
         .with_destination_port(443)
         .with_ifindex(2)
         .with_user(1000);
-    selector.source_prefix(ip4, 24);
-    selector.destination_prefix(ip4, 24);
+    selector.set_source_prefix(ip4, 24);
+    selector.set_destination_prefix(ip4, 24);
     assert_eq!(selector.family, XfrmAddressFamily::Inet);
 
     let mut address_filter = XfrmAddressFilter::default();
     address_filter.prefixlen_s = 24;
     address_filter.prefixlen_d = 24;
-    address_filter.source_prefix(ip4, 24);
-    address_filter.destination_prefix(ip4, 24);
+    address_filter.set_source_prefix(ip4, 24);
+    address_filter.set_destination_prefix(ip4, 24);
     assert_eq!(address_filter.family, XfrmAddressFamily::Inet);
 
     let mut sa = XfrmUserSaInfo::new(ip4, ip4)
@@ -99,8 +99,8 @@ fn public_values_are_constructible() {
         .with_lifetime_cfg(XfrmLifetimeConfig::default())
         .with_lifetime_cur(XfrmLifetime::default())
         .with_stats(XfrmStats::default());
-    sa.source(ip4);
-    sa.destination(ip4);
+    sa.set_source(ip4);
+    sa.set_destination(ip4);
     assert_eq!(sa.family, XfrmAddressFamily::Inet);
     assert_eq!(XfrmLifetimeConfig::INFINITE, u64::MAX);
 
@@ -127,16 +127,16 @@ fn public_values_are_constructible() {
     assert_eq!(policy_id.direction, XfrmPolicyDirection::In);
 
     let mut sa_id = XfrmUserSaId::default();
-    sa_id.destination(ip4);
+    sa_id.set_destination(ip4);
     assert_eq!(sa_id.family, XfrmAddressFamily::Inet);
 
     let mut spi_info = XfrmUserSpiInfo::default();
-    spi_info.protocol(IpProtocol::Comp);
-    spi_info.spi_range(0x100, 0xffff);
+    spi_info.set_protocol(IpProtocol::Comp);
+    spi_info.set_spi_range(0x100, 0xffff);
 
     let mut security_ctx = XfrmSecurityCtx::default();
     security_ctx
-        .context(b"system_u:object_r:ipsec_spd_t:s0")
+        .set_context(b"system_u:object_r:ipsec_spd_t:s0")
         .unwrap();
     security_ctx.ctx_alg = XfrmSecurityCtxAlg::Selinux;
     security_ctx.ctx_doi = XfrmSecurityCtxDoi::Lsm;
@@ -430,15 +430,15 @@ fn new_constructors_are_public() {
     let _ = XfrmAddress::new([0; 16]);
     let _ = XfrmAddress::from_ip(ipv4);
     let mut direct_selector = XfrmSelector::new(ipv4, 24, ipv4, 24).unwrap();
-    direct_selector.source_prefix(ipv4, 24);
-    direct_selector.destination_prefix(ipv4, 24);
+    direct_selector.set_source_prefix(ipv4, 24);
+    direct_selector.set_destination_prefix(ipv4, 24);
     let mut direct_filter = XfrmAddressFilter::default();
-    direct_filter.source_prefix(ipv4, 24);
-    direct_filter.destination_prefix(ipv4, 24);
+    direct_filter.set_source_prefix(ipv4, 24);
+    direct_filter.set_destination_prefix(ipv4, 24);
     let mut direct_sa = XfrmUserSaInfo::new(ipv4, ipv4).unwrap();
-    direct_sa.source(ipv4);
-    direct_sa.destination(ipv4);
-    XfrmUserSaId::default().destination(ipv4);
+    direct_sa.set_source(ipv4);
+    direct_sa.set_destination(ipv4);
+    XfrmUserSaId::default().set_destination(ipv4);
     let _ = XfrmUserTemplate::default()
         .with_source(ipv4)
         .with_destination(ipv4);

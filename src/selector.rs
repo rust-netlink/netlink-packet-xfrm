@@ -209,8 +209,8 @@ impl XfrmSelector {
             ));
         }
         let mut selector = Self::default();
-        selector.source_prefix(saddr, prefixlen_s);
-        selector.destination_prefix(daddr, prefixlen_d);
+        selector.set_source_prefix(saddr, prefixlen_s);
+        selector.set_destination_prefix(daddr, prefixlen_d);
         Ok(selector)
     }
 
@@ -251,7 +251,11 @@ impl XfrmSelector {
     }
 
     /// Set the source prefix.
-    pub fn source_prefix(&mut self, addr: impl Into<IpAddr>, prefixlen: u8) {
+    pub fn set_source_prefix(
+        &mut self,
+        addr: impl Into<IpAddr>,
+        prefixlen: u8,
+    ) {
         let addr = addr.into();
         self.saddr = XfrmAddress::from_ip(addr);
 
@@ -264,7 +268,7 @@ impl XfrmSelector {
     }
 
     /// Set the destination prefix.
-    pub fn destination_prefix(
+    pub fn set_destination_prefix(
         &mut self,
         addr: impl Into<IpAddr>,
         prefixlen: u8,

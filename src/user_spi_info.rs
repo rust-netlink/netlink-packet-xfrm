@@ -102,7 +102,7 @@ impl Emitable for XfrmUserSpiInfo {
 
 impl XfrmUserSpiInfo {
     /// Set the IPsec protocol and adjust the SPI range for compression.
-    pub fn protocol(&mut self, protocol: IpProtocol) {
+    pub fn set_protocol(&mut self, protocol: IpProtocol) {
         self.info.id.protocol = protocol;
         // The IPComp SPI is 16-bit.
         if (protocol == IpProtocol::Comp) && (self.max > 0xffff) {
@@ -110,7 +110,7 @@ impl XfrmUserSpiInfo {
         }
     }
     /// Set the SPI range.
-    pub fn spi_range(&mut self, spi_min: u32, spi_max: u32) {
+    pub fn set_spi_range(&mut self, spi_min: u32, spi_max: u32) {
         self.min = spi_min;
         if (self.info.id.protocol == IpProtocol::Comp) && (spi_max > 0xffff) {
             self.max = 0xffff;
