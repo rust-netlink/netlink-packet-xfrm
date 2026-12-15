@@ -495,8 +495,44 @@ fn test_replay_esn_rejects_partial_bitmap_word() {
     let payload = vec![0u8; 24 + 3];
     assert!(crate::XfrmReplayEsn::parse(&payload).is_err());
 
-    let payload = vec![0u8; 24 + 4];
+    let mut payload = vec![0u8; 24 + 4];
+    payload[0..4].copy_from_slice(&1u32.to_ne_bytes());
     assert!(crate::XfrmReplayEsn::parse(&payload).is_ok());
+}
+
+#[test]
+fn test_replay_esn_bitmap_length_validation() {
+    // Header-only requests may specify bmp_len without bitmap words.
+    let mut header_only = vec![0u8; 24];
+    header_only[0..4].copy_from_slice(&4u32.to_ne_bytes());
+    let esn = crate::XfrmReplayEsn::parse(&header_only).unwrap();
+    assert_eq!(esn.bmp_len, 4);
+    assert!(esn.bmp.is_empty());
+    let mut out = Vec::new();
+    esn.emit(&mut out).unwrap();
+    assert_eq!(out, header_only);
+
+    // Accept the maximum of 128 u32 bitmap words.
+    let mut payload = vec![0u8; 24 + 4 * 128];
+    payload[0..4].copy_from_slice(&128u32.to_ne_bytes());
+    assert!(crate::XfrmReplayEsn::parse(&payload).is_ok());
+
+    // Reject lengths above the kernel maximum and mismatched word counts.
+    payload[0..4].copy_from_slice(&129u32.to_ne_bytes());
+    assert!(crate::XfrmReplayEsn::parse(&payload).is_err());
+
+    let mut payload = vec![0u8; 24 + 4];
+    payload[0..4].copy_from_slice(&2u32.to_ne_bytes());
+    assert!(crate::XfrmReplayEsn::parse(&payload).is_err());
+
+    let esn = crate::XfrmReplayEsn {
+        bmp_len: 2,
+        bmp: vec![0],
+        ..Default::default()
+    };
+    let mut out = Vec::new();
+    assert!(esn.emit(&mut out).is_err());
+    assert!(out.is_empty());
 }
 
 #[test]
