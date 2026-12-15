@@ -12,19 +12,19 @@ use crate::{split_fixed_with_padding, UserMappingBuffer, XfrmUserMapping};
 #[non_exhaustive]
 pub struct XfrmMappingMessage {
     /// Details of the mapping change.
-    pub map: XfrmUserMapping,
+    pub mapping: XfrmUserMapping,
 }
 
 impl XfrmMappingMessage {
     /// Create a mapping message from the fixed-size mapping information.
-    pub fn new(map: XfrmUserMapping) -> Self {
-        Self { map }
+    pub fn new(mapping: XfrmUserMapping) -> Self {
+        Self { mapping }
     }
 }
 
 impl Emitable for XfrmMappingMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
-        self.map.emit_nested(out)?;
+        self.mapping.emit_nested(out)?;
         Ok(())
     }
 }
@@ -38,8 +38,8 @@ impl Parseable<[u8]> for XfrmMappingMessage {
                 "unexpected trailing bytes in XFRM_MSG_MAPPING message",
             ));
         }
-        let map = XfrmUserMapping::parse(header)
+        let mapping = XfrmUserMapping::parse(header)
             .context("failed to parse monitor mapping message info")?;
-        Ok(Self { map })
+        Ok(Self { mapping })
     }
 }

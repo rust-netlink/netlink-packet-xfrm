@@ -369,15 +369,15 @@ fn test_xfrm_mapping() {
     else {
         panic!("expected MAPPING");
     };
-    assert_eq!(msg.map.id.daddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 2));
-    assert_eq!(msg.map.id.spi, 0x100);
-    assert_eq!(msg.map.id.family, AF_INET);
-    assert_eq!(msg.map.id.proto, IpProtocol::Esp);
-    assert_eq!(msg.map.reqid, 1);
-    assert_eq!(msg.map.old_saddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 1));
-    assert_eq!(msg.map.new_saddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 1));
-    assert_eq!(msg.map.old_sport, 4500);
-    assert_eq!(msg.map.new_sport, 4501);
+    assert_eq!(msg.mapping.id.daddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 2));
+    assert_eq!(msg.mapping.id.spi, 0x100);
+    assert_eq!(msg.mapping.id.family, AF_INET);
+    assert_eq!(msg.mapping.id.proto, IpProtocol::Esp);
+    assert_eq!(msg.mapping.reqid, 1);
+    assert_eq!(msg.mapping.old_saddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 1));
+    assert_eq!(msg.mapping.new_saddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 1));
+    assert_eq!(msg.mapping.old_sport, 4500);
+    assert_eq!(msg.mapping.new_sport, 4501);
 
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
