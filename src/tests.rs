@@ -85,6 +85,26 @@ fn test_address_family_conversions() {
 }
 
 #[test]
+fn test_multicast_group_try_from() {
+    let groups = [
+        (1, XfrmMulticastGroup::Acquire),
+        (2, XfrmMulticastGroup::Expire),
+        (3, XfrmMulticastGroup::Sa),
+        (4, XfrmMulticastGroup::Policy),
+        (5, XfrmMulticastGroup::AsyncEvents),
+        (6, XfrmMulticastGroup::Report),
+        (7, XfrmMulticastGroup::Migrate),
+        (8, XfrmMulticastGroup::Mapping),
+    ];
+    for (value, expected) in groups {
+        assert_eq!(XfrmMulticastGroup::try_from(value).unwrap(), expected);
+        assert_eq!(u32::from(expected), value);
+    }
+    assert!(XfrmMulticastGroup::try_from(0).is_err());
+    assert!(XfrmMulticastGroup::try_from(9).is_err());
+}
+
+#[test]
 fn test_xfrm_flags_preserve_unknown_bits() {
     let state_flags = XfrmStateFlags::NoEcn | XfrmStateFlags::Esn;
     assert_eq!(state_flags.bits(), 0x81);

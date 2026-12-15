@@ -350,6 +350,11 @@ fn public_values_are_constructible() {
     let _ = XfrmMulticastGroup::Migrate;
     let _ = XfrmMulticastGroup::Mapping;
     assert_eq!(u32::from(XfrmMulticastGroup::Mapping), 8);
+    assert_eq!(
+        XfrmMulticastGroup::try_from(8).unwrap(),
+        XfrmMulticastGroup::Mapping
+    );
+    assert!(XfrmMulticastGroup::try_from(9).is_err());
 }
 
 #[test]
