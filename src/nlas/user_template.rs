@@ -149,7 +149,7 @@ impl Emitable for XfrmUserTemplate {
 }
 
 impl XfrmUserTemplate {
-    fn family(&mut self, addr: &IpAddr) {
+    fn family(&mut self, addr: IpAddr) {
         if addr.is_ipv4() {
             self.family = AF_INET;
         } else if addr.is_ipv6() {
@@ -161,7 +161,7 @@ impl XfrmUserTemplate {
     /// family to AF_INET or AF_INET6 depending on the type of
     /// the address. The source and destination addresses
     /// should be the same type.
-    pub fn source(&mut self, addr: &IpAddr) {
+    pub fn source(&mut self, addr: IpAddr) {
         self.saddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }
@@ -170,7 +170,7 @@ impl XfrmUserTemplate {
     /// family to AF_INET or AF_INET6 depending on the type of
     /// the address. The source and destination addresses
     /// should be the same type.
-    pub fn destination(&mut self, addr: &IpAddr) {
+    pub fn destination(&mut self, addr: IpAddr) {
         self.id.daddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }

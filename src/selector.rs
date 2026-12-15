@@ -209,8 +209,8 @@ impl XfrmSelector {
             ));
         }
         let mut selector = Self::default();
-        selector.source_prefix(&saddr, prefixlen_s);
-        selector.destination_prefix(&daddr, prefixlen_d);
+        selector.source_prefix(saddr, prefixlen_s);
+        selector.destination_prefix(daddr, prefixlen_d);
         Ok(selector)
     }
 
@@ -246,7 +246,7 @@ impl XfrmSelector {
         self
     }
 
-    fn family(&mut self, addr: &IpAddr) {
+    fn family(&mut self, addr: IpAddr) {
         if addr.is_ipv4() {
             self.family = AF_INET;
         } else if addr.is_ipv6() {
@@ -255,7 +255,7 @@ impl XfrmSelector {
     }
 
     /// Set the source prefix.
-    pub fn source_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
+    pub fn source_prefix(&mut self, addr: IpAddr, prefixlen: u8) {
         self.saddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
@@ -267,7 +267,7 @@ impl XfrmSelector {
     }
 
     /// Set the destination prefix.
-    pub fn destination_prefix(&mut self, addr: &IpAddr, prefixlen: u8) {
+    pub fn destination_prefix(&mut self, addr: IpAddr, prefixlen: u8) {
         self.daddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {

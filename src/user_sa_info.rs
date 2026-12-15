@@ -312,8 +312,8 @@ impl XfrmUserSaInfo {
             ));
         }
         let mut info = Self::default();
-        info.source(&src);
-        info.destination(&dst);
+        info.source(src);
+        info.destination(dst);
         Ok(info)
     }
 
@@ -386,7 +386,7 @@ impl XfrmUserSaInfo {
         self
     }
 
-    fn family(&mut self, addr: &IpAddr) {
+    fn family(&mut self, addr: IpAddr) {
         if addr.is_ipv4() {
             self.family = AF_INET;
         } else if addr.is_ipv6() {
@@ -394,12 +394,12 @@ impl XfrmUserSaInfo {
         }
     }
     /// Set the source address and update the address family.
-    pub fn source(&mut self, addr: &IpAddr) {
+    pub fn source(&mut self, addr: IpAddr) {
         self.saddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }
     /// Set the destination address and update the address family.
-    pub fn destination(&mut self, addr: &IpAddr) {
+    pub fn destination(&mut self, addr: IpAddr) {
         self.id.daddr = XfrmAddress::from_ip(addr);
         self.family(addr);
     }

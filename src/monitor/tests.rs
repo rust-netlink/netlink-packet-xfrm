@@ -200,14 +200,14 @@ fn test_xfrm_get_async_event() {
     let get_async_payload = XfrmGetAsyncEventMessage::new(XfrmAsyncEventId {
         sa_id: XfrmUserSaId {
             daddr: XfrmAddress::from_ipv4(
-                &Ipv4Addr::from_str("172.16.1.1").unwrap(),
+                Ipv4Addr::from_str("172.16.1.1").unwrap(),
             ),
             spi: 0x12345678,
             family: AF_INET,
             proto: IpProtocol::Esp,
         },
         saddr: XfrmAddress::from_ipv4(
-            &Ipv4Addr::from_str("10.10.10.1").unwrap(),
+            Ipv4Addr::from_str("10.10.10.1").unwrap(),
         ),
         flags: XfrmAsyncEventFlags::ReplayThreshold
             | XfrmAsyncEventFlags::ReplayValue
