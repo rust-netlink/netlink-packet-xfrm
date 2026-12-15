@@ -803,21 +803,21 @@ fn test_algorithm_name_and_constructors() {
     let key = [0x11; 16];
     let alg = XfrmAlg::new("cbc(aes)", &key).unwrap();
     assert_eq!(alg.alg_name, name);
-    assert_eq!(alg.alg_key_len, 128);
+    assert_eq!(alg.alg_key_len(), 128);
     assert_eq!(alg.alg_key, key);
     let mut out = Vec::new();
     alg.emit(&mut out).unwrap();
     assert_eq!(XfrmAlg::parse(&out).unwrap(), alg);
 
     let auth = XfrmAlgAuth::new("hmac(sha1)", &key, 96).unwrap();
-    assert_eq!(auth.alg_key_len, 128);
+    assert_eq!(auth.alg_key_len(), 128);
     assert_eq!(auth.alg_trunc_len, 96);
     let mut out = Vec::new();
     auth.emit(&mut out).unwrap();
     assert_eq!(XfrmAlgAuth::parse(&out).unwrap(), auth);
 
     let aead = XfrmAlgAead::new("rfc4106(gcm(aes))", &key, 128).unwrap();
-    assert_eq!(aead.alg_key_len, 128);
+    assert_eq!(aead.alg_key_len(), 128);
     assert_eq!(aead.alg_icv_len, 128);
     let mut out = Vec::new();
     aead.emit(&mut out).unwrap();

@@ -60,6 +60,9 @@
    the constant `exttype`; lengths are computed during emission.
    `XfrmSecurityCtx::context()` now returns `Result` and rejects contexts
    longer than 255 bytes instead of truncating them.
+ - `XfrmAlg`, `XfrmAlgAead` and `XfrmAlgAuth` no longer expose
+   `alg_key_len` as a public field. Use `alg_key_len()` to read the derived
+   key length in bits.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
