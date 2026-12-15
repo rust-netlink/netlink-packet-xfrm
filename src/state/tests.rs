@@ -360,7 +360,7 @@ fn test_xfrm_state_add_all_supported_attrs() {
                     ..
                 })
             )));
-            assert!(msg.nlas.contains(&XfrmAttribute::ExtraFlags(
+            assert!(msg.nlas.contains(&XfrmAttribute::SaExtraFlags(
                 XfrmSaExtraFlags::DontEncapDscp
             )));
             assert!(msg.nlas.contains(&XfrmAttribute::Mark(XfrmMark {
@@ -784,18 +784,18 @@ fn test_xfrm_migrate_state() {
     );
     assert_eq!(msg.user_migrate_state.old_mark.value, 0x11);
     assert_eq!(msg.user_migrate_state.old_mark.mask, 0x22);
-    assert_eq!(msg.user_migrate_state.new_sel.family, AF_INET);
+    assert_eq!(msg.user_migrate_state.new_selector.family, AF_INET);
     assert_eq!(
-        msg.user_migrate_state.new_sel.daddr.to_ipv4(),
+        msg.user_migrate_state.new_selector.daddr.to_ipv4(),
         Ipv4Addr::new(10, 23, 0, 4)
     );
     assert_eq!(
-        msg.user_migrate_state.new_sel.saddr.to_ipv4(),
+        msg.user_migrate_state.new_selector.saddr.to_ipv4(),
         Ipv4Addr::new(10, 23, 0, 3)
     );
-    assert_eq!(msg.user_migrate_state.new_sel.prefixlen_d, 32);
-    assert_eq!(msg.user_migrate_state.new_sel.prefixlen_s, 32);
-    assert_eq!(msg.user_migrate_state.new_sel.proto, IpProtocol::Esp);
+    assert_eq!(msg.user_migrate_state.new_selector.prefixlen_d, 32);
+    assert_eq!(msg.user_migrate_state.new_selector.prefixlen_s, 32);
+    assert_eq!(msg.user_migrate_state.new_selector.proto, IpProtocol::Esp);
     assert_eq!(msg.user_migrate_state.new_reqid, 0x01020304);
     assert_eq!(
         msg.user_migrate_state.flags,

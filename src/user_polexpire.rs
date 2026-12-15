@@ -15,7 +15,7 @@ use crate::{
 #[non_exhaustive]
 pub struct XfrmUserPolicyExpire {
     /// The expired policy.
-    pub pol: XfrmUserPolicyInfo,
+    pub policy: XfrmUserPolicyInfo,
     /// Whether the expiration is hard instead of soft.
     pub hard: bool,
 }
@@ -48,10 +48,10 @@ impl XfrmUserPolicyExpire {
                     size_of::<UserPolicyExpireBuffer>(),
                 )
             })?;
-        let pol = XfrmUserPolicyInfo::parse(&raw.pol[..])
+        let policy = XfrmUserPolicyInfo::parse(&raw.pol[..])
             .context("failed to parse user policy info")?;
         Ok(Self {
-            pol,
+            policy,
             hard: raw.hard != 0,
         })
     }
@@ -63,7 +63,7 @@ impl TryFrom<&XfrmUserPolicyExpire> for UserPolicyExpireBuffer {
     fn try_from(value: &XfrmUserPolicyExpire) -> Result<Self, Self::Error> {
         let mut pol = [0u8; XFRM_USER_POLICY_INFO_LEN];
         pol.copy_from_slice(
-            UserPolicyInfoBuffer::try_from(&value.pol)?.as_bytes(),
+            UserPolicyInfoBuffer::try_from(&value.policy)?.as_bytes(),
         );
         Ok(Self {
             pol,

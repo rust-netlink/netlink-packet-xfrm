@@ -142,7 +142,7 @@ pub enum XfrmAttribute {
     /// `XFRMA_ETIMER_THRESH` replay event timer threshold in milliseconds.
     EventTimeThreshold(u32),
     /// `XFRMA_SA_EXTRA_FLAGS`.
-    ExtraFlags(XfrmSaExtraFlags),
+    SaExtraFlags(XfrmSaExtraFlags),
     /// `XFRMA_IF_ID`.
     IfId(u32),
     /// `XFRMA_IPTFS_DONT_FRAG`.
@@ -223,7 +223,7 @@ impl Nla for XfrmAttribute {
             EncryptionAlg(ref v) => v.emit_nested(out)?,
             EncryptionAlgAead(ref v) => v.emit_nested(out)?,
             EventTimeThreshold(ref v) => append_u32(out, *v),
-            ExtraFlags(ref v) => append_u32(out, v.bits()),
+            SaExtraFlags(ref v) => append_u32(out, v.bits()),
             IfId(ref v) => append_u32(out, *v),
             IptfsDontFrag => {}
             IptfsDropTime(ref v) => append_u32(out, *v),
@@ -277,7 +277,7 @@ impl Nla for XfrmAttribute {
             EncryptionAlg(_) => XFRMA_ALG_CRYPT,
             EncryptionAlgAead(_) => XFRMA_ALG_AEAD,
             EventTimeThreshold(_) => XFRMA_ETIMER_THRESH,
-            ExtraFlags(_) => XFRMA_SA_EXTRA_FLAGS,
+            SaExtraFlags(_) => XFRMA_SA_EXTRA_FLAGS,
             IfId(_) => XFRMA_IF_ID,
             IptfsDontFrag => XFRMA_IPTFS_DONT_FRAG,
             IptfsDropTime(_) => XFRMA_IPTFS_DROP_TIME,
@@ -351,7 +351,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 parse_u32(payload).context("invalid XFRMA_ETIMER_THRESH")?,
             ),
             XFRMA_SA_EXTRA_FLAGS => {
-                ExtraFlags(XfrmSaExtraFlags::from_bits_retain(
+                SaExtraFlags(XfrmSaExtraFlags::from_bits_retain(
                     parse_u32(payload)
                         .context("invalid XFRMA_SA_EXTRA_FLAGS")?,
                 ))

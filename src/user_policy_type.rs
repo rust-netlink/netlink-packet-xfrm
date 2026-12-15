@@ -11,7 +11,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 #[non_exhaustive]
 pub struct XfrmUserPolicyType {
     /// Policy type.
-    pub ptype: XfrmPolicyType,
+    pub policy_type: XfrmPolicyType,
     reserved1: u16,
     reserved2: u8,
 }
@@ -88,7 +88,7 @@ impl XfrmUserPolicyType {
                 )
             })?;
         Ok(Self {
-            ptype: XfrmPolicyType::from(raw.ptype),
+            policy_type: XfrmPolicyType::from(raw.ptype),
             reserved1: raw.reserved1,
             reserved2: raw.reserved2,
         })
@@ -98,7 +98,7 @@ impl XfrmUserPolicyType {
 impl From<&XfrmUserPolicyType> for UserPolicyTypeBuffer {
     fn from(value: &XfrmUserPolicyType) -> Self {
         Self {
-            ptype: value.ptype.into(),
+            ptype: value.policy_type.into(),
             padding1: [0; 1],
             reserved1: value.reserved1,
             reserved2: value.reserved2,

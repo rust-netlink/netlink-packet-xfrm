@@ -20,9 +20,9 @@ pub struct XfrmAddressFilter {
     /// Address family.
     pub family: XfrmAddressFamily,
     /// Source prefix length.
-    pub splen: u8,
+    pub prefixlen_s: u8,
     /// Destination prefix length.
-    pub dplen: u8,
+    pub prefixlen_d: u8,
 }
 
 #[derive(
@@ -63,8 +63,8 @@ impl XfrmAddressFilter {
             saddr,
             daddr,
             family: XfrmAddressFamily::from(raw.family),
-            splen: raw.splen,
-            dplen: raw.dplen,
+            prefixlen_s: raw.splen,
+            prefixlen_d: raw.dplen,
         })
     }
 }
@@ -79,8 +79,8 @@ impl From<&XfrmAddressFilter> for AddressFilterBuffer {
             saddr,
             daddr,
             family: value.family.into(),
-            splen: value.splen,
-            dplen: value.dplen,
+            splen: value.prefixlen_s,
+            dplen: value.prefixlen_d,
         }
     }
 }
@@ -103,9 +103,9 @@ impl XfrmAddressFilter {
         self.saddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
-            self.splen = 0;
+            self.prefixlen_s = 0;
         } else {
-            self.splen = prefixlen;
+            self.prefixlen_s = prefixlen;
         }
         self.family(addr);
     }
@@ -115,9 +115,9 @@ impl XfrmAddressFilter {
         self.daddr = XfrmAddress::from_ip(addr);
 
         if addr.is_unspecified() {
-            self.dplen = 0;
+            self.prefixlen_d = 0;
         } else {
-            self.dplen = prefixlen;
+            self.prefixlen_d = prefixlen;
         }
         self.family(addr);
     }

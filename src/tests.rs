@@ -117,7 +117,7 @@ fn test_xfrm_flags_preserve_unknown_bits() {
 
     let extra_flags = XfrmSaExtraFlags::DontEncapDscp
         | XfrmSaExtraFlags::from_bits_retain(0x8000_0000);
-    let attr = XfrmAttribute::ExtraFlags(extra_flags);
+    let attr = XfrmAttribute::SaExtraFlags(extra_flags);
     let mut raw = Vec::new();
     attr.emit(&mut raw).unwrap();
     let parsed = XfrmAttribute::parse(&NlaBuffer::new(&raw).unwrap()).unwrap();
@@ -183,7 +183,7 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
     assert_eq!(XfrmUserPolicyId::parse(&raw).unwrap(), policy_id);
 
     let mut policy_type = XfrmUserPolicyType::default();
-    policy_type.ptype = XfrmPolicyType::Other(0xf9);
+    policy_type.policy_type = XfrmPolicyType::Other(0xf9);
     let mut raw = Vec::new();
     policy_type.emit(&mut raw).unwrap();
     assert_eq!(XfrmUserPolicyType::parse(&raw).unwrap(), policy_type);

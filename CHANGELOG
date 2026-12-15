@@ -82,6 +82,10 @@
  - Rename `XfrmSpdInfoAttrs` and `XfrmSadInfoAttrs` to
    `XfrmSpdInfoAttribute` and `XfrmSadInfoAttribute` to match
    `XfrmAttribute`.
+ - Normalize XFRM field and variant names: `XfrmUserPolicyExpire::policy`,
+   `XfrmUserMigrateState::new_selector`, `XfrmAddressFilter::prefixlen_s`
+   and `prefixlen_d`, `XfrmUserPolicyType::policy_type`, and
+   `XfrmAttribute::SaExtraFlags`.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
