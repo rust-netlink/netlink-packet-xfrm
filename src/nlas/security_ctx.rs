@@ -123,7 +123,7 @@ impl Default for XfrmSecurityCtx {
             exttype: XFRMA_SEC_CTX,
             ctx_alg: XfrmSecurityCtxAlg::Selinux,
             ctx_doi: XfrmSecurityCtxDoi::Lsm,
-            ctx_str: Vec::default(),
+            ctx_str: vec![0],
         }
     }
 }

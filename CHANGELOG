@@ -126,6 +126,8 @@
  - Add a downstream-style public API compile test in `tests/public_api.rs`.
 
 ### Bug fixes
+ - Make `XfrmSecurityCtx::default()` store an empty NUL-terminated context so
+   the default value can be emitted.
  - Document `XfrmReplayEsn::bmp_len` as the number of 32-bit bitmap words,
    and reject lengths above 128 words or inconsistent bitmap payloads.
  - Return `DecodeError` instead of panicking when a message payload is
