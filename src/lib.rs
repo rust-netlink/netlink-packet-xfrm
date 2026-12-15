@@ -70,7 +70,10 @@ mod user_sa_id;
 mod user_sa_info;
 mod user_spi_info;
 
-pub use netlink_packet_core::DefaultMessage;
+pub use netlink_packet_core::{
+    DecodeError, DecodeErrorKind, DefaultMessage, DefaultNla, EncodeError,
+    EncodeErrorKind,
+};
 
 pub use self::{
     address::XfrmAddress,

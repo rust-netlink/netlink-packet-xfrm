@@ -2,23 +2,24 @@
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
-use netlink_packet_core::DefaultMessage;
 use netlink_packet_xfrm::{
-    IpProtocol, XfrmAcquireMessage, XfrmAddress, XfrmAddressFamily,
-    XfrmAddressFilter, XfrmAlg, XfrmAlgAead, XfrmAlgAuth, XfrmAlgName,
-    XfrmAllocSpiMessage, XfrmAsyncEventFlags, XfrmAsyncEventId, XfrmAttribute,
-    XfrmEncapTmpl, XfrmEncapType, XfrmExpireMessage, XfrmGetAsyncEventMessage,
-    XfrmGetDumpMessage, XfrmGetSadInfoMessage, XfrmGetSpdInfoMessage, XfrmId,
-    XfrmLifetime, XfrmLifetimeConfig, XfrmMappingMessage, XfrmMark,
-    XfrmMessage, XfrmMessageType, XfrmMigrateMessage, XfrmMigrateStateFlags,
-    XfrmMigrateStateMessage, XfrmMode, XfrmMulticastGroup,
-    XfrmNewAsyncEventMessage, XfrmNewSadInfoMessage, XfrmNewSpdInfoMessage,
-    XfrmOffloadFlags, XfrmPolicyAction, XfrmPolicyDefaultAction,
-    XfrmPolicyDefaultMessage, XfrmPolicyDelGetMessage, XfrmPolicyDirection,
-    XfrmPolicyExpireMessage, XfrmPolicyFlags, XfrmPolicyFlushMessage,
-    XfrmPolicyModifyMessage, XfrmPolicyShare, XfrmPolicyType, XfrmReplay,
-    XfrmReplayEsn, XfrmReportMessage, XfrmSaDirection, XfrmSaExtraFlags,
-    XfrmSadHInfo, XfrmSadInfoAttribute, XfrmSecurityCtx, XfrmSecurityCtxAlg,
+    DecodeError, DecodeErrorKind, DefaultMessage, DefaultNla, EncodeError,
+    EncodeErrorKind, IpProtocol, XfrmAcquireMessage, XfrmAddress,
+    XfrmAddressFamily, XfrmAddressFilter, XfrmAlg, XfrmAlgAead, XfrmAlgAuth,
+    XfrmAlgName, XfrmAllocSpiMessage, XfrmAsyncEventFlags, XfrmAsyncEventId,
+    XfrmAttribute, XfrmEncapTmpl, XfrmEncapType, XfrmExpireMessage,
+    XfrmGetAsyncEventMessage, XfrmGetDumpMessage, XfrmGetSadInfoMessage,
+    XfrmGetSpdInfoMessage, XfrmId, XfrmLifetime, XfrmLifetimeConfig,
+    XfrmMappingMessage, XfrmMark, XfrmMessage, XfrmMessageType,
+    XfrmMigrateMessage, XfrmMigrateStateFlags, XfrmMigrateStateMessage,
+    XfrmMode, XfrmMulticastGroup, XfrmNewAsyncEventMessage,
+    XfrmNewSadInfoMessage, XfrmNewSpdInfoMessage, XfrmOffloadFlags,
+    XfrmPolicyAction, XfrmPolicyDefaultAction, XfrmPolicyDefaultMessage,
+    XfrmPolicyDelGetMessage, XfrmPolicyDirection, XfrmPolicyExpireMessage,
+    XfrmPolicyFlags, XfrmPolicyFlushMessage, XfrmPolicyModifyMessage,
+    XfrmPolicyShare, XfrmPolicyType, XfrmReplay, XfrmReplayEsn,
+    XfrmReportMessage, XfrmSaDirection, XfrmSaExtraFlags, XfrmSadHInfo,
+    XfrmSadInfoAttribute, XfrmSecurityCtx, XfrmSecurityCtxAlg,
     XfrmSecurityCtxDoi, XfrmSelector, XfrmSpdHInfo, XfrmSpdHThresh,
     XfrmSpdInfo, XfrmSpdInfoAttribute, XfrmStateDelGetMessage, XfrmStateFlags,
     XfrmStateFlushMessage, XfrmStateModifyMessage, XfrmStats, XfrmUserAcquire,
@@ -349,6 +350,17 @@ fn public_values_are_constructible() {
     let _ = XfrmMulticastGroup::Migrate;
     let _ = XfrmMulticastGroup::Mapping;
     assert_eq!(u32::from(XfrmMulticastGroup::Mapping), 8);
+}
+
+#[test]
+fn core_reexports_are_public() {
+    let _ = DefaultMessage::new(1, Vec::new());
+    let _ = DefaultNla::new(1, vec![1, 2, 3]);
+
+    let decode = DecodeError::new(DecodeErrorKind::InvalidValue, "invalid");
+    assert_eq!(decode.kind(), DecodeErrorKind::InvalidValue);
+    let encode = EncodeError::new(EncodeErrorKind::InvalidValue, "invalid");
+    assert_eq!(encode.kind(), EncodeErrorKind::InvalidValue);
 }
 
 #[test]
