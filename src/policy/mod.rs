@@ -13,7 +13,7 @@ pub use self::{
     modify::XfrmPolicyModifyMessage,
     spdinfo::{
         XfrmGetSpdInfoMessage, XfrmNewSpdInfoMessage, XfrmSpdHInfo,
-        XfrmSpdHThresh, XfrmSpdInfo, XfrmSpdInfoAttrs,
+        XfrmSpdHThresh, XfrmSpdInfo, XfrmSpdInfoAttribute,
     },
 };
 

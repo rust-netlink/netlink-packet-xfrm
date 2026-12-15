@@ -9,7 +9,7 @@ use netlink_packet_core::{
 
 use crate::{
     nlas::VecXfrmAttribute,
-    policy::spdinfo::{nlas::VecSpdInfoAttrs, XfrmSpdInfoAttrs},
+    policy::spdinfo::{nlas::VecXfrmSpdInfoAttribute, XfrmSpdInfoAttribute},
     split_fixed_with_padding, XfrmAttribute,
 };
 /// An `XFRM_MSG_NEWSPDINFO` request.
@@ -19,7 +19,7 @@ pub struct XfrmNewSpdInfoMessage {
     /// SPD info flags.
     pub flags: u32,
     /// SPD info attributes.
-    pub nlas: Vec<XfrmSpdInfoAttrs>,
+    pub nlas: Vec<XfrmSpdInfoAttribute>,
 }
 
 impl Emitable for XfrmNewSpdInfoMessage {
@@ -38,7 +38,7 @@ impl Parseable<[u8]> for XfrmNewSpdInfoMessage {
             .context("failed to parse policy new SPD info message flags")?;
         Ok(Self {
             flags,
-            nlas: VecSpdInfoAttrs::parse(tail)
+            nlas: VecXfrmSpdInfoAttribute::parse(tail)
                 .context("failed to parse policy new SPD info message NLAs")?
                 .0,
         })

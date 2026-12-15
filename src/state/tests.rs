@@ -633,8 +633,8 @@ fn test_xfrm_state_new_sad_info() {
         XfrmMessage::NewSadInfo(XfrmNewSadInfoMessage {
             flags: 0xffff_ffff,
             nlas: vec![
-                XfrmSadInfoAttrs::SadCount(1),
-                XfrmSadInfoAttrs::SadHInfo(XfrmSadHInfo {
+                XfrmSadInfoAttribute::SadCount(1),
+                XfrmSadInfoAttribute::SadHInfo(XfrmSadHInfo {
                     sadhcnt: 8,
                     sadhmcnt: 1_048_576,
                 }),
