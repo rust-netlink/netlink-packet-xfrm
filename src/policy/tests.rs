@@ -90,7 +90,7 @@ fn test_xfrm_policy_flush_with_policy_type() {
     let flush_payload = XfrmPolicyFlushMessage {
         nlas: vec![XfrmAttribute::PolicyType({
             let mut policy_type = XfrmUserPolicyType::default();
-            policy_type.ptype = XfrmPolicyType::Sub;
+            policy_type.policy_type = XfrmPolicyType::Sub;
             policy_type
         })],
     };
@@ -153,7 +153,7 @@ fn test_xfrm_policy_add_ipv4() {
     ];
 
     let mut upt = XfrmUserPolicyType::default();
-    upt.ptype = XfrmPolicyType::Sub;
+    upt.policy_type = XfrmPolicyType::Sub;
 
     let ut = XfrmUserTemplate {
         id: XfrmId {
@@ -330,7 +330,7 @@ fn test_xfrm_policy_add_ipv6() {
     ];
 
     let mut upt = XfrmUserPolicyType::default();
-    upt.ptype = XfrmPolicyType::Sub;
+    upt.policy_type = XfrmPolicyType::Sub;
 
     let ut = XfrmUserTemplate {
         id: XfrmId {
@@ -925,25 +925,25 @@ fn test_xfrm_policy_expire() {
         panic!("expected POLEXPIRE");
     };
     assert!(msg.expire.hard);
-    assert_eq!(msg.expire.pol.selector.family, AF_INET);
+    assert_eq!(msg.expire.policy.selector.family, AF_INET);
     assert_eq!(
-        msg.expire.pol.selector.saddr.to_ipv4(),
+        msg.expire.policy.selector.saddr.to_ipv4(),
         Ipv4Addr::new(10, 23, 0, 1)
     );
     assert_eq!(
-        msg.expire.pol.selector.daddr.to_ipv4(),
+        msg.expire.policy.selector.daddr.to_ipv4(),
         Ipv4Addr::new(10, 23, 0, 2)
     );
-    assert_eq!(msg.expire.pol.direction, XfrmPolicyDirection::Out);
-    assert_eq!(msg.expire.pol.action, XfrmPolicyAction::Allow);
-    assert_eq!(msg.expire.pol.lifetime_cfg.hard_add_expires_seconds, 2);
+    assert_eq!(msg.expire.policy.direction, XfrmPolicyDirection::Out);
+    assert_eq!(msg.expire.policy.action, XfrmPolicyAction::Allow);
+    assert_eq!(msg.expire.policy.lifetime_cfg.hard_add_expires_seconds, 2);
     assert!(msg.nlas.iter().any(
         |nla| matches!(nla, XfrmAttribute::Template(templates) if templates.len() == 1)
     ));
     assert!(msg.nlas.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::PolicyType(ptype)
-            if ptype.ptype == XfrmPolicyType::Main
+            if ptype.policy_type == XfrmPolicyType::Main
     )));
 
     let mut buf = Vec::new();

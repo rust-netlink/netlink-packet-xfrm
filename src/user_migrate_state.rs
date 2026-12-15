@@ -43,7 +43,7 @@ pub struct XfrmUserMigrateState {
     /// Mark of the old state.
     pub old_mark: XfrmMark,
     /// New selector.
-    pub new_sel: XfrmSelector,
+    pub new_selector: XfrmSelector,
     /// New replay request ID.
     pub new_reqid: u32,
     /// Flags controlling the migration.
@@ -94,8 +94,8 @@ impl XfrmUserMigrateState {
             .context("failed to parse migrate state new_daddr")?;
         let new_saddr = XfrmAddress::parse(&raw.new_saddr[..])
             .context("failed to parse migrate state new_saddr")?;
-        let new_sel = XfrmSelector::parse(&raw.new_sel[..])
-            .context("failed to parse migrate state new_sel")?;
+        let new_selector = XfrmSelector::parse(&raw.new_sel[..])
+            .context("failed to parse migrate state new_selector")?;
         Ok(Self {
             id,
             new_daddr,
@@ -104,7 +104,7 @@ impl XfrmUserMigrateState {
                 value: raw.old_mark_value,
                 mask: raw.old_mark_mask,
             },
-            new_sel,
+            new_selector,
             new_reqid: raw.new_reqid,
             flags: XfrmMigrateStateFlags::from_bits_retain(raw.flags),
             new_family: XfrmAddressFamily::from(raw.new_family),
@@ -121,7 +121,7 @@ impl TryFrom<&XfrmUserMigrateState> for UserMigrateStateBuffer {
         id.copy_from_slice(UserSaIdBuffer::try_from(&value.id)?.as_bytes());
         let mut new_sel = [0u8; XFRM_SELECTOR_LEN];
         new_sel.copy_from_slice(
-            SelectorBuffer::try_from(&value.new_sel)?.as_bytes(),
+            SelectorBuffer::try_from(&value.new_selector)?.as_bytes(),
         );
         Ok(Self {
             id,

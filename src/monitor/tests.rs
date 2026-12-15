@@ -461,7 +461,7 @@ fn test_xfrm_migrate() {
     assert!(msg.nlas.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::PolicyType(ptype)
-            if ptype.ptype == XfrmPolicyType::Main
+            if ptype.policy_type == XfrmPolicyType::Main
     )));
 
     let mut buf = Vec::new();
