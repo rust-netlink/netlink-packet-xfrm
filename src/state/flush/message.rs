@@ -17,8 +17,8 @@ use crate::{
 pub struct XfrmStateFlushMessage {
     /// IPsec protocol to flush.
     ///
-    /// [`crate::IPSEC_PROTO_ANY`] flushes AH, ESP and IPComp. The zero
-    /// protocol (`IpProtocol::Hopopts`) flushes every protocol.
+    /// [`crate::IPSEC_PROTO_ANY`] flushes AH, ESP and IPComp.
+    /// [`XfrmStateFlushMessage::WILDCARD`] flushes every protocol.
     pub protocol: IpProtocol,
     /// Additional attributes.
     pub nlas: Vec<XfrmAttribute>,
@@ -29,13 +29,16 @@ impl Default for XfrmStateFlushMessage {
         Self {
             // Preserve the historical wire default of zero, which flushes
             // every protocol.
-            protocol: IpProtocol::from(0u8),
+            protocol: Self::WILDCARD,
             nlas: Vec::new(),
         }
     }
 }
 
 impl XfrmStateFlushMessage {
+    /// Wildcard protocol that flushes every protocol.
+    pub const WILDCARD: IpProtocol = IpProtocol::Other(0);
+
     /// Create a state flush request for a protocol.
     pub fn new(protocol: IpProtocol) -> Self {
         Self {
@@ -59,8 +62,13 @@ impl Parseable<[u8]> for XfrmStateFlushMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<u8>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
+        let protocol = if header[0] == 0 {
+            Self::WILDCARD
+        } else {
+            protocol_from_u8(header[0])
+        };
         Ok(Self {
-            protocol: protocol_from_u8(header[0]),
+            protocol,
             nlas: VecXfrmAttribute::parse(tail)
                 .context("failed to parse state flush message NLAs")?
                 .0,
