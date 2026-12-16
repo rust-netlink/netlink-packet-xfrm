@@ -8,7 +8,10 @@ use netlink_packet_core::{
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
-use crate::{AddressBuffer, XfrmAddress, XfrmAddressFamily, XFRM_ADDRESS_LEN};
+use crate::{
+    selector::validate_prefixes, AddressBuffer, XfrmAddress, XfrmAddressFamily,
+    XFRM_ADDRESS_LEN,
+};
 
 /// Source and destination address filter used by dump requests.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
@@ -47,21 +50,24 @@ pub(crate) struct AddressFilterBuffer {
 }
 
 impl XfrmAddressFilter {
-    /// Create an address filter from its fields.
+    /// Create an address filter from a source and destination prefix.
+    ///
+    /// Both addresses must use the same address family, and the prefix
+    /// lengths must fit that family, as the kernel requires. The family is
+    /// derived from the addresses. An unspecified address gets a prefix
+    /// length of zero.
     pub fn new(
-        saddr: XfrmAddress,
-        daddr: XfrmAddress,
-        family: XfrmAddressFamily,
+        saddr: impl Into<IpAddr>,
         prefixlen_s: u8,
+        daddr: impl Into<IpAddr>,
         prefixlen_d: u8,
-    ) -> Self {
-        Self {
-            saddr,
-            daddr,
-            family,
-            prefixlen_s,
-            prefixlen_d,
-        }
+    ) -> Result<Self, EncodeError> {
+        let saddr = saddr.into();
+        let daddr = daddr.into();
+        validate_prefixes(saddr, prefixlen_s, daddr, prefixlen_d)?;
+        Ok(Self::default()
+            .with_source_prefix(saddr, prefixlen_s)
+            .with_destination_prefix(daddr, prefixlen_d))
     }
 }
 
