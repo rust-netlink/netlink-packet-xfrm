@@ -45,7 +45,7 @@ pub struct XfrmUserMigrateState {
     pub old_mark: XfrmMark,
     /// New selector.
     pub new_selector: XfrmSelector,
-    /// New replay request ID.
+    /// New request ID (`reqid`).
     pub new_reqid: u32,
     /// Flags controlling the migration.
     pub flags: XfrmMigrateStateFlags,

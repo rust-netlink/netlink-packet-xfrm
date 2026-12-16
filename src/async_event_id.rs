@@ -23,7 +23,7 @@ pub struct XfrmAsyncEventId {
     pub saddr: XfrmAddress,
     /// Async event flags.
     pub flags: XfrmAsyncEventFlags,
-    /// Replay request ID.
+    /// Request ID (`reqid`).
     pub reqid: u32,
 }
 
