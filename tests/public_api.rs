@@ -39,9 +39,9 @@ fn public_values_are_constructible() {
     let ip4 = IpAddr::V4(ipv4);
     let ip6 = IpAddr::V6(ipv6);
 
-    let _: XfrmAddress = XfrmAddress::from_ipv4(ipv4);
-    let _: XfrmAddress = XfrmAddress::from_ipv6(ipv6);
-    let _: XfrmAddress = XfrmAddress::from_ip(ip4);
+    let _: XfrmAddress = XfrmAddress::from(ipv4);
+    let _: XfrmAddress = XfrmAddress::from(ipv6);
+    let _: XfrmAddress = XfrmAddress::from(ip4);
     let _: XfrmAddress = ipv4.into();
     let _: XfrmAddress = ipv6.into();
     let _: XfrmAddress = ip4.into();
@@ -201,11 +201,11 @@ fn public_values_are_constructible() {
 
     let mut km_address = XfrmUserKmAddress::default();
     km_address.family = XfrmAddressFamily::Inet;
-    km_address.local = XfrmAddress::from_ip(ip4);
-    km_address.remote = XfrmAddress::from_ip(ip4);
+    km_address.local = XfrmAddress::from(ip4);
+    km_address.remote = XfrmAddress::from(ip4);
     assert_eq!(km_address.family, XfrmAddressFamily::Inet);
-    assert_eq!(km_address.local, XfrmAddress::from_ip(ip4));
-    assert_eq!(km_address.remote, XfrmAddress::from_ip(ip4));
+    assert_eq!(km_address.local, XfrmAddress::from(ip4));
+    assert_eq!(km_address.remote, XfrmAddress::from(ip4));
 
     let mut migrate = XfrmUserMigrate::default();
     migrate.old_family = XfrmAddressFamily::Inet;
@@ -240,8 +240,8 @@ fn public_values_are_constructible() {
         .with_spi(0x100)
         .with_reqid(1);
     assert_eq!(template.family, XfrmAddressFamily::Inet);
-    assert_eq!(template.saddr, XfrmAddress::from_ip(ip4));
-    assert_eq!(template.id.daddr, XfrmAddress::from_ip(ip4));
+    assert_eq!(template.saddr, XfrmAddress::from(ip4));
+    assert_eq!(template.id.daddr, XfrmAddress::from(ip4));
     assert_eq!(template.id.protocol, XfrmStateProtocol::Esp);
     assert_eq!(template.id.spi, 0x100);
     assert_eq!(template.mode, XfrmMode::Tunnel);
@@ -519,7 +519,7 @@ fn new_constructors_are_public() {
     assert_eq!(policy_default.input, XfrmPolicyDefaultAction::Accept);
 
     let _ = XfrmAddress::new([0; 16]);
-    let _ = XfrmAddress::from_ip(ipv4);
+    let _ = XfrmAddress::from(ipv4);
     let _ = XfrmSelector::new(ipv4, 24, ipv4, 24)
         .unwrap()
         .with_source_prefix(ipv4, 24)

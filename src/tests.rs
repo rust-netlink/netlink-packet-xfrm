@@ -111,7 +111,7 @@ fn test_address_setters_accept_ip_types() {
     let v4 = Ipv4Addr::new(192, 0, 2, 1);
     let v6 = Ipv6Addr::from_str("2001:db8::1").unwrap();
 
-    assert_eq!(XfrmAddress::from_ip(v4), XfrmAddress::from_ipv4(v4));
+    assert_eq!(XfrmAddress::from(v4), XfrmAddress::from(v4));
 
     let mut selector = XfrmSelector::new(v4, 24, v4, 24).unwrap();
     assert_eq!(selector.family, AF_INET);
@@ -137,8 +137,8 @@ fn test_address_setters_accept_ip_types() {
         .with_source(v4)
         .with_destination(v4);
     assert_eq!(template.family, AF_INET);
-    assert_eq!(template.saddr, XfrmAddress::from_ipv4(v4));
-    assert_eq!(template.id.daddr, XfrmAddress::from_ipv4(v4));
+    assert_eq!(template.saddr, XfrmAddress::from(v4));
+    assert_eq!(template.id.daddr, XfrmAddress::from(v4));
 }
 
 #[test]

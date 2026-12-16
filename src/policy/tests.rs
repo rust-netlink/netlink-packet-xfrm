@@ -157,14 +157,14 @@ fn test_xfrm_policy_add_ipv4() {
 
     let ut = XfrmUserTemplate {
         id: XfrmId {
-            daddr: XfrmAddress::from_ipv4(
+            daddr: XfrmAddress::from(
                 Ipv4Addr::from_str("198.51.100.20").unwrap(),
             ),
             spi: 0,
             protocol: XfrmStateProtocol::Esp,
         },
         family: AF_INET,
-        saddr: XfrmAddress::from_ipv4(Ipv4Addr::from_str("192.0.2.1").unwrap()),
+        saddr: XfrmAddress::from(Ipv4Addr::from_str("192.0.2.1").unwrap()),
         reqid: 1,
         mode: XfrmMode::Tunnel,
         share: XfrmPolicyShare::Any,
@@ -179,10 +179,10 @@ fn test_xfrm_policy_add_ipv4() {
     let modify_payload = XfrmPolicyModifyMessage {
         user_policy_info: XfrmUserPolicyInfo {
             selector: XfrmSelector {
-                daddr: XfrmAddress::from_ipv4(
+                daddr: XfrmAddress::from(
                     Ipv4Addr::from_str("172.16.0.0").unwrap(),
                 ),
-                saddr: XfrmAddress::from_ipv4(
+                saddr: XfrmAddress::from(
                     Ipv4Addr::from_str("10.0.0.0").unwrap(),
                 ),
                 dport: 40003,
@@ -334,14 +334,14 @@ fn test_xfrm_policy_add_ipv6() {
 
     let ut = XfrmUserTemplate {
         id: XfrmId {
-            daddr: XfrmAddress::from_ipv6(
+            daddr: XfrmAddress::from(
                 Ipv6Addr::from_str("fe68::198.51.100.20").unwrap(),
             ),
             spi: 0,
             protocol: XfrmStateProtocol::Esp,
         },
         family: AF_INET6,
-        saddr: XfrmAddress::from_ipv6(
+        saddr: XfrmAddress::from(
             Ipv6Addr::from_str("fe68::192.0.2.1").unwrap(),
         ),
         reqid: 1,
@@ -358,10 +358,10 @@ fn test_xfrm_policy_add_ipv6() {
     let modify_payload = XfrmPolicyModifyMessage {
         user_policy_info: XfrmUserPolicyInfo {
             selector: XfrmSelector {
-                daddr: XfrmAddress::from_ipv6(
+                daddr: XfrmAddress::from(
                     Ipv6Addr::from_str("fe88::172.16.0.0").unwrap(),
                 ),
-                saddr: XfrmAddress::from_ipv6(
+                saddr: XfrmAddress::from(
                     Ipv6Addr::from_str("fe88::10.0.0.0").unwrap(),
                 ),
                 dport: 40003,
