@@ -625,7 +625,7 @@ fn xfrm_message_variants_and_types_are_public() {
             0x24,
         ),
         (
-            XfrmMessage::SetPolicy(XfrmPolicyModifyMessage::default()),
+            XfrmMessage::UpdatePolicy(XfrmPolicyModifyMessage::default()),
             0x19,
         ),
         (
@@ -654,7 +654,10 @@ fn xfrm_message_variants_and_types_are_public() {
             XfrmMessage::NewSadInfo(XfrmNewSadInfoMessage::default()),
             0x22,
         ),
-        (XfrmMessage::SetSa(XfrmStateModifyMessage::default()), 0x1a),
+        (
+            XfrmMessage::UpdateSa(XfrmStateModifyMessage::default()),
+            0x1a,
+        ),
         (XfrmMessage::Acquire(XfrmAcquireMessage::default()), 0x17),
         (XfrmMessage::Expire(XfrmExpireMessage::default()), 0x18),
         (

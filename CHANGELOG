@@ -11,9 +11,8 @@
  - Replace public `XFRM_MSG_*`, `XFRMA_*`, `XFRMNLGRP_*` and flag constants
    with typed enums and bitflags. Unknown wire values are preserved where
    applicable.
- - Rename `XfrmMessage` variants `AddPolicy`, `DeletePolicy`, `UpdatePolicy`,
-   `AddSa`, `DeleteSa` and `UpdateSa` to `NewPolicy`, `DelPolicy`,
-   `SetPolicy`, `NewSa`, `DelSa` and `SetSa`.
+ - Rename `XfrmMessage` variants `AddPolicy`, `DeletePolicy`, `AddSa` and
+   `DeleteSa` to `NewPolicy`, `DelPolicy`, `NewSa` and `DelSa`.
  - Rename the policy and state payload types to `XfrmPolicyDelGetMessage`,
    `XfrmPolicyFlushMessage`, `XfrmPolicyModifyMessage`,
    `XfrmStateDelGetMessage`, `XfrmStateFlushMessage` and

@@ -287,7 +287,7 @@ fn test_xfrm_policy_update_ipv4() {
     let expected = NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap();
     assert!(matches!(
         &expected.payload,
-        NetlinkPayload::InnerMessage(XfrmMessage::SetPolicy(_))
+        NetlinkPayload::InnerMessage(XfrmMessage::UpdatePolicy(_))
     ));
 
     let mut buf = Vec::new();

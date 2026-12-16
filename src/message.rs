@@ -46,7 +46,9 @@ pub enum XfrmMessage {
     /// Update SPD information (`XFRM_MSG_NEWSPDINFO`).
     NewSpdInfo(XfrmNewSpdInfoMessage),
     /// Update a security policy (`XFRM_MSG_UPDPOLICY`).
-    SetPolicy(XfrmPolicyModifyMessage),
+    ///
+    /// Named after `ip xfrm policy update` rather than the kernel's `UPD`.
+    UpdatePolicy(XfrmPolicyModifyMessage),
     /// Flush security policies (`XFRM_MSG_FLUSHPOLICY`).
     FlushPolicy(XfrmPolicyFlushMessage),
     /// Set the default policy actions (`XFRM_MSG_SETDEFAULT`).
@@ -70,7 +72,9 @@ pub enum XfrmMessage {
     /// Update SAD information (`XFRM_MSG_NEWSADINFO`).
     NewSadInfo(XfrmNewSadInfoMessage),
     /// Update a security association (`XFRM_MSG_UPDSA`).
-    SetSa(XfrmStateModifyMessage),
+    ///
+    /// Named after `ip xfrm state update` rather than the kernel's `UPD`.
+    UpdateSa(XfrmStateModifyMessage),
     /// An IPsec acquire notification (`XFRM_MSG_ACQUIRE`).
     Acquire(XfrmAcquireMessage),
     /// A security association expiration notification (`XFRM_MSG_EXPIRE`).
@@ -160,9 +164,10 @@ impl XfrmMessage {
         matches!(self, Self::NewSpdInfo(_))
     }
 
-    /// Return `true` if this is an [`XfrmMessage::SetPolicy`] message.
-    pub fn is_set_policy(&self) -> bool {
-        matches!(self, Self::SetPolicy(_))
+    /// Return `true` if this is an [`XfrmMessage::UpdatePolicy`]
+    /// (`XFRM_MSG_UPDPOLICY`) message.
+    pub fn is_update_policy(&self) -> bool {
+        matches!(self, Self::UpdatePolicy(_))
     }
 
     /// Return `true` if this is an [`XfrmMessage::FlushPolicy`] message.
@@ -220,9 +225,10 @@ impl XfrmMessage {
         matches!(self, Self::NewSadInfo(_))
     }
 
-    /// Return `true` if this is an [`XfrmMessage::SetSa`] message.
-    pub fn is_set_sa(&self) -> bool {
-        matches!(self, Self::SetSa(_))
+    /// Return `true` if this is an [`XfrmMessage::UpdateSa`] (`XFRM_MSG_UPDSA`)
+    /// message.
+    pub fn is_update_sa(&self) -> bool {
+        matches!(self, Self::UpdateSa(_))
     }
 
     /// Return `true` if this is an [`XfrmMessage::Acquire`] message.
@@ -291,7 +297,7 @@ impl XfrmMessage {
             GetDumpPolicy(_) => XfrmMessageType::GetPolicy,
             GetSpdInfo(_) => XfrmMessageType::GetSpdInfo,
             NewSpdInfo(_) => XfrmMessageType::NewSpdInfo,
-            SetPolicy(_) => XfrmMessageType::SetPolicy,
+            UpdatePolicy(_) => XfrmMessageType::UpdatePolicy,
             FlushPolicy(_) => XfrmMessageType::FlushPolicy,
             SetPolicyDefault(_) => XfrmMessageType::SetPolicyDefault,
             GetPolicyDefault(_) => XfrmMessageType::GetPolicyDefault,
@@ -303,7 +309,7 @@ impl XfrmMessage {
             GetDumpSa(_) => XfrmMessageType::GetSa,
             GetSadInfo(_) => XfrmMessageType::GetSadInfo,
             NewSadInfo(_) => XfrmMessageType::NewSadInfo,
-            SetSa(_) => XfrmMessageType::SetSa,
+            UpdateSa(_) => XfrmMessageType::UpdateSa,
             Acquire(_) => XfrmMessageType::Acquire,
             Expire(_) => XfrmMessageType::Expire,
             GetAsyncEvent(_) => XfrmMessageType::GetAsyncEvent,
@@ -371,15 +377,15 @@ impl ParseableParametrized<[u8], u16> for XfrmMessage {
                 let msg = XfrmExpireMessage::parse(buf).context(err)?;
                 Expire(msg)
             }
-            XfrmMessageType::SetPolicy => {
+            XfrmMessageType::UpdatePolicy => {
                 let err = "failed to parse XFRM_MSG_UPDPOLICY message";
                 let msg = XfrmPolicyModifyMessage::parse(buf).context(err)?;
-                SetPolicy(msg)
+                UpdatePolicy(msg)
             }
-            XfrmMessageType::SetSa => {
+            XfrmMessageType::UpdateSa => {
                 let err = "failed to parse XFRM_MSG_UPDSA message";
                 let msg = XfrmStateModifyMessage::parse(buf).context(err)?;
-                SetSa(msg)
+                UpdateSa(msg)
             }
             XfrmMessageType::PolicyExpire => {
                 let err = "failed to parse XFRM_MSG_POLEXPIRE message";
@@ -475,7 +481,7 @@ impl Emitable for XfrmMessage {
             GetDumpPolicy(ref msg) => msg.emit_nested(out)?,
             GetSpdInfo(ref msg) => msg.emit_nested(out)?,
             NewSpdInfo(ref msg) => msg.emit_nested(out)?,
-            SetPolicy(ref msg) => msg.emit_nested(out)?,
+            UpdatePolicy(ref msg) => msg.emit_nested(out)?,
             FlushPolicy(ref msg) => msg.emit_nested(out)?,
             SetPolicyDefault(ref msg) => msg.emit_nested(out)?,
             GetPolicyDefault(ref msg) => msg.emit_nested(out)?,
@@ -487,7 +493,7 @@ impl Emitable for XfrmMessage {
             GetDumpSa(ref msg) => msg.emit_nested(out)?,
             GetSadInfo(ref msg) => msg.emit_nested(out)?,
             NewSadInfo(ref msg) => msg.emit_nested(out)?,
-            SetSa(ref msg) => msg.emit_nested(out)?,
+            UpdateSa(ref msg) => msg.emit_nested(out)?,
             Acquire(ref msg) => msg.emit_nested(out)?,
             Expire(ref msg) => msg.emit_nested(out)?,
             GetAsyncEvent(ref msg) => msg.emit_nested(out)?,
