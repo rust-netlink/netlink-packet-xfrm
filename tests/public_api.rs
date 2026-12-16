@@ -474,12 +474,7 @@ fn new_constructors_are_public() {
     let policy = XfrmUserPolicyInfo::new(selector);
     let sa_info = XfrmUserSaInfo::default();
     let id = XfrmId::new(addr, 0x100, XfrmStateProtocol::Esp);
-    let sa_id = XfrmUserSaId::new(
-        addr,
-        0x100,
-        XfrmAddressFamily::Inet,
-        XfrmStateProtocol::Esp,
-    );
+    let sa_id = XfrmUserSaId::new(ipv4, 0x100, XfrmStateProtocol::Esp);
     let mark = XfrmMark::new(1, 0xffff);
     let policy_id =
         XfrmUserPolicyId::new(selector, 1, XfrmPolicyDirection::Out);
@@ -541,7 +536,7 @@ fn new_constructors_are_public() {
     let _ = XfrmUserTemplate::default()
         .with_source(ipv4)
         .with_destination(ipv4);
-    let _ = XfrmAddressFilter::new(addr, addr, XfrmAddressFamily::Inet, 24, 24);
+    let _ = XfrmAddressFilter::new(ipv4, 24, ipv4, 24).unwrap();
     let _ = XfrmEncapTmpl::new(XfrmEncapType::EspInUdp, 4500, 4501, addr);
     let _ = XfrmLifetimeConfig::new(1, 2, 3, 4, 5, 6, 7, 8);
     let _ = XfrmLifetime::new(1, 2, 3, 4);

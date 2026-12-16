@@ -60,19 +60,21 @@ pub(crate) struct UserSaIdBuffer {
 }
 
 impl XfrmUserSaId {
-    /// Create a state identifier from its fields.
+    /// Create a state identifier from its destination address, SPI and
+    /// protocol.
+    ///
+    /// The address family is derived from `daddr`.
     pub fn new(
-        daddr: XfrmAddress,
+        daddr: impl Into<IpAddr>,
         spi: u32,
-        family: XfrmAddressFamily,
         protocol: XfrmStateProtocol,
     ) -> Self {
         Self {
-            daddr,
             spi,
-            family,
             protocol,
+            ..Self::default()
         }
+        .with_destination(daddr)
     }
 }
 

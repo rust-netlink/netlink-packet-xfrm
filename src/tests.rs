@@ -1153,6 +1153,28 @@ fn test_selector_and_info_constructors() {
     )
     .is_err());
 
+    let filter = XfrmAddressFilter::new(saddr, 24, daddr, 16).unwrap();
+    assert_eq!(filter.family, AF_INET);
+    assert_eq!(filter.saddr, XfrmAddress::from(saddr));
+    assert_eq!(filter.prefixlen_s, 24);
+    assert_eq!(filter.daddr, XfrmAddress::from(daddr));
+    assert_eq!(filter.prefixlen_d, 16);
+    assert!(XfrmAddressFilter::new(saddr, 24, daddr, 33).is_err());
+    assert!(XfrmAddressFilter::new(
+        saddr,
+        24,
+        IpAddr::V6(Ipv6Addr::from_str("2001:db8::1").unwrap()),
+        64
+    )
+    .is_err());
+
+    let v6 = Ipv6Addr::from_str("2001:db8::1").unwrap();
+    let sa_id = XfrmUserSaId::new(v6, 0x1234, XfrmStateProtocol::Esp);
+    assert_eq!(sa_id.daddr, XfrmAddress::from(v6));
+    assert_eq!(sa_id.family, AF_INET6);
+    assert_eq!(sa_id.spi, 0x1234);
+    assert_eq!(sa_id.protocol, XfrmStateProtocol::Esp);
+
     let sa = XfrmUserSaInfo::new(saddr, daddr)
         .unwrap()
         .with_spi(0x1234)

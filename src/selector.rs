@@ -154,6 +154,32 @@ impl Emitable for XfrmSelector {
     }
 }
 
+/// Check that a source and destination prefix pair is valid for one address
+/// family.
+pub(crate) fn validate_prefixes(
+    saddr: IpAddr,
+    prefixlen_s: u8,
+    daddr: IpAddr,
+    prefixlen_d: u8,
+) -> Result<(), EncodeError> {
+    if saddr.is_ipv4() != daddr.is_ipv4() {
+        return Err(EncodeError::new(
+            EncodeErrorKind::InvalidValue,
+            "source and destination addresses use different families",
+        ));
+    }
+    let max_prefix = if saddr.is_ipv4() { 32 } else { 128 };
+    if prefixlen_s > max_prefix || prefixlen_d > max_prefix {
+        return Err(EncodeError::new(
+            EncodeErrorKind::InvalidValue,
+            format!(
+                "prefix length exceeds {max_prefix} for this address family"
+            ),
+        ));
+    }
+    Ok(())
+}
+
 impl XfrmSelector {
     /// Create a selector from a source and destination prefix.
     ///
@@ -169,22 +195,7 @@ impl XfrmSelector {
     ) -> Result<Self, EncodeError> {
         let saddr = saddr.into();
         let daddr = daddr.into();
-        if saddr.is_ipv4() != daddr.is_ipv4() {
-            return Err(EncodeError::new(
-                EncodeErrorKind::InvalidValue,
-                "source and destination addresses use different families",
-            ));
-        }
-        let max_prefix = if saddr.is_ipv4() { 32 } else { 128 };
-        if prefixlen_s > max_prefix || prefixlen_d > max_prefix {
-            return Err(EncodeError::new(
-                EncodeErrorKind::InvalidValue,
-                format!(
-                    "selector prefix length exceeds {max_prefix} for this \
-                     address family"
-                ),
-            ));
-        }
+        validate_prefixes(saddr, prefixlen_s, daddr, prefixlen_d)?;
         let selector = Self::default()
             .with_source_prefix(saddr, prefixlen_s)
             .with_destination_prefix(daddr, prefixlen_d);
