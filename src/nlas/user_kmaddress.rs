@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 
-use std::mem::size_of;
+use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
-    Parseable,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    EncodeErrorKind, ErrorContext, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -43,18 +43,28 @@ pub(crate) struct UserKmAddressBuffer {
 }
 
 impl XfrmUserKmAddress {
-    /// Create key manager addresses from their fields.
+    /// Create key manager addresses from local and remote IP addresses.
+    ///
+    /// The address family is derived from the addresses. Returns an error
+    /// if `local` and `remote` use different address families.
     pub fn new(
-        local: XfrmAddress,
-        remote: XfrmAddress,
-        family: XfrmAddressFamily,
-    ) -> Self {
-        Self {
-            local,
-            remote,
-            family,
-            ..Self::default()
+        local: impl Into<IpAddr>,
+        remote: impl Into<IpAddr>,
+    ) -> Result<Self, EncodeError> {
+        let local = local.into();
+        let remote = remote.into();
+        if local.is_ipv4() != remote.is_ipv4() {
+            return Err(EncodeError::new(
+                EncodeErrorKind::InvalidValue,
+                "local and remote addresses use different families",
+            ));
         }
+        Ok(Self {
+            local: XfrmAddress::from(local),
+            remote: XfrmAddress::from(remote),
+            family: XfrmAddressFamily::from(local),
+            ..Self::default()
+        })
     }
 }
 

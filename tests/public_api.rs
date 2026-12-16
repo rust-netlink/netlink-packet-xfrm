@@ -549,7 +549,7 @@ fn new_constructors_are_public() {
         b"ctx",
     )
     .unwrap();
-    let _ = XfrmUserKmAddress::new(addr, addr, XfrmAddressFamily::Inet);
+    let _ = XfrmUserKmAddress::new(ipv4, ipv4).unwrap();
     let _ = XfrmUserMigrate::new(
         addr,
         addr,
