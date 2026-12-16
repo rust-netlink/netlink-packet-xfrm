@@ -70,31 +70,52 @@ fn validate_bmp(bmp_len: u32, bmp_words: usize) -> Result<(), &'static str> {
 }
 
 impl XfrmReplayEsn {
-    /// Create extended replay state from its fields.
+    /// Create extended replay state for a window of `replay_window` packets.
     ///
-    /// The bitmap length is validated against `bmp` and the kernel's
-    /// 128-word limit.
-    pub fn new(
-        bmp_len: u32,
-        oseq: u32,
-        seq: u32,
-        oseq_hi: u32,
-        seq_hi: u32,
-        replay_window: u32,
-        bmp: Vec<u32>,
-    ) -> Result<Self, EncodeError> {
-        validate_bmp(bmp_len, bmp.len()).map_err(|msg| {
-            EncodeError::new(EncodeErrorKind::InvalidValue, msg)
-        })?;
+    /// Like iproute2 `replay-window`, this sets `bmp_len` to the number of
+    /// 32-bit words needed for the window and leaves `bmp` empty, which is the
+    /// header-only form accepted by the kernel. Windows larger than the
+    /// kernel limit of 4096 packets are rejected.
+    pub fn new(replay_window: u32) -> Result<Self, EncodeError> {
+        if replay_window as usize > XFRMA_REPLAY_ESN_MAX_BITS {
+            return Err(EncodeError::new(
+                EncodeErrorKind::InvalidValue,
+                "XFRMA_REPLAY_ESN_VAL replay window exceeds 4096 packets",
+            ));
+        }
         Ok(Self {
-            bmp_len,
-            oseq,
-            seq,
-            oseq_hi,
-            seq_hi,
+            bmp_len: replay_window.div_ceil(u32::BITS),
             replay_window,
-            bmp,
+            ..Self::default()
         })
+    }
+
+    /// Set the last outbound sequence number.
+    ///
+    /// The low 32 bits are stored in `oseq` and the high 32 bits in
+    /// `oseq_hi`.
+    pub fn with_outbound_sequence(mut self, seq: u64) -> Self {
+        self.oseq = seq as u32;
+        self.oseq_hi = (seq >> 32) as u32;
+        self
+    }
+
+    /// Set the highest received inbound sequence number.
+    ///
+    /// The low 32 bits are stored in `seq` and the high 32 bits in `seq_hi`.
+    pub fn with_inbound_sequence(mut self, seq: u64) -> Self {
+        self.seq = seq as u32;
+        self.seq_hi = (seq >> 32) as u32;
+        self
+    }
+
+    /// Set the replay bitmap words.
+    ///
+    /// The bitmap must be empty or contain exactly `bmp_len` words, otherwise
+    /// emitting fails.
+    pub fn with_bitmap(mut self, bmp: Vec<u32>) -> Self {
+        self.bmp = bmp;
+        self
     }
 }
 

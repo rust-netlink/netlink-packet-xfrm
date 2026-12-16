@@ -766,6 +766,31 @@ fn test_replay_esn_bitmap_length_validation() {
 }
 
 #[test]
+fn test_replay_esn_builders() {
+    let esn = crate::XfrmReplayEsn::new(128).unwrap();
+    assert_eq!(esn.replay_window, 128);
+    assert_eq!(esn.bmp_len, 4);
+    assert!(esn.bmp.is_empty());
+    assert_eq!(crate::XfrmReplayEsn::new(33).unwrap().bmp_len, 2);
+    assert_eq!(crate::XfrmReplayEsn::new(4096).unwrap().bmp_len, 128);
+    assert!(crate::XfrmReplayEsn::new(4097).is_err());
+
+    let esn = crate::XfrmReplayEsn::new(64)
+        .unwrap()
+        .with_outbound_sequence(0x1_0000_0002)
+        .with_inbound_sequence(0x3_0000_0004)
+        .with_bitmap(vec![1, 2]);
+    assert_eq!((esn.oseq, esn.oseq_hi), (2, 1));
+    assert_eq!((esn.seq, esn.seq_hi), (4, 3));
+    let mut out = Vec::new();
+    esn.emit(&mut out).unwrap();
+    assert_eq!(crate::XfrmReplayEsn::parse(&out).unwrap(), esn);
+
+    let esn = crate::XfrmReplayEsn::new(64).unwrap().with_bitmap(vec![1]);
+    assert!(esn.emit(&mut Vec::new()).is_err());
+}
+
+#[test]
 fn test_unknown_message_is_preserved_with_default_message() {
     let payload = vec![0xde, 0xad, 0xbe, 0xef];
     let message_type = 0xffff;
