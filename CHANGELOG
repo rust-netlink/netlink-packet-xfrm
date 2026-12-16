@@ -103,6 +103,9 @@
    `new()` or `set_context()` to set it.
  - Rename `XfrmAttribute::SrcAddr` and `XfrmAttribute::CareOfAddr` to
    `XfrmAttribute::SourceAddress` and `XfrmAttribute::CareOfAddress`.
+ - Remove `XfrmAddress::from_ipv4()`, `from_ipv6()` and `from_ip()`. Use
+   the `From<Ipv4Addr>`, `From<Ipv6Addr>` and `From<IpAddr>` impls (or
+   `.into()`) instead.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its

@@ -131,7 +131,7 @@ impl XfrmAddressFilter {
         prefixlen: u8,
     ) -> Self {
         let addr = addr.into();
-        self.saddr = XfrmAddress::from_ip(addr);
+        self.saddr = XfrmAddress::from(addr);
 
         if addr.is_unspecified() {
             self.prefixlen_s = 0;
@@ -149,7 +149,7 @@ impl XfrmAddressFilter {
         prefixlen: u8,
     ) -> Self {
         let addr = addr.into();
-        self.daddr = XfrmAddress::from_ip(addr);
+        self.daddr = XfrmAddress::from(addr);
 
         if addr.is_unspecified() {
             self.prefixlen_d = 0;

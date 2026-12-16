@@ -62,29 +62,6 @@ impl XfrmAddress {
     pub fn to_ipv6(&self) -> Ipv6Addr {
         Ipv6Addr::from(self.addr)
     }
-
-    /// Build an address from an IPv4 address.
-    pub fn from_ipv4(ip: Ipv4Addr) -> XfrmAddress {
-        let mut addr_bytes: [u8; XFRM_ADDRESS_LEN] = [0; XFRM_ADDRESS_LEN];
-        addr_bytes[0] = ip.octets()[0];
-        addr_bytes[1] = ip.octets()[1];
-        addr_bytes[2] = ip.octets()[2];
-        addr_bytes[3] = ip.octets()[3];
-        XfrmAddress { addr: addr_bytes }
-    }
-
-    /// Build an address from an IPv6 address.
-    pub fn from_ipv6(ip: Ipv6Addr) -> XfrmAddress {
-        XfrmAddress { addr: ip.octets() }
-    }
-
-    /// Build an address from either an IPv4 or IPv6 address.
-    pub fn from_ip(ip: impl Into<IpAddr>) -> XfrmAddress {
-        match ip.into() {
-            IpAddr::V4(v4) => Self::from_ipv4(v4),
-            IpAddr::V6(v6) => Self::from_ipv6(v6),
-        }
-    }
 }
 
 impl Parseable<[u8]> for XfrmAddress {
@@ -105,25 +82,32 @@ impl FromStr for XfrmAddress {
     type Err = AddrParseError;
 
     fn from_str(value: &str) -> Result<Self, Self::Err> {
-        Ok(Self::from_ip(IpAddr::from_str(value)?))
+        Ok(Self::from(IpAddr::from_str(value)?))
     }
 }
 
 impl From<IpAddr> for XfrmAddress {
     fn from(value: IpAddr) -> Self {
-        Self::from_ip(value)
+        match value {
+            IpAddr::V4(v4) => Self::from(v4),
+            IpAddr::V6(v6) => Self::from(v6),
+        }
     }
 }
 
 impl From<Ipv4Addr> for XfrmAddress {
     fn from(value: Ipv4Addr) -> Self {
-        Self::from_ipv4(value)
+        let mut addr = [0; XFRM_ADDRESS_LEN];
+        addr[..4].copy_from_slice(&value.octets());
+        Self { addr }
     }
 }
 
 impl From<Ipv6Addr> for XfrmAddress {
     fn from(value: Ipv6Addr) -> Self {
-        Self::from_ipv6(value)
+        Self {
+            addr: value.octets(),
+        }
     }
 }
 

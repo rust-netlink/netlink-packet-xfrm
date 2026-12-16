@@ -392,14 +392,14 @@ impl XfrmUserSaInfo {
     /// Set the source address and update the address family.
     pub fn with_source(mut self, addr: impl Into<IpAddr>) -> Self {
         let addr = addr.into();
-        self.saddr = XfrmAddress::from_ip(addr);
+        self.saddr = XfrmAddress::from(addr);
         self.family(addr);
         self
     }
     /// Set the destination address and update the address family.
     pub fn with_destination(mut self, addr: impl Into<IpAddr>) -> Self {
         let addr = addr.into();
-        self.id.daddr = XfrmAddress::from_ip(addr);
+        self.id.daddr = XfrmAddress::from(addr);
         self.family(addr);
         self
     }
