@@ -76,8 +76,9 @@
    `XfrmUserMigrateState` while preserving parsed values internally.
  - Change `XfrmReplayEsn::new()` to validate bitmap lengths and return
    `Result<Self, EncodeError>`.
- - Mark public XFRM types `#[non_exhaustive]` and add constructors or
-   builders for types that no longer support external struct literals.
+ - Mark public XFRM types `#[non_exhaustive]`. Build them with their
+   constructors and `with_*` builders, or from `Default` and their public
+   fields, instead of struct literals.
  - Update to `netlink-packet-core` 1.0.0. `Emitable` and `Nla`
    implementations now use `EmitWriter` and `emit_nested()`, with attribute
    dispatch through `kind_bare()`.
@@ -123,8 +124,9 @@
    `netlink_packet_core::DefaultMessage`.
  - Preserve unknown XFRM attribute types and bitflag bits during round trips.
  - Add `is_*` helper methods for every `XfrmMessage` variant.
- - Add constructors for all non-exhaustive message and value types, plus
-   builder methods for selectors, state info, policy info and templates.
+ - Add constructors for message and value types, plus `with_*` builders
+   for selectors, state info, policy info, templates, lifetime
+   configuration and migration parameters.
  - Add `FromStr` for `XfrmAddress` and `XfrmAlgName`, `Display` for
    `XfrmAlgName`, and `From<u32>` for `XfrmMulticastGroup`, which keeps
    unknown groups as `XfrmMulticastGroup::Other`.

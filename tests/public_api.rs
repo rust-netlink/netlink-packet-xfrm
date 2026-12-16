@@ -477,29 +477,20 @@ fn new_constructors_are_public() {
     let mark = XfrmMark::new(1, 0xffff);
     let policy_id =
         XfrmUserPolicyId::new(selector, 1, XfrmPolicyDirection::Out);
-    let migrate_state = XfrmUserMigrateState::new(
-        sa_id,
-        addr,
-        addr,
-        mark,
-        selector,
-        1,
-        XfrmMigrateStateFlags::ClearOffload,
-        XfrmAddressFamily::Inet,
-    );
-    let template = XfrmUserTemplate::new(
-        id,
-        XfrmAddressFamily::Inet,
-        addr,
-        1,
-        XfrmMode::Tunnel,
-        XfrmPolicyShare::Any,
-        false,
-        u32::MAX,
-        u32::MAX,
-        u32::MAX,
-    );
-    let acquire = XfrmUserAcquire::new(id, addr, selector, policy, 0, 0, 0, 0);
+    let migrate_state = XfrmUserMigrateState::new(sa_id)
+        .with_new_source(ipv4)
+        .with_new_destination(ipv4)
+        .with_old_mark(mark)
+        .with_new_selector(selector)
+        .with_new_reqid(1)
+        .with_flags(XfrmMigrateStateFlags::ClearOffload);
+    let template = XfrmUserTemplate::default()
+        .with_protocol(XfrmStateProtocol::Esp)
+        .with_mode(XfrmMode::Tunnel)
+        .with_reqid(1);
+    let mut acquire = XfrmUserAcquire::default();
+    acquire.id = id;
+    acquire.policy = policy;
     let policy_default = XfrmUserPolicyDefault::new(
         XfrmPolicyDefaultAction::Accept,
         XfrmPolicyDefaultAction::Block,
@@ -537,7 +528,11 @@ fn new_constructors_are_public() {
         .with_destination(ipv4);
     let _ = XfrmAddressFilter::new(ipv4, 24, ipv4, 24).unwrap();
     let _ = XfrmEncapTmpl::new(XfrmEncapType::EspInUdp, 4500, 4501, addr);
-    let _ = XfrmLifetimeConfig::new(1, 2, 3, 4, 5, 6, 7, 8);
+    let _ = XfrmLifetimeConfig::default()
+        .with_byte_limits(1, 2)
+        .with_packet_limits(3, 4)
+        .with_add_expires(5, 6)
+        .with_use_expires(7, 8);
     let _ = XfrmLifetime::new(1, 2, 3, 4);
     let _ = XfrmReplay::new(1, 2, 3);
     let _ = XfrmReplayEsn::new(1, 1, 1, 0, 0, 32, vec![0]).unwrap();
@@ -550,25 +545,28 @@ fn new_constructors_are_public() {
     )
     .unwrap();
     let _ = XfrmUserKmAddress::new(ipv4, ipv4).unwrap();
-    let _ = XfrmUserMigrate::new(
-        addr,
-        addr,
-        addr,
-        addr,
-        XfrmStateProtocol::Esp,
-        XfrmMode::Tunnel,
-        1,
-        XfrmAddressFamily::Inet,
-        XfrmAddressFamily::Inet,
-    );
+    let _ = XfrmUserMigrate::default()
+        .with_old_source(ipv4)
+        .with_old_destination(ipv4)
+        .with_new_source(ipv4)
+        .with_new_destination(ipv4)
+        .with_protocol(XfrmStateProtocol::Esp)
+        .with_mode(XfrmMode::Tunnel)
+        .with_reqid(1);
     let _ = XfrmUserOffloadDev::new(1, XfrmOffloadFlags::Inbound);
-    let _ = XfrmSpdInfo::new(1, 2, 3, 4, 5, 6);
+    let mut spd_info = XfrmSpdInfo::default();
+    spd_info.incnt = 1;
+    assert_eq!(spd_info.incnt, 1);
     let _ = XfrmSpdHInfo::new(1, 2);
     let _ = XfrmSpdHThresh::new(1, 2);
     let _ = XfrmSadHInfo::new(1, 2);
     let _ = XfrmStats::new(1, 2, 3);
     let _ = XfrmUserExpire::new(sa_info, false);
-    let _ = XfrmUserMapping::new(sa_id, 1, addr, addr, 4500, 4501);
+    let mut mapping = XfrmUserMapping::default();
+    mapping.id = sa_id;
+    mapping.new_sport = 4501;
+    assert_eq!(mapping.id, sa_id);
+    assert_eq!(mapping.new_sport, 4501);
     let _ = XfrmUserPolicyType::new(XfrmPolicyType::Sub);
 
     let _ = XfrmAcquireMessage::new(acquire);

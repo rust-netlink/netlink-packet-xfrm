@@ -10,14 +10,15 @@ use netlink_packet_core::*;
 use crate::{
     XfrmAddress, XfrmAddressFamily, XfrmAddressFilter, XfrmAlg, XfrmAlgAead,
     XfrmAlgAuth, XfrmAlgName, XfrmAttribute, XfrmEncapTmpl, XfrmEncapType,
-    XfrmGetSadInfoMessage, XfrmId, XfrmInfoFlags, XfrmIpProtocol, XfrmMessage,
-    XfrmMessageType, XfrmMode, XfrmMulticastGroup, XfrmOffloadFlags,
-    XfrmPolicyAction, XfrmPolicyDefaultAction, XfrmPolicyDirection,
-    XfrmPolicyFlags, XfrmPolicyShare, XfrmPolicyType, XfrmSaDirection,
-    XfrmSaExtraFlags, XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi,
-    XfrmSelector, XfrmStateFilterProtocol, XfrmStateFlags,
-    XfrmStateFlushMessage, XfrmStateProtocol, XfrmUserKmAddress,
-    XfrmUserMapping, XfrmUserOffloadDev, XfrmUserPolicyDefault,
+    XfrmGetSadInfoMessage, XfrmId, XfrmInfoFlags, XfrmIpProtocol,
+    XfrmLifetimeConfig, XfrmMessage, XfrmMessageType, XfrmMode,
+    XfrmMulticastGroup, XfrmOffloadFlags, XfrmPolicyAction,
+    XfrmPolicyDefaultAction, XfrmPolicyDirection, XfrmPolicyFlags,
+    XfrmPolicyShare, XfrmPolicyType, XfrmSaDirection, XfrmSaExtraFlags,
+    XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi, XfrmSelector,
+    XfrmStateFilterProtocol, XfrmStateFlags, XfrmStateFlushMessage,
+    XfrmStateProtocol, XfrmUserKmAddress, XfrmUserMapping, XfrmUserMigrate,
+    XfrmUserMigrateState, XfrmUserOffloadDev, XfrmUserPolicyDefault,
     XfrmUserPolicyId, XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserReport,
     XfrmUserSaId, XfrmUserSaInfo, XfrmUserSpiInfo, XfrmUserTemplate,
 };
@@ -1119,6 +1120,50 @@ fn test_address_from_str_and_ip_conversions() {
     assert_eq!(&ipv6_prefix.addr[4..], &[0u8; 12]);
 
     assert!("not-an-address".parse::<XfrmAddress>().is_err());
+}
+
+#[test]
+fn test_lifetime_config_builders() {
+    let lifetime = XfrmLifetimeConfig::default()
+        .with_byte_limits(1, 2)
+        .with_packet_limits(3, 4)
+        .with_add_expires(5, 6)
+        .with_use_expires(7, 8);
+    assert_eq!(lifetime.soft_byte_limit, 1);
+    assert_eq!(lifetime.hard_byte_limit, 2);
+    assert_eq!(lifetime.soft_packet_limit, 3);
+    assert_eq!(lifetime.hard_packet_limit, 4);
+    assert_eq!(lifetime.soft_add_expires_seconds, 5);
+    assert_eq!(lifetime.hard_add_expires_seconds, 6);
+    assert_eq!(lifetime.soft_use_expires_seconds, 7);
+    assert_eq!(lifetime.hard_use_expires_seconds, 8);
+}
+
+#[test]
+fn test_migrate_builders_set_families() {
+    let v4 = Ipv4Addr::new(192, 0, 2, 1);
+    let v6 = Ipv6Addr::from_str("2001:db8::1").unwrap();
+
+    let migrate = XfrmUserMigrate::default()
+        .with_old_source(v4)
+        .with_old_destination(v4)
+        .with_new_source(v6)
+        .with_new_destination(v6);
+    assert_eq!(migrate.old_saddr, XfrmAddress::from(v4));
+    assert_eq!(migrate.old_daddr, XfrmAddress::from(v4));
+    assert_eq!(migrate.old_family, XfrmAddressFamily::Inet);
+    assert_eq!(migrate.new_saddr, XfrmAddress::from(v6));
+    assert_eq!(migrate.new_daddr, XfrmAddress::from(v6));
+    assert_eq!(migrate.new_family, XfrmAddressFamily::Inet6);
+
+    let sa_id = XfrmUserSaId::new(v4, 0x1234, XfrmStateProtocol::Esp);
+    let state = XfrmUserMigrateState::new(sa_id)
+        .with_new_source(v6)
+        .with_new_destination(v6);
+    assert_eq!(state.id, sa_id);
+    assert_eq!(state.new_saddr, XfrmAddress::from(v6));
+    assert_eq!(state.new_daddr, XfrmAddress::from(v6));
+    assert_eq!(state.new_family, XfrmAddressFamily::Inet6);
 }
 
 #[test]
