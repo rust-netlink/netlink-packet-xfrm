@@ -58,7 +58,7 @@ impl XfrmAlgAead {
         name: &str,
         key: &[u8],
         icv_len: u32,
-    ) -> Result<Self, DecodeError> {
+    ) -> Result<Self, EncodeError> {
         Ok(Self {
             alg_name: XfrmAlgName::new(name)?,
             alg_key_len: key_len_bits(key)?,

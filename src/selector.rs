@@ -3,8 +3,8 @@
 use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, DecodeErrorKind, EmitWriter, Emitable,
-    EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    EncodeErrorKind, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -166,19 +166,19 @@ impl XfrmSelector {
         prefixlen_s: u8,
         daddr: impl Into<IpAddr>,
         prefixlen_d: u8,
-    ) -> Result<Self, DecodeError> {
+    ) -> Result<Self, EncodeError> {
         let saddr = saddr.into();
         let daddr = daddr.into();
         if saddr.is_ipv4() != daddr.is_ipv4() {
-            return Err(DecodeError::new(
-                DecodeErrorKind::InvalidValue,
+            return Err(EncodeError::new(
+                EncodeErrorKind::InvalidValue,
                 "source and destination addresses use different families",
             ));
         }
         let max_prefix = if saddr.is_ipv4() { 32 } else { 128 };
         if prefixlen_s > max_prefix || prefixlen_d > max_prefix {
-            return Err(DecodeError::new(
-                DecodeErrorKind::InvalidValue,
+            return Err(EncodeError::new(
+                EncodeErrorKind::InvalidValue,
                 format!(
                     "selector prefix length exceeds {max_prefix} for this \
                      address family"

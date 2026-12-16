@@ -4,8 +4,8 @@ use std::{mem::size_of, net::IpAddr};
 
 use bitflags::bitflags;
 use netlink_packet_core::{
-    append_bytes, DecodeError, DecodeErrorKind, EmitWriter, Emitable,
-    EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    EncodeErrorKind, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -304,12 +304,12 @@ impl XfrmUserSaInfo {
     pub fn new(
         src: impl Into<IpAddr>,
         dst: impl Into<IpAddr>,
-    ) -> Result<Self, DecodeError> {
+    ) -> Result<Self, EncodeError> {
         let src = src.into();
         let dst = dst.into();
         if src.is_ipv4() != dst.is_ipv4() {
-            return Err(DecodeError::new(
-                DecodeErrorKind::InvalidValue,
+            return Err(EncodeError::new(
+                EncodeErrorKind::InvalidValue,
                 "source and destination addresses use different families",
             ));
         }
