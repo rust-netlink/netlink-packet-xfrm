@@ -22,13 +22,13 @@ pub struct XfrmReplayEsn {
     /// count. A non-zero value with an empty `bmp` represents the
     /// header-only request form accepted by the kernel.
     pub bmp_len: u32,
-    /// Highest received sequence number.
+    /// Low 32 bits of the last outbound sequence number.
     pub oseq: u32,
-    /// Sequence number of the next expected packet.
+    /// Low 32 bits of the highest received inbound sequence number.
     pub seq: u32,
-    /// High 32 bits of the highest received sequence number.
+    /// High 32 bits of the last outbound sequence number.
     pub oseq_hi: u32,
-    /// High 32 bits of the next expected sequence number.
+    /// High 32 bits of the highest received inbound sequence number.
     pub seq_hi: u32,
     /// Replay window size.
     pub replay_window: u32,
