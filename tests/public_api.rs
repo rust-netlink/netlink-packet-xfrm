@@ -318,9 +318,9 @@ fn public_values_are_constructible() {
     let _ = XfrmSaDirection::Outbound;
     let _ = XfrmSaDirection::Other(1);
     let _ = XfrmEncapType::Unspec;
-    let _ = XfrmEncapType::UdpEspInUdpNonIke;
-    let _ = XfrmEncapType::UdpEspInUdp;
-    let _ = XfrmEncapType::TcpEspInTcp;
+    let _ = XfrmEncapType::EspInUdpNonIke;
+    let _ = XfrmEncapType::EspInUdp;
+    let _ = XfrmEncapType::EspInTcp;
     let _ = XfrmEncapType::Other(1);
     let _ = XfrmPolicyDefaultAction::Unspec;
     let _ = XfrmPolicyDefaultAction::Block;
@@ -542,7 +542,7 @@ fn new_constructors_are_public() {
         .with_source(ipv4)
         .with_destination(ipv4);
     let _ = XfrmAddressFilter::new(addr, addr, XfrmAddressFamily::Inet, 24, 24);
-    let _ = XfrmEncapTmpl::new(XfrmEncapType::UdpEspInUdp, 4500, 4501, addr);
+    let _ = XfrmEncapTmpl::new(XfrmEncapType::EspInUdp, 4500, 4501, addr);
     let _ = XfrmLifetimeConfig::new(1, 2, 3, 4, 5, 6, 7, 8);
     let _ = XfrmLifetime::new(1, 2, 3, 4);
     let _ = XfrmReplay::new(1, 2, 3);

@@ -54,12 +54,13 @@ pub enum XfrmEncapType {
     /// No encapsulation type was specified.
     #[default]
     Unspec,
-    /// UDP encapsulation for ESP in UDP without IKE.
-    UdpEspInUdpNonIke,
-    /// UDP encapsulation for ESP in UDP.
-    UdpEspInUdp,
-    /// TCP encapsulation for ESP in TCP.
-    TcpEspInTcp,
+    /// ESP in UDP without IKE (`UDP_ENCAP_ESPINUDP_NON_IKE`, iproute2
+    /// `espinudp-nonike`).
+    EspInUdpNonIke,
+    /// ESP in UDP (`UDP_ENCAP_ESPINUDP`, iproute2 `espinudp`).
+    EspInUdp,
+    /// ESP in TCP (`TCP_ENCAP_ESPINTCP`, iproute2 `espintcp`).
+    EspInTcp,
     /// An encapsulation type unknown to this crate.
     Other(u16),
 }
@@ -68,9 +69,9 @@ impl From<u16> for XfrmEncapType {
     fn from(value: u16) -> Self {
         match value {
             0 => Self::Unspec,
-            UDP_ENCAP_ESPINUDP_NON_IKE => Self::UdpEspInUdpNonIke,
-            UDP_ENCAP_ESPINUDP => Self::UdpEspInUdp,
-            TCP_ENCAP_ESPINTCP => Self::TcpEspInTcp,
+            UDP_ENCAP_ESPINUDP_NON_IKE => Self::EspInUdpNonIke,
+            UDP_ENCAP_ESPINUDP => Self::EspInUdp,
+            TCP_ENCAP_ESPINTCP => Self::EspInTcp,
             value => Self::Other(value),
         }
     }
@@ -80,9 +81,9 @@ impl From<XfrmEncapType> for u16 {
     fn from(value: XfrmEncapType) -> Self {
         match value {
             XfrmEncapType::Unspec => 0,
-            XfrmEncapType::UdpEspInUdpNonIke => UDP_ENCAP_ESPINUDP_NON_IKE,
-            XfrmEncapType::UdpEspInUdp => UDP_ENCAP_ESPINUDP,
-            XfrmEncapType::TcpEspInTcp => TCP_ENCAP_ESPINTCP,
+            XfrmEncapType::EspInUdpNonIke => UDP_ENCAP_ESPINUDP_NON_IKE,
+            XfrmEncapType::EspInUdp => UDP_ENCAP_ESPINUDP,
+            XfrmEncapType::EspInTcp => TCP_ENCAP_ESPINTCP,
             XfrmEncapType::Other(value) => value,
         }
     }

@@ -346,7 +346,7 @@ fn test_xfrm_state_add_all_supported_attrs() {
             )));
             assert!(msg.attributes.contains(
                 &XfrmAttribute::EncapsulationTemplate(XfrmEncapTmpl {
-                    encap_type: XfrmEncapType::UdpEspInUdp,
+                    encap_type: XfrmEncapType::EspInUdp,
                     encap_sport: 4500,
                     encap_dport: 4500,
                     encap_oa: XfrmAddress::default(),
