@@ -4,10 +4,6 @@ Bugs found during the pre-1.0.0 API review.
 
 ## Bugs
 
-* `src/nlas/mod.rs` (`XFRMA_TMPL` parsing): the error message has a run of
-  embedded spaces caused by the string line continuation:
-  `"XFRMA_TMPL payload is not a multiple of the template                          size"`.
-
 * `src/nlas/replay.rs`, `src/nlas/replay_esn.rs`: field docs are wrong.
   In the kernel `oseq`/`oseq_hi` is the outbound (transmit) sequence number
   and `seq`/`seq_hi` is the highest received inbound sequence number. The
