@@ -377,7 +377,6 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::Migrate(XfrmUserMigrate::default());
     let _ = XfrmAttribute::NatKeepaliveInterval(0);
     let _ = XfrmAttribute::OffloadDevice(XfrmUserOffloadDev::default());
-    let _ = XfrmAttribute::Pad(Vec::new());
     let _ = XfrmAttribute::PolicyInfo(XfrmUserPolicyInfo::default());
     let _ = XfrmAttribute::PolicyType(XfrmUserPolicyType::default());
     let _ = XfrmAttribute::Protocol(XfrmStateFilterProtocol::IpsecAny);
