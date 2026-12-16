@@ -1234,7 +1234,11 @@ fn test_protocol_semantics_are_context_specific() {
     id.emit(&mut buffer).unwrap();
     assert_eq!(XfrmId::parse(&buffer).unwrap(), id);
 
-    for protocol in [IpProtocol::Hopopts, IpProtocol::Raw] {
+    for protocol in [
+        XfrmStateProtocol::Unspec,
+        XfrmStateProtocol::DestinationOptions,
+        XfrmStateProtocol::Other(u8::MAX),
+    ] {
         let report = XfrmUserReport {
             protocol,
             ..Default::default()
@@ -1271,13 +1275,6 @@ fn test_out_of_range_protocol_is_rejected() {
     };
     let mut buffer = Vec::new();
     let error = selector.emit(&mut buffer).unwrap_err();
-    assert_eq!(error.kind(), EncodeErrorKind::InvalidValue);
-    assert!(buffer.is_empty());
-
-    let report =
-        XfrmUserReport::new(IpProtocol::Other(256), XfrmSelector::default());
-    let mut buffer = Vec::new();
-    let error = report.emit(&mut buffer).unwrap_err();
     assert_eq!(error.kind(), EncodeErrorKind::InvalidValue);
     assert!(buffer.is_empty());
 }
