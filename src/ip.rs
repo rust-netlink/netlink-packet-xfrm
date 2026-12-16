@@ -17,7 +17,10 @@ const XFRM_PROTO_COMP: u8 = 108;
 /// match exactly, including `255`, which denotes [`IpProtocol::Raw`] in a
 /// selector. Use [`XfrmStateFilterProtocol`] where `255` has the kernel's
 /// IPsec wildcard meaning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+///
+/// `Protocol(IpProtocol::from(0))` is equal to [`XfrmIpProtocol::Wildcard`]
+/// because both have the same wire value.
+#[derive(Debug, Clone, Copy, Eq, Default)]
 #[non_exhaustive]
 pub enum XfrmIpProtocol {
     /// Match every packet protocol (`0`).
@@ -27,12 +30,24 @@ pub enum XfrmIpProtocol {
     Protocol(IpProtocol),
 }
 
+impl XfrmIpProtocol {
+    fn wire_value(self) -> i32 {
+        match self {
+            Self::Wildcard => 0,
+            Self::Protocol(protocol) => i32::from(protocol),
+        }
+    }
+}
+
+impl PartialEq for XfrmIpProtocol {
+    fn eq(&self, other: &Self) -> bool {
+        self.wire_value() == other.wire_value()
+    }
+}
+
 impl Hash for XfrmIpProtocol {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        match self {
-            Self::Wildcard => 0i32.hash(state),
-            Self::Protocol(protocol) => i32::from(*protocol).hash(state),
-        }
+        self.wire_value().hash(state);
     }
 }
 

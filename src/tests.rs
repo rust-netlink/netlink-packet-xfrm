@@ -44,6 +44,26 @@ fn test_public_xfrm_protocol_types() {
 }
 
 #[test]
+fn test_ip_protocol_zero_equals_wildcard() {
+    use std::{
+        collections::hash_map::DefaultHasher,
+        hash::{Hash, Hasher},
+    };
+
+    let zero = XfrmIpProtocol::Protocol(IpProtocol::from(0));
+    assert_eq!(zero, XfrmIpProtocol::Wildcard);
+    assert_eq!(XfrmIpProtocol::Wildcard, zero);
+    assert_ne!(zero, XfrmIpProtocol::Protocol(IpProtocol::Tcp));
+
+    let hash = |protocol: XfrmIpProtocol| {
+        let mut hasher = DefaultHasher::new();
+        protocol.hash(&mut hasher);
+        hasher.finish()
+    };
+    assert_eq!(hash(zero), hash(XfrmIpProtocol::Wildcard));
+}
+
+#[test]
 fn test_address_family_conversions() {
     assert_eq!(
         XfrmAddressFamily::from(libc::AF_UNSPEC as u16),
