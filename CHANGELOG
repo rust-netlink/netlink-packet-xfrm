@@ -1,6 +1,7 @@
 # Changelog
 ## [Unreleased]
 ### Breaking changes
+ - Declare the minimum supported Rust version as 1.88.
  - Make all implementation modules private and re-export the public API from
    the crate root. Prefix every XFRM-owned public type with `Xfrm`.
  - Hide the low-level wire buffer types and fixed-size layout constants.
