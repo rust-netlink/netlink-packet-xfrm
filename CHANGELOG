@@ -74,8 +74,6 @@
    and NUL-terminate stored contexts. Hide derived length fields and `exttype`. Hide reserved fields
    on `XfrmUserPolicyType`, `XfrmUserKmAddress`, `XfrmUserMigrate` and
    `XfrmUserMigrateState` while preserving parsed values internally.
- - Change `XfrmReplayEsn::new()` to validate bitmap lengths and return
-   `Result<Self, EncodeError>`.
  - Mark public XFRM types `#[non_exhaustive]`. Build them with their
    constructors and `with_*` builders, or from `Default` and their public
    fields, instead of struct literals.
@@ -89,8 +87,7 @@
    `EncodeError` instead of `DecodeError`: `XfrmSelector::new()`,
    `XfrmUserSaInfo::new()`, `XfrmAlgName::new()` and its `FromStr`,
    `XfrmAlg::new()`, `XfrmAlgAead::new()`, `XfrmAlgAuth::new()`,
-   `XfrmReplayEsn::new()`, `XfrmSecurityCtx::new()` and
-   `XfrmSecurityCtx::set_context()`.
+   `XfrmSecurityCtx::new()` and `XfrmSecurityCtx::set_context()`.
  - Move the inherent `parse()` functions of fixed payload and attribute
    types such as `XfrmSelector`, `XfrmUserSaInfo` and `XfrmAlg` to
    `Parseable<[u8]>` implementations, matching the message types. Import
@@ -126,7 +123,7 @@
  - Add `is_*` helper methods for every `XfrmMessage` variant.
  - Add constructors for message and value types, plus `with_*` builders
    for selectors, state info, policy info, templates, lifetime
-   configuration and migration parameters.
+   configuration, migration parameters and extended replay state.
  - Add `FromStr` for `XfrmAddress` and `XfrmAlgName`, `Display` for
    `XfrmAlgName`, and `From<u32>` for `XfrmMulticastGroup`, which keeps
    unknown groups as `XfrmMulticastGroup::Other`.

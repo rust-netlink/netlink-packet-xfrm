@@ -535,9 +535,12 @@ fn new_constructors_are_public() {
         .with_use_expires(7, 8);
     let _ = XfrmLifetime::new(1, 2, 3, 4);
     let _ = XfrmReplay::new(1, 2, 3);
-    let _ = XfrmReplayEsn::new(1, 1, 1, 0, 0, 32, vec![0]).unwrap();
-    assert!(XfrmReplayEsn::new(2, 1, 1, 0, 0, 32, vec![0]).is_err());
-    assert!(XfrmReplayEsn::new(129, 1, 1, 0, 0, 32, Vec::new()).is_err());
+    let _ = XfrmReplayEsn::new(32)
+        .unwrap()
+        .with_outbound_sequence(1)
+        .with_inbound_sequence(1)
+        .with_bitmap(vec![0]);
+    assert!(XfrmReplayEsn::new(4097).is_err());
     let _ = XfrmSecurityCtx::new(
         XfrmSecurityCtxAlg::Selinux,
         XfrmSecurityCtxDoi::Lsm,
