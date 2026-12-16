@@ -9,27 +9,20 @@ use netlink_packet_core::{
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
-    protocol_to_u8, IpProtocol, SelectorBuffer, XfrmSelector, XFRM_SELECTOR_LEN,
+    SelectorBuffer, XfrmSelector, XfrmStateProtocol, XFRM_SELECTOR_LEN,
 };
 /// The fixed `xfrm_user_report` payload of a report notification.
-#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct XfrmUserReport {
-    /// Literal packet protocol from the report, with zero as Hop-by-Hop
-    /// Options rather than a wildcard.
-    pub protocol: IpProtocol,
+    /// Transform protocol that raised the report.
+    ///
+    /// The kernel reports IPv6 mobility events with
+    /// [`XfrmStateProtocol::DestinationOptions`] or
+    /// [`XfrmStateProtocol::Routing`].
+    pub protocol: XfrmStateProtocol,
     /// Selector of the reported packet.
     pub selector: XfrmSelector,
-}
-
-impl Default for XfrmUserReport {
-    fn default() -> Self {
-        Self {
-            // Preserve the historical wire default of zero.
-            protocol: IpProtocol::from(0u8),
-            selector: XfrmSelector::default(),
-        }
-    }
 }
 
 #[derive(
@@ -52,7 +45,7 @@ pub(crate) struct UserReportBuffer {
 
 impl XfrmUserReport {
     /// Create report information from its fields.
-    pub fn new(protocol: IpProtocol, selector: XfrmSelector) -> Self {
+    pub fn new(protocol: XfrmStateProtocol, selector: XfrmSelector) -> Self {
         Self { protocol, selector }
     }
 }
@@ -70,7 +63,7 @@ impl Parseable<[u8]> for XfrmUserReport {
         let selector = XfrmSelector::parse(&raw.selector[..])
             .context("failed to parse selector")?;
         Ok(Self {
-            protocol: IpProtocol::from(raw.proto),
+            protocol: XfrmStateProtocol::from(raw.proto),
             selector,
         })
     }
@@ -85,7 +78,7 @@ impl TryFrom<&XfrmUserReport> for UserReportBuffer {
             SelectorBuffer::try_from(&value.selector)?.as_bytes(),
         );
         Ok(Self {
-            proto: protocol_to_u8(value.protocol)?,
+            proto: value.protocol.into(),
             padding: [0; 3],
             selector,
         })

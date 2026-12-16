@@ -512,7 +512,7 @@ fn new_constructors_are_public() {
         XfrmPolicyDefaultAction::Unspec,
     );
     let policy_expire = XfrmUserPolicyExpire::new(policy, true);
-    let report = XfrmUserReport::new(IpProtocol::Esp, selector);
+    let report = XfrmUserReport::new(XfrmStateProtocol::Esp, selector);
     let spi_info = XfrmUserSpiInfo::new(sa_info, 0x100, 0xffff);
     let async_id = XfrmAsyncEventId::new(
         sa_id,

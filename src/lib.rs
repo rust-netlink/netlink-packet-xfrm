@@ -142,7 +142,6 @@ pub(crate) use self::{
     async_event_id::AsyncEventIdBuffer,
     buffer::{append_nlmsg_padding, split_fixed_with_padding},
     id::{IdBuffer, XFRM_ID_LEN},
-    ip::protocol_to_u8,
     lifetime::{
         LifetimeBuffer, LifetimeConfigBuffer, XFRM_LIFETIME_CONFIG_LEN,
         XFRM_LIFETIME_LEN,

@@ -312,7 +312,7 @@ fn test_xfrm_report() {
     else {
         panic!("expected REPORT");
     };
-    assert_eq!(msg.report.protocol, IpProtocol::from(60u8));
+    assert_eq!(msg.report.protocol, XfrmStateProtocol::DestinationOptions);
     assert_eq!(msg.report.selector.family, AF_INET6);
     assert_eq!(
         msg.report.selector.saddr.to_ipv6(),
