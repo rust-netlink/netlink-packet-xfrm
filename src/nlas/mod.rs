@@ -461,12 +461,10 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 let (chunks, remainder) =
                     payload.as_chunks::<XFRM_USER_TEMPLATE_LEN>();
                 if !remainder.is_empty() {
-                    return Err(
-                        DecodeError::from(
-                            "XFRMA_TMPL payload is not a multiple of the \
-                             template                          size",
-                        ),
-                    );
+                    return Err(DecodeError::from(
+                        "XFRMA_TMPL payload is not a multiple of the template \
+                         size",
+                    ));
                 }
                 let mut tmpls = Vec::with_capacity(chunks.len());
                 for t in chunks {
