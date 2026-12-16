@@ -4,7 +4,7 @@ use std::{fmt, mem::size_of, str::FromStr};
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
-    EncodeErrorKind,
+    EncodeErrorKind, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -173,9 +173,11 @@ impl XfrmAlg {
         self.alg_key = key.to_vec();
         Ok(())
     }
+}
 
+impl Parseable<[u8]> for XfrmAlg {
     /// Parse an algorithm attribute from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, alg_key) =
             AlgBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

@@ -4,7 +4,7 @@ use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
-    EncodeErrorKind, ErrorContext,
+    EncodeErrorKind, ErrorContext, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -93,9 +93,9 @@ pub(crate) struct SelectorBuffer {
     user: u32,
 }
 
-impl XfrmSelector {
+impl Parseable<[u8]> for XfrmSelector {
     /// Parse this value from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             SelectorBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

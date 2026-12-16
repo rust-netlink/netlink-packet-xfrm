@@ -4,6 +4,7 @@ use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
+    Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -73,9 +74,11 @@ impl XfrmUserSaId {
             protocol,
         }
     }
+}
 
+impl Parseable<[u8]> for XfrmUserSaId {
     /// Parse a state identifier from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserSaIdBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// SAD hash table information.
@@ -38,9 +38,11 @@ impl XfrmSadHInfo {
     pub fn new(sadhcnt: u32, sadhmcnt: u32) -> Self {
         Self { sadhcnt, sadhmcnt }
     }
+}
 
+impl Parseable<[u8]> for XfrmSadHInfo {
     /// Parse SAD hash table information from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             SadHInfoBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

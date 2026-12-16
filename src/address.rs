@@ -7,7 +7,7 @@ use std::{
 };
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -51,18 +51,6 @@ impl XfrmAddress {
         Self { addr }
     }
 
-    /// Parse an address from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
-        let (raw, _) =
-            AddressBuffer::ref_from_prefix(payload).map_err(|_| {
-                DecodeError::buffer_too_small(
-                    payload.len(),
-                    size_of::<AddressBuffer>(),
-                )
-            })?;
-        Ok(Self { addr: raw.addr })
-    }
-
     /// Return the address as an IPv4 address.
     ///
     /// Only the first four bytes of the raw buffer are used.
@@ -96,6 +84,20 @@ impl XfrmAddress {
             IpAddr::V4(v4) => Self::from_ipv4(v4),
             IpAddr::V6(v6) => Self::from_ipv6(v6),
         }
+    }
+}
+
+impl Parseable<[u8]> for XfrmAddress {
+    /// Parse an address from its netlink payload.
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+        let (raw, _) =
+            AddressBuffer::ref_from_prefix(payload).map_err(|_| {
+                DecodeError::buffer_too_small(
+                    payload.len(),
+                    size_of::<AddressBuffer>(),
+                )
+            })?;
+        Ok(Self { addr: raw.addr })
     }
 }
 

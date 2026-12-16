@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// XFRM replay and integrity statistics.
@@ -47,9 +47,11 @@ impl XfrmStats {
             integrity_failed,
         }
     }
+}
 
+impl Parseable<[u8]> for XfrmStats {
     /// Parse statistics from their netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = StatsBuffer::ref_from_prefix(payload).map_err(|_| {
             DecodeError::buffer_too_small(
                 payload.len(),

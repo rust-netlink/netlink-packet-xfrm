@@ -4,7 +4,7 @@ use std::mem::size_of;
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
-    EncodeErrorKind, ErrorContext,
+    EncodeErrorKind, ErrorContext, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -62,9 +62,11 @@ impl XfrmUserSpiInfo {
     pub fn new(info: XfrmUserSaInfo, min: u32, max: u32) -> Self {
         Self { info, min, max }
     }
+}
 
+impl Parseable<[u8]> for XfrmUserSpiInfo {
     /// Parse SPI allocation parameters from their netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserSpiInfoBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

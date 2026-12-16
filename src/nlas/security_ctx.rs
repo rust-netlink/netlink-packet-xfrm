@@ -4,7 +4,7 @@ use std::mem::size_of;
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
-    EncodeErrorKind,
+    EncodeErrorKind, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -143,9 +143,11 @@ impl XfrmSecurityCtx {
         ctx.set_context(secctx)?;
         Ok(ctx)
     }
+}
 
+impl Parseable<[u8]> for XfrmSecurityCtx {
     /// Parse a security context from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, ctx_str) = SecurityCtxBuffer::ref_from_prefix(payload)
             .map_err(|_| {
                 DecodeError::buffer_too_small(

@@ -88,6 +88,10 @@
    `XfrmAlg::new()`, `XfrmAlgAead::new()`, `XfrmAlgAuth::new()`,
    `XfrmReplayEsn::new()`, `XfrmSecurityCtx::new()` and
    `XfrmSecurityCtx::set_context()`.
+ - Move the inherent `parse()` functions of fixed payload and attribute
+   types such as `XfrmSelector`, `XfrmUserSaInfo` and `XfrmAlg` to
+   `Parseable<[u8]>` implementations, matching the message types. Import
+   `netlink_packet_core::Parseable` to call them.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its

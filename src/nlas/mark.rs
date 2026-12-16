@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// A firewall mark value and mask.
@@ -38,9 +38,11 @@ impl XfrmMark {
     pub fn new(value: u32, mask: u32) -> Self {
         Self { value, mask }
     }
+}
 
+impl Parseable<[u8]> for XfrmMark {
     /// Parse a mark from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = MarkBuffer::ref_from_prefix(payload).map_err(|_| {
             DecodeError::buffer_too_small(
                 payload.len(),

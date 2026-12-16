@@ -4,7 +4,7 @@ use std::mem::size_of;
 
 use netlink_packet_core::{
     append_bytes, append_u32, parse_u32, DecodeError, EmitWriter, Emitable,
-    EncodeError, EncodeErrorKind,
+    EncodeError, EncodeErrorKind, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -96,9 +96,11 @@ impl XfrmReplayEsn {
             bmp,
         })
     }
+}
 
+impl Parseable<[u8]> for XfrmReplayEsn {
     /// Parse extended replay state from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, bmp) =
             ReplayEsnBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

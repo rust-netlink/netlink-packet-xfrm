@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// Replay window state.
@@ -41,9 +41,11 @@ impl XfrmReplay {
     pub fn new(oseq: u32, seq: u32, bitmap: u32) -> Self {
         Self { oseq, seq, bitmap }
     }
+}
 
+impl Parseable<[u8]> for XfrmReplay {
     /// Parse replay state from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             ReplayBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

@@ -5,7 +5,7 @@ use std::{mem::size_of, net::IpAddr};
 use bitflags::bitflags;
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
-    EncodeErrorKind, ErrorContext,
+    EncodeErrorKind, ErrorContext, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -208,9 +208,9 @@ pub(crate) struct UserSaInfoBuffer {
     padding: [u8; 7],
 }
 
-impl XfrmUserSaInfo {
+impl Parseable<[u8]> for XfrmUserSaInfo {
     /// Parse this value from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserSaInfoBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(
