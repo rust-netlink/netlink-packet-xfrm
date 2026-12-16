@@ -115,22 +115,22 @@ fn test_address_setters_accept_ip_types() {
 
     let mut selector = XfrmSelector::new(v4, 24, v4, 24).unwrap();
     assert_eq!(selector.family, AF_INET);
-    selector.set_source_prefix(v6, 64);
-    selector.set_destination_prefix(v6, 64);
+    selector = selector.with_source_prefix(v6, 64);
+    selector = selector.with_destination_prefix(v6, 64);
     assert_eq!(selector.family, AF_INET6);
 
-    let mut filter = XfrmAddressFilter::default();
-    filter.set_source_prefix(v4, 24);
-    filter.set_destination_prefix(v4, 24);
+    let filter = XfrmAddressFilter::default()
+        .with_source_prefix(v4, 24)
+        .with_destination_prefix(v4, 24);
     assert_eq!(filter.family, AF_INET);
 
-    let mut sa = XfrmUserSaInfo::new(v4, v4).unwrap();
-    sa.set_source(v6);
-    sa.set_destination(v6);
+    let sa = XfrmUserSaInfo::new(v4, v4)
+        .unwrap()
+        .with_source(v6)
+        .with_destination(v6);
     assert_eq!(sa.family, AF_INET6);
 
-    let mut sa_id = XfrmUserSaId::default();
-    sa_id.set_destination(v4);
+    let sa_id = XfrmUserSaId::default().with_destination(v4);
     assert_eq!(sa_id.family, AF_INET);
 
     let template = XfrmUserTemplate::default()

@@ -313,9 +313,7 @@ impl XfrmUserSaInfo {
                 "source and destination addresses use different families",
             ));
         }
-        let mut info = Self::default();
-        info.set_source(src);
-        info.set_destination(dst);
+        let info = Self::default().with_source(src).with_destination(dst);
         Ok(info)
     }
 
@@ -392,15 +390,17 @@ impl XfrmUserSaInfo {
         self.family = addr.into();
     }
     /// Set the source address and update the address family.
-    pub fn set_source(&mut self, addr: impl Into<IpAddr>) {
+    pub fn with_source(mut self, addr: impl Into<IpAddr>) -> Self {
         let addr = addr.into();
         self.saddr = XfrmAddress::from_ip(addr);
         self.family(addr);
+        self
     }
     /// Set the destination address and update the address family.
-    pub fn set_destination(&mut self, addr: impl Into<IpAddr>) {
+    pub fn with_destination(mut self, addr: impl Into<IpAddr>) -> Self {
         let addr = addr.into();
         self.id.daddr = XfrmAddress::from_ip(addr);
         self.family(addr);
+        self
     }
 }

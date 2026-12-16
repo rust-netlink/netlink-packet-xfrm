@@ -128,8 +128,8 @@ fn public_values_are_constructible() {
         .with_destination_port(443)
         .with_ifindex(2)
         .with_user(1000);
-    selector.set_source_prefix(ip4, 24);
-    selector.set_destination_prefix(ip4, 24);
+    selector = selector.with_source_prefix(ip4, 24);
+    selector = selector.with_destination_prefix(ip4, 24);
     assert_eq!(selector.family, XfrmAddressFamily::Inet);
     assert_eq!(selector.protocol, XfrmIpProtocol::Protocol(IpProtocol::Tcp));
     assert_eq!(XfrmSelector::default().protocol, XfrmIpProtocol::Wildcard);
@@ -137,8 +137,8 @@ fn public_values_are_constructible() {
     let mut address_filter = XfrmAddressFilter::default();
     address_filter.prefixlen_s = 24;
     address_filter.prefixlen_d = 24;
-    address_filter.set_source_prefix(ip4, 24);
-    address_filter.set_destination_prefix(ip4, 24);
+    address_filter = address_filter.with_source_prefix(ip4, 24);
+    address_filter = address_filter.with_destination_prefix(ip4, 24);
     assert_eq!(address_filter.family, XfrmAddressFamily::Inet);
 
     let mut sa = XfrmUserSaInfo::new(ip4, ip4)
@@ -154,8 +154,8 @@ fn public_values_are_constructible() {
         .with_lifetime_cfg(XfrmLifetimeConfig::default())
         .with_lifetime_cur(XfrmLifetime::default())
         .with_stats(XfrmStats::default());
-    sa.set_source(ip4);
-    sa.set_destination(ip4);
+    sa = sa.with_source(ip4);
+    sa = sa.with_destination(ip4);
     assert_eq!(sa.family, XfrmAddressFamily::Inet);
     assert_eq!(XfrmLifetimeConfig::INFINITE, u64::MAX);
 
@@ -181,8 +181,7 @@ fn public_values_are_constructible() {
     assert_eq!(policy_id.index, 1);
     assert_eq!(policy_id.direction, XfrmPolicyDirection::In);
 
-    let mut sa_id = XfrmUserSaId::default();
-    sa_id.set_destination(ip4);
+    let sa_id = XfrmUserSaId::default().with_destination(ip4);
     assert_eq!(sa_id.family, XfrmAddressFamily::Inet);
 
     let mut spi_info = XfrmUserSpiInfo::default();
@@ -527,16 +526,18 @@ fn new_constructors_are_public() {
 
     let _ = XfrmAddress::new([0; 16]);
     let _ = XfrmAddress::from_ip(ipv4);
-    let mut direct_selector = XfrmSelector::new(ipv4, 24, ipv4, 24).unwrap();
-    direct_selector.set_source_prefix(ipv4, 24);
-    direct_selector.set_destination_prefix(ipv4, 24);
-    let mut direct_filter = XfrmAddressFilter::default();
-    direct_filter.set_source_prefix(ipv4, 24);
-    direct_filter.set_destination_prefix(ipv4, 24);
-    let mut direct_sa = XfrmUserSaInfo::new(ipv4, ipv4).unwrap();
-    direct_sa.set_source(ipv4);
-    direct_sa.set_destination(ipv4);
-    XfrmUserSaId::default().set_destination(ipv4);
+    let _ = XfrmSelector::new(ipv4, 24, ipv4, 24)
+        .unwrap()
+        .with_source_prefix(ipv4, 24)
+        .with_destination_prefix(ipv4, 24);
+    let _ = XfrmAddressFilter::default()
+        .with_source_prefix(ipv4, 24)
+        .with_destination_prefix(ipv4, 24);
+    let _ = XfrmUserSaInfo::new(ipv4, ipv4)
+        .unwrap()
+        .with_source(ipv4)
+        .with_destination(ipv4);
+    let _ = XfrmUserSaId::default().with_destination(ipv4);
     let _ = XfrmUserTemplate::default()
         .with_source(ipv4)
         .with_destination(ipv4);

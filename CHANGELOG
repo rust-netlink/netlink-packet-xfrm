@@ -66,8 +66,11 @@
    `XfrmUserPolicyType::policy_type`, `XfrmAttribute::SaExtraFlags`,
    `XfrmMigrateStateFlags::UpdateH2hSelector` and
    `XfrmEncapType::Unspec`.
- - Rename mutating setters to `set_*` and use consuming `with_*` builders for
-   `XfrmUserTemplate`. Replace the older mutating template setters.
+ - Replace the older mutating setters with consuming `with_*` builders,
+   including `with_source()`, `with_destination()`, `with_source_prefix()`
+   and `with_destination_prefix()` on `XfrmUserSaInfo`, `XfrmUserSaId`,
+   `XfrmUserTemplate`, `XfrmSelector` and `XfrmAddressFilter`. Only
+   validating setters that return `Result` keep the `set_*` name.
  - Make `XfrmSecurityCtx::set_context()` return `Result<(), EncodeError>`
    and NUL-terminate stored contexts. Hide derived length fields and `exttype`. Hide reserved fields
    on `XfrmUserPolicyType`, `XfrmUserKmAddress`, `XfrmUserMigrate` and
