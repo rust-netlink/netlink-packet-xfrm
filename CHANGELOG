@@ -37,8 +37,8 @@
  - `XfrmAttribute::Pad` now stores the raw payload so non-empty PAD
    attributes round-trip.
  - Change `alg_name` on `XfrmAlg`, `XfrmAlgAead` and `XfrmAlgAuth` to
-   `XfrmAlgName`. Their derived key lengths are private fields exposed by
-   `alg_key_len()`.
+   `XfrmAlgName`. Make `alg_key` and the derived key length private so they
+   always match. Use `alg_key()`, `set_alg_key()` and `alg_key_len()`.
  - Remove `XFRM_ALG_NAME_LEN`, `XFRM_ALG_AEAD_NAME_LEN`,
    `XFRM_ALG_AUTH_NAME_LEN`, `XFRM_INF`, `IPPROTO_*` and `IPSEC_PROTO_ANY`.
    Use `XfrmAlgName::LEN`, `XfrmLifetimeConfig::INFINITE`, and the typed

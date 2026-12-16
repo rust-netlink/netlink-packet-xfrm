@@ -113,17 +113,16 @@ impl From<XfrmAlgName> for [u8; XfrmAlgName::LEN] {
 
 /// An authentication or compression algorithm attribute.
 ///
-/// The key length in bits is derived from `alg_key` and can be read with
-/// [`XfrmAlg::alg_key_len`]. Use [`XfrmAlg::new`] to build a value whose key
-/// length always matches the key.
+/// The key is private so that it always matches the key length in bits. Read it
+/// with [`XfrmAlg::alg_key`], change it with [`XfrmAlg::set_alg_key`] and read
+/// its length with [`XfrmAlg::alg_key_len`].
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmAlg {
     /// Algorithm name.
     pub alg_name: XfrmAlgName,
     alg_key_len: u32,
-    /// Algorithm key. For compression algorithms this is usually empty.
-    pub alg_key: Vec<u8>,
+    alg_key: Vec<u8>,
 }
 
 #[derive(
@@ -161,6 +160,20 @@ impl XfrmAlg {
         self.alg_key_len
     }
 
+    /// Return the algorithm key.
+    pub fn alg_key(&self) -> &[u8] {
+        &self.alg_key
+    }
+
+    /// Replace the algorithm key and update the key length to match.
+    ///
+    /// On error `self` is left unchanged.
+    pub fn set_alg_key(&mut self, key: &[u8]) -> Result<(), EncodeError> {
+        self.alg_key_len = key_len_bits(key)?;
+        self.alg_key = key.to_vec();
+        Ok(())
+    }
+
     /// Parse an algorithm attribute from its netlink payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, alg_key) =
@@ -195,13 +208,6 @@ impl From<&XfrmAlg> for AlgBuffer {
 
 impl Emitable for XfrmAlg {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
-        let expected_key_len = (self.alg_key_len as usize).div_ceil(8);
-        if self.alg_key.len() != expected_key_len {
-            return Err(EncodeError::new(
-                EncodeErrorKind::InvalidValue,
-                "algorithm key length does not match alg_key_len",
-            ));
-        }
         let raw = AlgBuffer::from(self);
         append_bytes(out, raw.as_bytes());
         append_bytes(out, &self.alg_key);
