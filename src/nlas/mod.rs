@@ -167,10 +167,6 @@ pub enum XfrmAttribute {
     MappingTimeThreshold(u32),
     /// `XFRMA_MARK`.
     Mark(mark::XfrmMark),
-    /// `XFRMA_SET_MARK_MASK`.
-    MarkMask(u32),
-    /// `XFRMA_SET_MARK`.
-    MarkVal(u32),
     /// `XFRMA_MIGRATE`.
     Migrate(XfrmUserMigrate),
     /// `XFRMA_NAT_KEEPALIVE_INTERVAL`.
@@ -192,13 +188,18 @@ pub enum XfrmAttribute {
     /// `XFRMA_REPLAY_THRESH` kernel replay event threshold.
     ReplayThreshold(u32),
     /// `XFRMA_SA_DIR`.
-    SaDir(XfrmSaDirection),
+    SaDirection(XfrmSaDirection),
     /// `XFRMA_SA`.
     SaInfo(XfrmUserSaInfo),
     /// `XFRMA_SA_PCPU`.
     SaPcpu(u32),
     /// `XFRMA_SEC_CTX`.
     SecurityContext(XfrmSecurityCtx),
+    /// `XFRMA_SET_MARK` output mark applied to packets processed by the
+    /// state. Unlike [`XfrmAttribute::Mark`], it does not select the state.
+    SetMark(u32),
+    /// `XFRMA_SET_MARK_MASK` mask for [`XfrmAttribute::SetMark`].
+    SetMarkMask(u32),
     /// `XFRMA_SRCADDR`.
     SrcAddr(XfrmAddress),
     /// `XFRMA_TMPL` policy templates.
@@ -236,8 +237,8 @@ impl Nla for XfrmAttribute {
             LifetimeValue(ref v) => v.emit_nested(out)?,
             MappingTimeThreshold(ref v) => append_u32(out, *v),
             Mark(ref v) => v.emit_nested(out)?,
-            MarkMask(ref v) => append_u32(out, *v),
-            MarkVal(ref v) => append_u32(out, *v),
+            SetMarkMask(ref v) => append_u32(out, *v),
+            SetMark(ref v) => append_u32(out, *v),
             Migrate(ref v) => v.emit_nested(out)?,
             NatKeepaliveInterval(ref v) => append_u32(out, *v),
             OffloadDevice(ref v) => v.emit_nested(out)?,
@@ -248,7 +249,7 @@ impl Nla for XfrmAttribute {
             ReplayState(ref v) => v.emit_nested(out)?,
             ReplayStateEsn(ref v) => v.emit_nested(out)?,
             ReplayThreshold(ref v) => append_u32(out, *v),
-            SaDir(ref v) => out.push((*v).into()),
+            SaDirection(ref v) => out.push((*v).into()),
             SaInfo(ref v) => v.emit_nested(out)?,
             SaPcpu(ref v) => append_u32(out, *v),
             SecurityContext(ref v) => v.emit_nested(out)?,
@@ -290,8 +291,8 @@ impl Nla for XfrmAttribute {
             LifetimeValue(_) => XFRMA_LTIME_VAL,
             MappingTimeThreshold(_) => XFRMA_MTIMER_THRESH,
             Mark(_) => XFRMA_MARK,
-            MarkMask(_) => XFRMA_SET_MARK_MASK,
-            MarkVal(_) => XFRMA_SET_MARK,
+            SetMarkMask(_) => XFRMA_SET_MARK_MASK,
+            SetMark(_) => XFRMA_SET_MARK,
             Migrate(_) => XFRMA_MIGRATE,
             NatKeepaliveInterval(_) => XFRMA_NAT_KEEPALIVE_INTERVAL,
             OffloadDevice(_) => XFRMA_OFFLOAD_DEV,
@@ -302,7 +303,7 @@ impl Nla for XfrmAttribute {
             ReplayState(_) => XFRMA_REPLAY_VAL,
             ReplayStateEsn(_) => XFRMA_REPLAY_ESN_VAL,
             ReplayThreshold(_) => XFRMA_REPLAY_THRESH,
-            SaDir(_) => XFRMA_SA_DIR,
+            SaDirection(_) => XFRMA_SA_DIR,
             SaInfo(_) => XFRMA_SA,
             SaPcpu(_) => XFRMA_SA_PCPU,
             SecurityContext(_) => XFRMA_SEC_CTX,
@@ -400,11 +401,11 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
             XFRMA_MARK => Mark(
                 mark::XfrmMark::parse(payload).context("invalid XFRMA_MARK")?,
             ),
-            XFRMA_SET_MARK_MASK => MarkMask(
+            XFRMA_SET_MARK_MASK => SetMarkMask(
                 parse_u32(payload).context("invalid XFRMA_SET_MARK_MASK")?,
             ),
             XFRMA_SET_MARK => {
-                MarkVal(parse_u32(payload).context("invalid XFRMA_SET_MARK")?)
+                SetMark(parse_u32(payload).context("invalid XFRMA_SET_MARK")?)
             }
             XFRMA_MIGRATE => Migrate(
                 XfrmUserMigrate::parse(payload)
@@ -444,7 +445,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
             XFRMA_SA => SaInfo(
                 XfrmUserSaInfo::parse(payload).context("invalid XFRMA_SA")?,
             ),
-            XFRMA_SA_DIR => SaDir(XfrmSaDirection::from(
+            XFRMA_SA_DIR => SaDirection(XfrmSaDirection::from(
                 parse_u8(payload).context("invalid XFRMA_SA_DIR")?,
             )),
             XFRMA_SA_PCPU => {

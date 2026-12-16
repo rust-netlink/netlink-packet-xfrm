@@ -55,8 +55,11 @@
  - Use `bool` for `XfrmUserExpire::hard`, `XfrmUserPolicyExpire::hard` and
    `XfrmUserTemplate::optional`.
  - Rename `XfrmAttribute::LifetimeBytes` to `XfrmAttribute::LifetimeValue`,
-   and rename `XfrmSpdInfoAttrs` and `XfrmSadInfoAttrs` to
-   `XfrmSpdInfoAttribute` and `XfrmSadInfoAttribute`.
+   rename `XfrmAttribute::MarkVal` and `XfrmAttribute::MarkMask` to
+   `XfrmAttribute::SetMark` and `XfrmAttribute::SetMarkMask` to match
+   `XFRMA_SET_MARK` and `XFRMA_SET_MARK_MASK`, and rename
+   `XfrmSpdInfoAttrs` and `XfrmSadInfoAttrs` to `XfrmSpdInfoAttribute` and
+   `XfrmSadInfoAttribute`.
  - Normalize public field and variant names, including
    `XfrmUserPolicyExpire::policy`, `XfrmUserMigrateState::new_selector`,
    `XfrmAddressFilter::prefixlen_s`, `XfrmAddressFilter::prefixlen_d`,

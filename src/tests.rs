@@ -326,7 +326,7 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
     template.emit(&mut raw).unwrap();
     assert_eq!(XfrmUserTemplate::parse(&raw).unwrap(), template);
 
-    let attr = XfrmAttribute::SaDir(XfrmSaDirection::Other(0xf1));
+    let attr = XfrmAttribute::SaDirection(XfrmSaDirection::Other(0xf1));
     let mut raw = Vec::new();
     attr.emit(&mut raw).unwrap();
     let parsed = XfrmAttribute::parse(&NlaBuffer::new(&raw).unwrap()).unwrap();
