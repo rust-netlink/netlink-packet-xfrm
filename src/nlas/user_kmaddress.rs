@@ -4,6 +4,7 @@ use std::mem::size_of;
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
+    Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -55,9 +56,11 @@ impl XfrmUserKmAddress {
             ..Self::default()
         }
     }
+}
 
+impl Parseable<[u8]> for XfrmUserKmAddress {
     /// Parse key manager addresses from their netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserKmAddressBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

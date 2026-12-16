@@ -4,7 +4,7 @@ use std::mem::size_of;
 
 use bitflags::bitflags;
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// An `XFRMA_OFFLOAD_DEV` offload device attribute.
@@ -62,9 +62,11 @@ impl XfrmUserOffloadDev {
     pub fn new(ifindex: i32, flags: XfrmOffloadFlags) -> Self {
         Self { ifindex, flags }
     }
+}
 
+impl Parseable<[u8]> for XfrmUserOffloadDev {
     /// Parse offload device parameters from their netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserOffloadDevBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

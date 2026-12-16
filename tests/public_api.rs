@@ -2,7 +2,7 @@
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
-use netlink_packet_core::NetlinkMessagePayload;
+use netlink_packet_core::{NetlinkMessagePayload, Parseable};
 use netlink_packet_xfrm::{
     DecodeError, DecodeErrorKind, DefaultMessage, DefaultNla, EncodeError,
     EncodeErrorKind, IpProtocol, XfrmAcquireMessage, XfrmAddress,
@@ -414,6 +414,49 @@ fn public_values_are_constructible() {
         XfrmMulticastGroup::Mapping
     );
     assert!(XfrmMulticastGroup::try_from(9).is_err());
+}
+
+#[test]
+fn fixed_payload_types_implement_parseable() {
+    fn assert_parseable<T: Parseable<[u8]>>() {}
+
+    assert_parseable::<XfrmAddress>();
+    assert_parseable::<XfrmAddressFilter>();
+    assert_parseable::<XfrmAlg>();
+    assert_parseable::<XfrmAlgAead>();
+    assert_parseable::<XfrmAlgAuth>();
+    assert_parseable::<XfrmAsyncEventId>();
+    assert_parseable::<XfrmEncapTmpl>();
+    assert_parseable::<XfrmId>();
+    assert_parseable::<XfrmLifetime>();
+    assert_parseable::<XfrmLifetimeConfig>();
+    assert_parseable::<XfrmMark>();
+    assert_parseable::<XfrmReplay>();
+    assert_parseable::<XfrmReplayEsn>();
+    assert_parseable::<XfrmSadHInfo>();
+    assert_parseable::<XfrmSecurityCtx>();
+    assert_parseable::<XfrmSelector>();
+    assert_parseable::<XfrmSpdHInfo>();
+    assert_parseable::<XfrmSpdHThresh>();
+    assert_parseable::<XfrmSpdInfo>();
+    assert_parseable::<XfrmStats>();
+    assert_parseable::<XfrmUserAcquire>();
+    assert_parseable::<XfrmUserExpire>();
+    assert_parseable::<XfrmUserKmAddress>();
+    assert_parseable::<XfrmUserMapping>();
+    assert_parseable::<XfrmUserMigrate>();
+    assert_parseable::<XfrmUserMigrateState>();
+    assert_parseable::<XfrmUserOffloadDev>();
+    assert_parseable::<XfrmUserPolicyDefault>();
+    assert_parseable::<XfrmUserPolicyExpire>();
+    assert_parseable::<XfrmUserPolicyId>();
+    assert_parseable::<XfrmUserPolicyInfo>();
+    assert_parseable::<XfrmUserPolicyType>();
+    assert_parseable::<XfrmUserReport>();
+    assert_parseable::<XfrmUserSaId>();
+    assert_parseable::<XfrmUserSaInfo>();
+    assert_parseable::<XfrmUserSpiInfo>();
+    assert_parseable::<XfrmUserTemplate>();
 }
 
 #[test]

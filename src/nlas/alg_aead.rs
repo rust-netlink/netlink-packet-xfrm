@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -83,9 +83,11 @@ impl XfrmAlgAead {
         self.alg_key = key.to_vec();
         Ok(())
     }
+}
 
+impl Parseable<[u8]> for XfrmAlgAead {
     /// Parse an AEAD algorithm attribute from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, alg_key) =
             AlgAeadBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

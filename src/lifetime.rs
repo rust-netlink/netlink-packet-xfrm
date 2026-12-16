@@ -3,7 +3,7 @@
 use core::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -98,9 +98,11 @@ impl XfrmLifetimeConfig {
 
     /// Infinite lifetime value (`XFRM_INF`).
     pub const INFINITE: u64 = u64::MAX;
+}
 
+impl Parseable<[u8]> for XfrmLifetimeConfig {
     /// Parse a lifetime configuration from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             LifetimeConfigBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(
@@ -189,9 +191,11 @@ impl XfrmLifetime {
             use_time,
         }
     }
+}
 
+impl Parseable<[u8]> for XfrmLifetime {
     /// Parse current lifetime counters from their netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             LifetimeBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

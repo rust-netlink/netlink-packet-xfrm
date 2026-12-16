@@ -4,6 +4,7 @@ use std::mem::size_of;
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
+    Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -54,9 +55,11 @@ impl XfrmUserReport {
     pub fn new(protocol: IpProtocol, selector: XfrmSelector) -> Self {
         Self { protocol, selector }
     }
+}
 
+impl Parseable<[u8]> for XfrmUserReport {
     /// Parse report information from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             UserReportBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(

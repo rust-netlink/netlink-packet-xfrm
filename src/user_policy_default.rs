@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// The fixed `xfrm_userpolicy_default` payload.
@@ -90,9 +90,11 @@ impl XfrmUserPolicyDefault {
             output,
         }
     }
+}
 
+impl Parseable<[u8]> for XfrmUserPolicyDefault {
     /// Parse default policy values from their netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) = UserPolicyDefaultBuffer::ref_from_prefix(payload)
             .map_err(|_| {
                 DecodeError::buffer_too_small(

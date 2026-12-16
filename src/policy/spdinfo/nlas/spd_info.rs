@@ -3,7 +3,7 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, Parseable,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 /// SPD counters.
@@ -64,9 +64,11 @@ impl XfrmSpdInfo {
             fwdscnt,
         }
     }
+}
 
+impl Parseable<[u8]> for XfrmSpdInfo {
     /// Parse SPD counters from their netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             SpdInfoBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(
@@ -138,9 +140,11 @@ impl XfrmSpdHInfo {
     pub fn new(spdhcnt: u32, spdhmcnt: u32) -> Self {
         Self { spdhcnt, spdhmcnt }
     }
+}
 
+impl Parseable<[u8]> for XfrmSpdHInfo {
     /// Parse SPD hash table information from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             SpdHInfoBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(
@@ -204,9 +208,11 @@ impl XfrmSpdHThresh {
     pub fn new(lbits: u8, rbits: u8) -> Self {
         Self { lbits, rbits }
     }
+}
 
+impl Parseable<[u8]> for XfrmSpdHThresh {
     /// Parse an SPD hash threshold from its netlink payload.
-    pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
+    fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
         let (raw, _) =
             SpdHThreshBuffer::ref_from_prefix(payload).map_err(|_| {
                 DecodeError::buffer_too_small(
