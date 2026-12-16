@@ -16,10 +16,10 @@ use crate::{
     XfrmPolicyFlags, XfrmPolicyShare, XfrmPolicyType, XfrmSaDirection,
     XfrmSaExtraFlags, XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi,
     XfrmSelector, XfrmStateFilterProtocol, XfrmStateFlags,
-    XfrmStateFlushMessage, XfrmStateProtocol, XfrmUserMapping,
-    XfrmUserOffloadDev, XfrmUserPolicyDefault, XfrmUserPolicyId,
-    XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserReport, XfrmUserSaId,
-    XfrmUserSaInfo, XfrmUserSpiInfo, XfrmUserTemplate,
+    XfrmStateFlushMessage, XfrmStateProtocol, XfrmUserKmAddress,
+    XfrmUserMapping, XfrmUserOffloadDev, XfrmUserPolicyDefault,
+    XfrmUserPolicyId, XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserReport,
+    XfrmUserSaId, XfrmUserSaInfo, XfrmUserSpiInfo, XfrmUserTemplate,
 };
 
 pub(crate) const AF_INET: XfrmAddressFamily = XfrmAddressFamily::Inet;
@@ -1170,6 +1170,12 @@ fn test_selector_and_info_constructors() {
     assert_eq!(sa_id.family, AF_INET6);
     assert_eq!(sa_id.spi, 0x1234);
     assert_eq!(sa_id.protocol, XfrmStateProtocol::Esp);
+
+    let km = XfrmUserKmAddress::new(saddr, daddr).unwrap();
+    assert_eq!(km.local, XfrmAddress::from(saddr));
+    assert_eq!(km.remote, XfrmAddress::from(daddr));
+    assert_eq!(km.family, XfrmAddressFamily::Inet);
+    assert!(XfrmUserKmAddress::new(saddr, v6).is_err());
 
     let sa = XfrmUserSaInfo::new(saddr, daddr)
         .unwrap()
