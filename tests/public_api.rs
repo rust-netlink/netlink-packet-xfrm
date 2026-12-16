@@ -351,7 +351,7 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::AddressFilter(XfrmAddressFilter::default());
     let _ = XfrmAttribute::AuthenticationAlg(alg);
     let _ = XfrmAttribute::AuthenticationAlgTrunc(auth);
-    let _ = XfrmAttribute::CareOfAddr(XfrmAddress::default());
+    let _ = XfrmAttribute::CareOfAddress(XfrmAddress::default());
     let _ =
         XfrmAttribute::CompressionAlg(XfrmAlg::new("deflate", &[]).unwrap());
     let _ = XfrmAttribute::EncapsulationTemplate(XfrmEncapTmpl::default());
@@ -364,8 +364,8 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::IptfsDontFrag;
     let _ = XfrmAttribute::IptfsDropTime(0);
     let _ = XfrmAttribute::IptfsInitDelay(0);
-    let _ = XfrmAttribute::IptfsMaxQsize(0);
-    let _ = XfrmAttribute::IptfsPktSize(0);
+    let _ = XfrmAttribute::IptfsMaxQueueSize(0);
+    let _ = XfrmAttribute::IptfsPacketSize(0);
     let _ = XfrmAttribute::IptfsReorderWindow(0);
     let _ = XfrmAttribute::KmAddress(XfrmUserKmAddress::default());
     let _ = XfrmAttribute::LastUsed(0);
@@ -388,7 +388,7 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::SaInfo(XfrmUserSaInfo::default());
     let _ = XfrmAttribute::SaPcpu(0);
     let _ = XfrmAttribute::SecurityContext(XfrmSecurityCtx::default());
-    let _ = XfrmAttribute::SrcAddr(XfrmAddress::default());
+    let _ = XfrmAttribute::SourceAddress(XfrmAddress::default());
     let _ = XfrmAttribute::Template(vec![XfrmUserTemplate::default()]);
     let _ = XfrmAttribute::TfcPadding(0);
 

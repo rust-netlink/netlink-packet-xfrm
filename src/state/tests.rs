@@ -451,8 +451,10 @@ fn test_xfrm_state_iptfs_output_attributes() {
         .contains(&XfrmAttribute::IptfsInitDelay(1000)));
     assert!(msg
         .attributes
-        .contains(&XfrmAttribute::IptfsMaxQsize(1_000_000)));
-    assert!(msg.attributes.contains(&XfrmAttribute::IptfsPktSize(1400)));
+        .contains(&XfrmAttribute::IptfsMaxQueueSize(1_000_000)));
+    assert!(msg
+        .attributes
+        .contains(&XfrmAttribute::IptfsPacketSize(1400)));
 
     let mut buf = Vec::new();
     expected.emit(&mut buf).unwrap();
