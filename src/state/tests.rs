@@ -261,9 +261,9 @@ fn test_xfrm_state_add_sa_dir_and_pcpu() {
     let expected = NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap();
     match &expected.payload {
         NetlinkPayload::InnerMessage(XfrmMessage::NewSa(msg)) => {
-            assert!(msg.attributes.contains(&XfrmAttribute::SaDirection(
-                XfrmSaDirection::Inbound
-            )));
+            assert!(msg
+                .attributes
+                .contains(&XfrmAttribute::SaDirection(XfrmSaDirection::In)));
             assert!(msg.attributes.contains(&XfrmAttribute::SaPcpu(1)));
         }
         _ => panic!("expected NEWSA"),
@@ -443,7 +443,7 @@ fn test_xfrm_state_iptfs_output_attributes() {
     assert_eq!(msg.user_sa_info.id.protocol, XfrmStateProtocol::Esp);
     assert_eq!(msg.user_sa_info.id.spi, 0x201);
     assert!(msg.attributes.iter().any(
-        |nla| matches!(nla, XfrmAttribute::SaDirection(dir) if *dir == XfrmSaDirection::Outbound)
+        |nla| matches!(nla, XfrmAttribute::SaDirection(dir) if *dir == XfrmSaDirection::Out)
     ));
     assert!(msg.attributes.contains(&XfrmAttribute::IptfsDontFrag));
     assert!(msg
@@ -516,7 +516,7 @@ fn test_xfrm_state_iptfs_input_attributes() {
     assert_eq!(msg.user_sa_info.id.protocol, XfrmStateProtocol::Esp);
     assert_eq!(msg.user_sa_info.id.spi, 0x200);
     assert!(msg.attributes.iter().any(
-        |nla| matches!(nla, XfrmAttribute::SaDirection(dir) if *dir == XfrmSaDirection::Inbound)
+        |nla| matches!(nla, XfrmAttribute::SaDirection(dir) if *dir == XfrmSaDirection::In)
     ));
     assert!(msg
         .attributes

@@ -117,10 +117,10 @@ const XFRM_SA_DIR_OUT: u8 = 2;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum XfrmSaDirection {
-    /// Inbound SA direction.
-    Inbound,
-    /// Outbound SA direction.
-    Outbound,
+    /// Inbound SA direction (`XFRM_SA_DIR_IN`, iproute2 `dir in`).
+    In,
+    /// Outbound SA direction (`XFRM_SA_DIR_OUT`, iproute2 `dir out`).
+    Out,
     /// A direction unknown to this crate.
     Other(u8),
 }
@@ -128,8 +128,8 @@ pub enum XfrmSaDirection {
 impl From<u8> for XfrmSaDirection {
     fn from(value: u8) -> Self {
         match value {
-            XFRM_SA_DIR_IN => Self::Inbound,
-            XFRM_SA_DIR_OUT => Self::Outbound,
+            XFRM_SA_DIR_IN => Self::In,
+            XFRM_SA_DIR_OUT => Self::Out,
             value => Self::Other(value),
         }
     }
@@ -138,8 +138,8 @@ impl From<u8> for XfrmSaDirection {
 impl From<XfrmSaDirection> for u8 {
     fn from(value: XfrmSaDirection) -> Self {
         match value {
-            XfrmSaDirection::Inbound => XFRM_SA_DIR_IN,
-            XfrmSaDirection::Outbound => XFRM_SA_DIR_OUT,
+            XfrmSaDirection::In => XFRM_SA_DIR_IN,
+            XfrmSaDirection::Out => XFRM_SA_DIR_OUT,
             XfrmSaDirection::Other(value) => value,
         }
     }

@@ -314,8 +314,8 @@ fn public_values_are_constructible() {
     let _ = XfrmMode::Beet;
     let _ = XfrmMode::Iptfs;
     let _ = XfrmMode::Other(1);
-    let _ = XfrmSaDirection::Inbound;
-    let _ = XfrmSaDirection::Outbound;
+    let _ = XfrmSaDirection::In;
+    let _ = XfrmSaDirection::Out;
     let _ = XfrmSaDirection::Other(1);
     let _ = XfrmEncapType::Unspec;
     let _ = XfrmEncapType::EspInUdpNonIke;
@@ -384,7 +384,7 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::ReplayState(XfrmReplay::default());
     let _ = XfrmAttribute::ReplayStateEsn(XfrmReplayEsn::default());
     let _ = XfrmAttribute::ReplayThreshold(0);
-    let _ = XfrmAttribute::SaDirection(XfrmSaDirection::Inbound);
+    let _ = XfrmAttribute::SaDirection(XfrmSaDirection::In);
     let _ = XfrmAttribute::SaInfo(XfrmUserSaInfo::default());
     let _ = XfrmAttribute::SaPcpu(0);
     let _ = XfrmAttribute::SecurityContext(XfrmSecurityCtx::default());

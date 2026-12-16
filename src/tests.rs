@@ -244,7 +244,7 @@ fn test_xfrm_wire_enums_preserve_unknown_values() {
         XfrmPolicyDefaultAction::from(0xf9),
         XfrmPolicyDefaultAction::Other(0xf9)
     );
-    assert_eq!(u8::from(XfrmSaDirection::Outbound), 2);
+    assert_eq!(u8::from(XfrmSaDirection::Out), 2);
     assert_eq!(XfrmSaDirection::from(0xf8), XfrmSaDirection::Other(0xf8));
     assert_eq!(u16::from(XfrmEncapType::Unspec), 0);
     assert_eq!(XfrmEncapType::from(0), XfrmEncapType::Unspec);
