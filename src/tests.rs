@@ -19,7 +19,7 @@ use crate::{
     XfrmStateProtocol, XfrmUserMapping, XfrmUserOffloadDev,
     XfrmUserPolicyDefault, XfrmUserPolicyId, XfrmUserPolicyInfo,
     XfrmUserPolicyType, XfrmUserReport, XfrmUserSaId, XfrmUserSaInfo,
-    XfrmUserTemplate,
+    XfrmUserSpiInfo, XfrmUserTemplate,
 };
 
 pub(crate) const AF_INET: XfrmAddressFamily = XfrmAddressFamily::Inet;
@@ -501,6 +501,26 @@ fn test_security_context_default_is_encodable() {
     assert_eq!(raw.len(), 9);
     assert_eq!(&raw[8..], &[0]);
     assert_eq!(XfrmSecurityCtx::parse(&raw).unwrap(), ctx);
+}
+
+#[test]
+fn test_spi_range_is_validated() {
+    let mut spi_info = XfrmUserSpiInfo::default();
+    spi_info.set_protocol(XfrmStateProtocol::Comp).unwrap();
+    assert_eq!((spi_info.min, spi_info.max), (0x100, 0xffff));
+
+    let err = spi_info.set_spi_range(0x100, 0x10000).unwrap_err();
+    assert_eq!(err.kind, EncodeErrorKind::InvalidValue);
+    let err = spi_info.set_spi_range(0x200, 0x100).unwrap_err();
+    assert_eq!(err.kind, EncodeErrorKind::InvalidValue);
+    assert_eq!((spi_info.min, spi_info.max), (0x100, 0xffff));
+
+    let mut spi_info = XfrmUserSpiInfo::default();
+    spi_info.set_protocol(XfrmStateProtocol::Esp).unwrap();
+    spi_info.set_spi_range(0x100, 0x20000).unwrap();
+    let err = spi_info.set_protocol(XfrmStateProtocol::Comp).unwrap_err();
+    assert_eq!(err.kind, EncodeErrorKind::InvalidValue);
+    assert_eq!(spi_info.info.id.protocol, XfrmStateProtocol::Esp);
 }
 
 #[test]

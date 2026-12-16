@@ -76,6 +76,9 @@
  - Update to `netlink-packet-core` 1.0.0. `Emitable` and `Nla`
    implementations now use `EmitWriter` and `emit_nested()`, with attribute
    dispatch through `kind_bare()`.
+ - Make `XfrmUserSpiInfo::set_protocol()` and `set_spi_range()` return
+   `Result<(), EncodeError>` and reject SPI ranges the kernel rejects
+   instead of silently clamping them.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its

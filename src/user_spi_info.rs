@@ -3,13 +3,19 @@
 use std::mem::size_of;
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    EncodeErrorKind, ErrorContext,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 use crate::{
     UserSaInfoBuffer, XfrmStateProtocol, XfrmUserSaInfo, XFRM_USER_SA_INFO_LEN,
 };
+const DEFAULT_SPI_MIN: u32 = 0x100;
+const DEFAULT_SPI_MAX: u32 = 0x0fffffff;
+// The IPComp SPI is 16-bit.
+const COMP_SPI_MAX: u32 = 0xffff;
+
 /// The fixed `xfrm_userspi_info` payload of an SPI allocation request.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
@@ -45,8 +51,8 @@ impl Default for XfrmUserSpiInfo {
     fn default() -> Self {
         XfrmUserSpiInfo {
             info: XfrmUserSaInfo::default(),
-            min: 0x100,
-            max: 0x0fffffff,
+            min: DEFAULT_SPI_MIN,
+            max: DEFAULT_SPI_MAX,
         }
     }
 }
@@ -101,23 +107,67 @@ impl Emitable for XfrmUserSpiInfo {
 }
 
 impl XfrmUserSpiInfo {
-    /// Set the IPsec protocol and adjust the SPI range for compression.
-    pub fn set_protocol(&mut self, protocol: XfrmStateProtocol) {
-        self.info.id.protocol = protocol;
-        // The IPComp SPI is 16-bit.
-        if (protocol == XfrmStateProtocol::Comp) && (self.max > 0xffff) {
-            self.max = 0xffff;
-        }
-    }
-    /// Set the SPI range.
-    pub fn set_spi_range(&mut self, spi_min: u32, spi_max: u32) {
-        self.min = spi_min;
-        if (self.info.id.protocol == XfrmStateProtocol::Comp)
-            && (spi_max > 0xffff)
+    /// Set the IPsec protocol.
+    ///
+    /// When switching to [`XfrmStateProtocol::Comp`] with the default SPI
+    /// range, the maximum SPI is narrowed to `0xffff` because the IPComp
+    /// SPI is 16-bit, matching iproute2. Any other range that is invalid
+    /// for the new protocol is rejected and leaves `self` unchanged.
+    pub fn set_protocol(
+        &mut self,
+        protocol: XfrmStateProtocol,
+    ) -> Result<(), EncodeError> {
+        let mut max = self.max;
+        if protocol == XfrmStateProtocol::Comp
+            && self.min == DEFAULT_SPI_MIN
+            && max == DEFAULT_SPI_MAX
         {
-            self.max = 0xffff;
-        } else {
-            self.max = spi_max;
+            max = COMP_SPI_MAX;
         }
+        validate_spi_range(protocol, self.min, max)?;
+        self.info.id.protocol = protocol;
+        self.max = max;
+        Ok(())
     }
+
+    /// Set the SPI range.
+    ///
+    /// The range is rejected when `spi_min` is greater than `spi_max` or,
+    /// for [`XfrmStateProtocol::Comp`], when `spi_max` exceeds `0xffff`.
+    /// On error `self` is left unchanged.
+    pub fn set_spi_range(
+        &mut self,
+        spi_min: u32,
+        spi_max: u32,
+    ) -> Result<(), EncodeError> {
+        validate_spi_range(self.info.id.protocol, spi_min, spi_max)?;
+        self.min = spi_min;
+        self.max = spi_max;
+        Ok(())
+    }
+}
+
+// Mirror the kernel `verify_spi_info()` range checks.
+fn validate_spi_range(
+    protocol: XfrmStateProtocol,
+    min: u32,
+    max: u32,
+) -> Result<(), EncodeError> {
+    if protocol == XfrmStateProtocol::Comp && max > COMP_SPI_MAX {
+        return Err(EncodeError::new(
+            EncodeErrorKind::InvalidValue,
+            format!(
+                "IPComp SPI range maximum {max:#x} exceeds {COMP_SPI_MAX:#x}"
+            ),
+        ));
+    }
+    if min > max {
+        return Err(EncodeError::new(
+            EncodeErrorKind::InvalidValue,
+            format!(
+                "SPI range minimum {min:#x} is greater than maximum {max:#x}"
+            ),
+        ));
+    }
+    Ok(())
 }
