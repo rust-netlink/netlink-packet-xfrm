@@ -166,7 +166,7 @@ pub struct XfrmUserSaInfo {
     pub stats: XfrmStats,
     /// Sequence number.
     pub seq: u32,
-    /// Replay request ID.
+    /// Request ID (`reqid`).
     pub reqid: u32,
     /// Address family.
     pub family: XfrmAddressFamily,
@@ -341,7 +341,7 @@ impl XfrmUserSaInfo {
         self
     }
 
-    /// Set the replay request ID.
+    /// Set the request ID (`reqid`).
     pub fn with_reqid(mut self, reqid: u32) -> Self {
         self.reqid = reqid;
         self

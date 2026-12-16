@@ -18,7 +18,7 @@ use crate::{
 pub struct XfrmUserMapping {
     /// Identifier of the security association.
     pub id: XfrmUserSaId,
-    /// Replay request ID.
+    /// Request ID (`reqid`).
     pub reqid: u32,
     /// Previous source address.
     pub old_saddr: XfrmAddress,

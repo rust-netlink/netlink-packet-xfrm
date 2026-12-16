@@ -29,7 +29,7 @@ pub struct XfrmUserMigrate {
     /// XFRM mode.
     pub mode: XfrmMode,
     reserved: u16,
-    /// Replay request ID.
+    /// Request ID (`reqid`).
     pub reqid: u32,
     /// Address family of the old addresses.
     pub old_family: XfrmAddressFamily,
