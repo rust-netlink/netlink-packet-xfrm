@@ -10,9 +10,9 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 #[non_exhaustive]
 pub struct XfrmReplay {
-    /// Highest received sequence number.
+    /// Last sequence number used for outbound packets.
     pub oseq: u32,
-    /// Sequence number of the next expected packet.
+    /// Highest sequence number received on inbound packets.
     pub seq: u32,
     /// Replay bitmap.
     pub bitmap: u32,

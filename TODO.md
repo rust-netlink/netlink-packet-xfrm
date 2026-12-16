@@ -4,12 +4,6 @@ Bugs found during the pre-1.0.0 API review.
 
 ## Bugs
 
-* `src/nlas/replay.rs`, `src/nlas/replay_esn.rs`: field docs are wrong.
-  In the kernel `oseq`/`oseq_hi` is the outbound (transmit) sequence number
-  and `seq`/`seq_hi` is the highest received inbound sequence number. The
-  docs currently say `oseq` is the "highest received sequence number" and
-  `seq` is the "next expected packet".
-
 * `Cargo.toml` has no `rust-version`, but the code uses `<[T]>::as_chunks`
   (Rust 1.88, `src/nlas/mod.rs`, `src/nlas/replay_esn.rs`) and
   `usize::is_multiple_of` (Rust 1.87, `src/nlas/replay_esn.rs`). Declare
