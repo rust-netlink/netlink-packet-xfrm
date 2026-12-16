@@ -3,6 +3,7 @@ name = "netlink-packet-xfrm"
 version = "0.5.1"
 authors = ["Scott Zuk <zooknotic@proton.me>"]
 edition = "2021"
+rust-version = "1.88"
 repository = "https://github.com/rust-netlink/netlink-packet-xfrm"
 keywords = ["netlink", "linux", "ipsec", "xfrm"]
 license = "MIT"
