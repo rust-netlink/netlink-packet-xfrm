@@ -4,7 +4,6 @@ use std::mem::size_of;
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
-    EncodeErrorKind,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -16,10 +15,10 @@ const XFRM_ALG_AUTH_NAME_LEN: usize = 64;
 
 /// A truncated authentication algorithm attribute.
 ///
-/// The key length in bits is derived from `alg_key` and can be read with
-/// [`XfrmAlgAuth::alg_key_len`]. `alg_trunc_len` is the truncated
-/// authentication length in bits. Use [`XfrmAlgAuth::new`] to build a value
-/// whose key length always matches the key.
+/// The key is private so that it always matches the key length in bits. Read it
+/// with [`XfrmAlgAuth::alg_key`], change it with [`XfrmAlgAuth::set_alg_key`]
+/// and read its length with [`XfrmAlgAuth::alg_key_len`]. `alg_trunc_len` is
+/// the truncated authentication length in bits.
 #[derive(Debug, Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmAlgAuth {
@@ -28,8 +27,7 @@ pub struct XfrmAlgAuth {
     alg_key_len: u32,
     /// Truncated authentication length in bits.
     pub alg_trunc_len: u32,
-    /// Algorithm key.
-    pub alg_key: Vec<u8>,
+    alg_key: Vec<u8>,
 }
 
 #[derive(
@@ -74,6 +72,20 @@ impl XfrmAlgAuth {
         self.alg_key_len
     }
 
+    /// Return the algorithm key.
+    pub fn alg_key(&self) -> &[u8] {
+        &self.alg_key
+    }
+
+    /// Replace the algorithm key and update the key length to match.
+    ///
+    /// On error `self` is left unchanged.
+    pub fn set_alg_key(&mut self, key: &[u8]) -> Result<(), EncodeError> {
+        self.alg_key_len = key_len_bits(key)?;
+        self.alg_key = key.to_vec();
+        Ok(())
+    }
+
     /// Parse a truncated authentication algorithm attribute from its netlink
     /// payload.
     pub fn parse(payload: &[u8]) -> Result<Self, DecodeError> {
@@ -111,13 +123,6 @@ impl From<&XfrmAlgAuth> for AlgAuthBuffer {
 
 impl Emitable for XfrmAlgAuth {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
-        let expected_key_len = (self.alg_key_len as usize).div_ceil(8);
-        if self.alg_key.len() != expected_key_len {
-            return Err(EncodeError::new(
-                EncodeErrorKind::InvalidValue,
-                "algorithm key length does not match alg_key_len",
-            ));
-        }
         let raw = AlgAuthBuffer::from(self);
         append_bytes(out, raw.as_bytes());
         append_bytes(out, &self.alg_key);
