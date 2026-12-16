@@ -124,9 +124,10 @@ impl XfrmUserSaId {
         self.family = addr.into();
     }
     /// Set the destination address and update the address family.
-    pub fn set_destination(&mut self, addr: impl Into<IpAddr>) {
+    pub fn with_destination(mut self, addr: impl Into<IpAddr>) -> Self {
         let addr = addr.into();
         self.daddr = XfrmAddress::from_ip(addr);
         self.family(addr);
+        self
     }
 }
