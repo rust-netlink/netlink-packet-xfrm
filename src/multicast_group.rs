@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: MIT
 
-use netlink_packet_core::{DecodeError, DecodeErrorKind};
-
 const XFRMNLGRP_ACQUIRE: u32 = 1;
 const XFRMNLGRP_EXPIRE: u32 = 2;
 const XFRMNLGRP_SA: u32 = 3;
@@ -12,51 +10,60 @@ const XFRMNLGRP_MIGRATE: u32 = 7;
 const XFRMNLGRP_MAPPING: u32 = 8;
 
 /// XFRM netlink multicast group.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-#[repr(u32)]
+///
+/// Groups that are unknown to this crate are preserved as
+/// [`XfrmMulticastGroup::Other`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum XfrmMulticastGroup {
-    /// Acquire notifications.
-    Acquire = XFRMNLGRP_ACQUIRE,
-    /// Expiration notifications.
-    Expire = XFRMNLGRP_EXPIRE,
-    /// Security association notifications.
-    Sa = XFRMNLGRP_SA,
-    /// Security policy notifications.
-    Policy = XFRMNLGRP_POLICY,
-    /// Async event notifications.
-    AsyncEvents = XFRMNLGRP_AEVENTS,
-    /// Report notifications.
-    Report = XFRMNLGRP_REPORT,
-    /// Migrate notifications.
-    Migrate = XFRMNLGRP_MIGRATE,
-    /// NAT-T mapping notifications.
-    Mapping = XFRMNLGRP_MAPPING,
+    /// Acquire notifications (`XFRMNLGRP_ACQUIRE`).
+    Acquire,
+    /// Expiration notifications (`XFRMNLGRP_EXPIRE`).
+    Expire,
+    /// Security association notifications (`XFRMNLGRP_SA`).
+    Sa,
+    /// Security policy notifications (`XFRMNLGRP_POLICY`).
+    Policy,
+    /// Async event notifications (`XFRMNLGRP_AEVENTS`).
+    AsyncEvents,
+    /// Report notifications (`XFRMNLGRP_REPORT`).
+    Report,
+    /// Migrate notifications (`XFRMNLGRP_MIGRATE`).
+    Migrate,
+    /// NAT-T mapping notifications (`XFRMNLGRP_MAPPING`).
+    Mapping,
+    /// A multicast group that is unknown to this crate.
+    Other(u32),
+}
+
+impl From<u32> for XfrmMulticastGroup {
+    fn from(value: u32) -> Self {
+        match value {
+            XFRMNLGRP_ACQUIRE => Self::Acquire,
+            XFRMNLGRP_EXPIRE => Self::Expire,
+            XFRMNLGRP_SA => Self::Sa,
+            XFRMNLGRP_POLICY => Self::Policy,
+            XFRMNLGRP_AEVENTS => Self::AsyncEvents,
+            XFRMNLGRP_REPORT => Self::Report,
+            XFRMNLGRP_MIGRATE => Self::Migrate,
+            XFRMNLGRP_MAPPING => Self::Mapping,
+            value => Self::Other(value),
+        }
+    }
 }
 
 impl From<XfrmMulticastGroup> for u32 {
     fn from(value: XfrmMulticastGroup) -> Self {
-        value as u32
-    }
-}
-
-impl TryFrom<u32> for XfrmMulticastGroup {
-    type Error = DecodeError;
-
-    fn try_from(value: u32) -> Result<Self, Self::Error> {
         match value {
-            XFRMNLGRP_ACQUIRE => Ok(Self::Acquire),
-            XFRMNLGRP_EXPIRE => Ok(Self::Expire),
-            XFRMNLGRP_SA => Ok(Self::Sa),
-            XFRMNLGRP_POLICY => Ok(Self::Policy),
-            XFRMNLGRP_AEVENTS => Ok(Self::AsyncEvents),
-            XFRMNLGRP_REPORT => Ok(Self::Report),
-            XFRMNLGRP_MIGRATE => Ok(Self::Migrate),
-            XFRMNLGRP_MAPPING => Ok(Self::Mapping),
-            _ => Err(DecodeError::new(
-                DecodeErrorKind::InvalidValue,
-                format!("unknown XFRM multicast group {value}"),
-            )),
+            XfrmMulticastGroup::Acquire => XFRMNLGRP_ACQUIRE,
+            XfrmMulticastGroup::Expire => XFRMNLGRP_EXPIRE,
+            XfrmMulticastGroup::Sa => XFRMNLGRP_SA,
+            XfrmMulticastGroup::Policy => XFRMNLGRP_POLICY,
+            XfrmMulticastGroup::AsyncEvents => XFRMNLGRP_AEVENTS,
+            XfrmMulticastGroup::Report => XFRMNLGRP_REPORT,
+            XfrmMulticastGroup::Migrate => XFRMNLGRP_MIGRATE,
+            XfrmMulticastGroup::Mapping => XFRMNLGRP_MAPPING,
+            XfrmMulticastGroup::Other(value) => value,
         }
     }
 }

@@ -112,7 +112,8 @@
  - Add constructors for all non-exhaustive message and value types, plus
    builder methods for selectors, state info, policy info and templates.
  - Add `FromStr` for `XfrmAddress` and `XfrmAlgName`, `Display` for
-   `XfrmAlgName`, and fallible `TryFrom<u32>` for `XfrmMulticastGroup`.
+   `XfrmAlgName`, and `From<u32>` for `XfrmMulticastGroup`, which keeps
+   unknown groups as `XfrmMulticastGroup::Other`.
  - Re-export core default message, default NLA and error types.
  - Document every public type and item and enable the `missing_docs` lint.
  - Split the tests into `state`, `policy`, `monitor` and top-level modules.
