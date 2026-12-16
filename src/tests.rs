@@ -881,7 +881,7 @@ fn message_nla_count(message: &XfrmMessage) -> Option<usize> {
         }
         GetSpdInfo(_) => None,
         NewSpdInfo(message) => Some(message.attributes.len()),
-        SetPolicy(message) => Some(message.attributes.len()),
+        UpdatePolicy(message) => Some(message.attributes.len()),
         FlushPolicy(message) => Some(message.attributes.len()),
         SetPolicyDefault(message) | GetPolicyDefault(message) => {
             Some(message.attributes.len())
@@ -893,7 +893,7 @@ fn message_nla_count(message: &XfrmMessage) -> Option<usize> {
         GetSa(message) => Some(message.attributes.len()),
         GetSadInfo(_) => None,
         NewSadInfo(message) => Some(message.attributes.len()),
-        SetSa(message) => Some(message.attributes.len()),
+        UpdateSa(message) => Some(message.attributes.len()),
         Acquire(message) => Some(message.attributes.len()),
         Expire(message) => Some(message.attributes.len()),
         GetAsyncEvent(message) => Some(message.attributes.len()),
@@ -1332,7 +1332,10 @@ fn test_message_variant_helpers() {
     );
     check!(is_get_spd_info, XfrmMessage::GetSpdInfo(Default::default()));
     check!(is_new_spd_info, XfrmMessage::NewSpdInfo(Default::default()));
-    check!(is_set_policy, XfrmMessage::SetPolicy(Default::default()));
+    check!(
+        is_update_policy,
+        XfrmMessage::UpdatePolicy(Default::default())
+    );
     check!(
         is_flush_policy,
         XfrmMessage::FlushPolicy(Default::default())
@@ -1353,7 +1356,7 @@ fn test_message_variant_helpers() {
     check!(is_get_dump_sa, XfrmMessage::GetDumpSa(Default::default()));
     check!(is_get_sad_info, XfrmMessage::GetSadInfo(Default::default()));
     check!(is_new_sad_info, XfrmMessage::NewSadInfo(Default::default()));
-    check!(is_set_sa, XfrmMessage::SetSa(Default::default()));
+    check!(is_update_sa, XfrmMessage::UpdateSa(Default::default()));
     check!(is_acquire, XfrmMessage::Acquire(Default::default()));
     check!(is_expire, XfrmMessage::Expire(Default::default()));
     check!(

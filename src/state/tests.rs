@@ -132,7 +132,7 @@ fn test_xfrm_state_update_aead() {
     let expected = NetlinkMessage::<XfrmMessage>::deserialize(&raw).unwrap();
     assert!(matches!(
         &expected.payload,
-        NetlinkPayload::InnerMessage(XfrmMessage::SetSa(_))
+        NetlinkPayload::InnerMessage(XfrmMessage::UpdateSa(_))
     ));
 
     let mut buf = Vec::new();

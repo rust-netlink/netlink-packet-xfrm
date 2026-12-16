@@ -49,10 +49,10 @@ pub enum XfrmMessageType {
     Acquire,
     /// `XFRM_MSG_EXPIRE`.
     Expire,
-    /// `XFRM_MSG_UPDPOLICY`.
-    SetPolicy,
-    /// `XFRM_MSG_UPDSA`.
-    SetSa,
+    /// `XFRM_MSG_UPDPOLICY`, named after `ip xfrm policy update`.
+    UpdatePolicy,
+    /// `XFRM_MSG_UPDSA`, named after `ip xfrm state update`.
+    UpdateSa,
     /// `XFRM_MSG_POLEXPIRE`.
     PolicyExpire,
     /// `XFRM_MSG_FLUSHSA`.
@@ -99,8 +99,8 @@ impl From<u16> for XfrmMessageType {
             XFRM_MSG_ALLOCSPI => Self::AllocSpi,
             XFRM_MSG_ACQUIRE => Self::Acquire,
             XFRM_MSG_EXPIRE => Self::Expire,
-            XFRM_MSG_UPDPOLICY => Self::SetPolicy,
-            XFRM_MSG_UPDSA => Self::SetSa,
+            XFRM_MSG_UPDPOLICY => Self::UpdatePolicy,
+            XFRM_MSG_UPDSA => Self::UpdateSa,
             XFRM_MSG_POLEXPIRE => Self::PolicyExpire,
             XFRM_MSG_FLUSHSA => Self::FlushSa,
             XFRM_MSG_FLUSHPOLICY => Self::FlushPolicy,
@@ -133,8 +133,8 @@ impl From<XfrmMessageType> for u16 {
             XfrmMessageType::AllocSpi => XFRM_MSG_ALLOCSPI,
             XfrmMessageType::Acquire => XFRM_MSG_ACQUIRE,
             XfrmMessageType::Expire => XFRM_MSG_EXPIRE,
-            XfrmMessageType::SetPolicy => XFRM_MSG_UPDPOLICY,
-            XfrmMessageType::SetSa => XFRM_MSG_UPDSA,
+            XfrmMessageType::UpdatePolicy => XFRM_MSG_UPDPOLICY,
+            XfrmMessageType::UpdateSa => XFRM_MSG_UPDSA,
             XfrmMessageType::PolicyExpire => XFRM_MSG_POLEXPIRE,
             XfrmMessageType::FlushSa => XFRM_MSG_FLUSHSA,
             XfrmMessageType::FlushPolicy => XFRM_MSG_FLUSHPOLICY,
