@@ -99,6 +99,8 @@
    and `XfrmNewSpdInfoMessage` from `u32` to the new `XfrmInfoFlags`
    bitflags. `XfrmInfoFlags::default()` is `XfrmInfoFlags::All`, the
    `0xFFFFFFFF` value sent by iproute2.
+ - Make `XfrmSecurityCtx::ctx_str` private. Use `ctx_str()` to read it and
+   `new()` or `set_context()` to set it.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
@@ -136,8 +138,8 @@
    omit it, matching both kernel-generated and iproute2-generated layouts.
  - Make `XfrmSecurityCtx::set_context()` emit a NUL-terminated context
    string, matching iproute2 and kernel-generated packets. Emission now
-   rejects values whose public `ctx_str` is not NUL-terminated or exceeds
-   256 bytes.
+   rejects parsed values whose context string is not NUL-terminated or
+   exceeds 256 bytes.
  - Make `XfrmSecurityCtx::default()` store an empty NUL-terminated context so
    the default value can be emitted.
  - Use real nlmon packets for state expiration and default policy tests.
