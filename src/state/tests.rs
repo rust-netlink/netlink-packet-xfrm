@@ -608,7 +608,8 @@ fn test_xfrm_state_get_sad_info() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetSadInfo(XfrmGetSadInfoMessage::new(0xffff_ffff)).into(),
+        XfrmMessage::GetSadInfo(XfrmGetSadInfoMessage::new(XfrmInfoFlags::All))
+            .into(),
     );
 
     assert_eq!(
@@ -641,7 +642,7 @@ fn test_xfrm_state_new_sad_info() {
     let expected = NetlinkMessage::new(
         header,
         XfrmMessage::NewSadInfo(XfrmNewSadInfoMessage {
-            flags: 0xffff_ffff,
+            flags: XfrmInfoFlags::All,
             attributes: vec![
                 XfrmSadInfoAttribute::SadCount(1),
                 XfrmSadInfoAttribute::SadHInfo(XfrmSadHInfo {

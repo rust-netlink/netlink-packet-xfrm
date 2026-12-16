@@ -95,6 +95,11 @@
    types such as `XfrmSelector`, `XfrmUserSaInfo` and `XfrmAlg` to
    `Parseable<[u8]>` implementations, matching the message types. Import
    `netlink_packet_core::Parseable` to call them.
+ - Change the `flags` field and `new()` argument of
+   `XfrmGetSadInfoMessage`, `XfrmNewSadInfoMessage`, `XfrmGetSpdInfoMessage`
+   and `XfrmNewSpdInfoMessage` from `u32` to the new `XfrmInfoFlags`
+   bitflags. `XfrmInfoFlags::default()` is `XfrmInfoFlags::All`, the
+   `0xFFFFFFFF` value sent by iproute2.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its

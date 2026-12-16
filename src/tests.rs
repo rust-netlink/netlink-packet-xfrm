@@ -10,16 +10,16 @@ use netlink_packet_core::*;
 use crate::{
     XfrmAddress, XfrmAddressFamily, XfrmAddressFilter, XfrmAlg, XfrmAlgAead,
     XfrmAlgAuth, XfrmAlgName, XfrmAttribute, XfrmEncapTmpl, XfrmEncapType,
-    XfrmId, XfrmIpProtocol, XfrmMessage, XfrmMessageType, XfrmMode,
-    XfrmMulticastGroup, XfrmOffloadFlags, XfrmPolicyAction,
-    XfrmPolicyDefaultAction, XfrmPolicyDirection, XfrmPolicyFlags,
-    XfrmPolicyShare, XfrmPolicyType, XfrmSaDirection, XfrmSaExtraFlags,
-    XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi, XfrmSelector,
-    XfrmStateFilterProtocol, XfrmStateFlags, XfrmStateFlushMessage,
-    XfrmStateProtocol, XfrmUserMapping, XfrmUserOffloadDev,
-    XfrmUserPolicyDefault, XfrmUserPolicyId, XfrmUserPolicyInfo,
-    XfrmUserPolicyType, XfrmUserReport, XfrmUserSaId, XfrmUserSaInfo,
-    XfrmUserSpiInfo, XfrmUserTemplate,
+    XfrmGetSadInfoMessage, XfrmId, XfrmInfoFlags, XfrmIpProtocol, XfrmMessage,
+    XfrmMessageType, XfrmMode, XfrmMulticastGroup, XfrmOffloadFlags,
+    XfrmPolicyAction, XfrmPolicyDefaultAction, XfrmPolicyDirection,
+    XfrmPolicyFlags, XfrmPolicyShare, XfrmPolicyType, XfrmSaDirection,
+    XfrmSaExtraFlags, XfrmSecurityCtx, XfrmSecurityCtxAlg, XfrmSecurityCtxDoi,
+    XfrmSelector, XfrmStateFilterProtocol, XfrmStateFlags,
+    XfrmStateFlushMessage, XfrmStateProtocol, XfrmUserMapping,
+    XfrmUserOffloadDev, XfrmUserPolicyDefault, XfrmUserPolicyId,
+    XfrmUserPolicyInfo, XfrmUserPolicyType, XfrmUserReport, XfrmUserSaId,
+    XfrmUserSaInfo, XfrmUserSpiInfo, XfrmUserTemplate,
 };
 
 pub(crate) const AF_INET: XfrmAddressFamily = XfrmAddressFamily::Inet;
@@ -168,6 +168,19 @@ fn test_multicast_group_conversions() {
 
 #[test]
 fn test_xfrm_flags_preserve_unknown_bits() {
+    let info_flags = XfrmInfoFlags::from_bits_retain(0x1234);
+    let mut raw = Vec::new();
+    XfrmGetSadInfoMessage::new(info_flags)
+        .emit(&mut raw)
+        .unwrap();
+    assert_eq!(raw, 0x1234u32.to_ne_bytes());
+    assert_eq!(
+        XfrmGetSadInfoMessage::parse(&raw).unwrap().flags,
+        info_flags
+    );
+    assert_eq!(XfrmInfoFlags::default(), XfrmInfoFlags::All);
+    assert_eq!(XfrmGetSadInfoMessage::default().flags, XfrmInfoFlags::All);
+
     let state_flags = XfrmStateFlags::NoEcn | XfrmStateFlags::Esn;
     assert_eq!(state_flags.bits(), 0x81);
     let mut raw = Vec::new();
