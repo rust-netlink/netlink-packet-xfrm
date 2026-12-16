@@ -101,6 +101,8 @@
    `0xFFFFFFFF` value sent by iproute2.
  - Make `XfrmSecurityCtx::ctx_str` private. Use `ctx_str()` to read it and
    `new()` or `set_context()` to set it.
+ - Rename `XfrmAttribute::SrcAddr` and `XfrmAttribute::CareOfAddr` to
+   `XfrmAttribute::SourceAddress` and `XfrmAttribute::CareOfAddress`.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its

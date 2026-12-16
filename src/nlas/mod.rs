@@ -130,7 +130,7 @@ pub enum XfrmAttribute {
     /// `XFRMA_ALG_AUTH_TRUNC`.
     AuthenticationAlgTrunc(XfrmAlgAuth),
     /// `XFRMA_COADDR`.
-    CareOfAddr(XfrmAddress),
+    CareOfAddress(XfrmAddress),
     /// `XFRMA_ALG_COMP`.
     CompressionAlg(XfrmAlg),
     /// `XFRMA_ENCAP`.
@@ -152,9 +152,9 @@ pub enum XfrmAttribute {
     /// `XFRMA_IPTFS_INIT_DELAY`.
     IptfsInitDelay(u32),
     /// `XFRMA_IPTFS_MAX_QSIZE`.
-    IptfsMaxQsize(u32),
+    IptfsMaxQueueSize(u32),
     /// `XFRMA_IPTFS_PKT_SIZE`.
-    IptfsPktSize(u32),
+    IptfsPacketSize(u32),
     /// `XFRMA_IPTFS_REORDER_WINDOW`.
     IptfsReorderWindow(u16),
     /// `XFRMA_KMADDRESS`.
@@ -201,7 +201,7 @@ pub enum XfrmAttribute {
     /// `XFRMA_SET_MARK_MASK` mask for [`XfrmAttribute::SetMark`].
     SetMarkMask(u32),
     /// `XFRMA_SRCADDR`.
-    SrcAddr(XfrmAddress),
+    SourceAddress(XfrmAddress),
     /// `XFRMA_TMPL` policy templates.
     Template(Vec<XfrmUserTemplate>),
     /// `XFRMA_TFCPAD`.
@@ -218,7 +218,7 @@ impl Nla for XfrmAttribute {
             AddressFilter(ref v) => v.emit_nested(out)?,
             AuthenticationAlg(ref v) => v.emit_nested(out)?,
             AuthenticationAlgTrunc(ref v) => v.emit_nested(out)?,
-            CareOfAddr(ref v) => v.emit_nested(out)?,
+            CareOfAddress(ref v) => v.emit_nested(out)?,
             CompressionAlg(ref v) => v.emit_nested(out)?,
             EncapsulationTemplate(ref v) => v.emit_nested(out)?,
             EncryptionAlg(ref v) => v.emit_nested(out)?,
@@ -229,8 +229,8 @@ impl Nla for XfrmAttribute {
             IptfsDontFrag => {}
             IptfsDropTime(ref v) => append_u32(out, *v),
             IptfsInitDelay(ref v) => append_u32(out, *v),
-            IptfsMaxQsize(ref v) => append_u32(out, *v),
-            IptfsPktSize(ref v) => append_u32(out, *v),
+            IptfsMaxQueueSize(ref v) => append_u32(out, *v),
+            IptfsPacketSize(ref v) => append_u32(out, *v),
             IptfsReorderWindow(ref v) => append_u16(out, *v),
             KmAddress(ref v) => v.emit_nested(out)?,
             LastUsed(ref v) => append_u64(out, *v),
@@ -253,7 +253,7 @@ impl Nla for XfrmAttribute {
             SaInfo(ref v) => v.emit_nested(out)?,
             SaPcpu(ref v) => append_u32(out, *v),
             SecurityContext(ref v) => v.emit_nested(out)?,
-            SrcAddr(ref v) => v.emit_nested(out)?,
+            SourceAddress(ref v) => v.emit_nested(out)?,
             Template(ref v) => {
                 for tmpl in v {
                     tmpl.emit_nested(out)?;
@@ -272,7 +272,7 @@ impl Nla for XfrmAttribute {
             AddressFilter(_) => XFRMA_ADDRESS_FILTER,
             AuthenticationAlg(_) => XFRMA_ALG_AUTH,
             AuthenticationAlgTrunc(_) => XFRMA_ALG_AUTH_TRUNC,
-            CareOfAddr(_) => XFRMA_COADDR,
+            CareOfAddress(_) => XFRMA_COADDR,
             CompressionAlg(_) => XFRMA_ALG_COMP,
             EncapsulationTemplate(_) => XFRMA_ENCAP,
             EncryptionAlg(_) => XFRMA_ALG_CRYPT,
@@ -283,8 +283,8 @@ impl Nla for XfrmAttribute {
             IptfsDontFrag => XFRMA_IPTFS_DONT_FRAG,
             IptfsDropTime(_) => XFRMA_IPTFS_DROP_TIME,
             IptfsInitDelay(_) => XFRMA_IPTFS_INIT_DELAY,
-            IptfsMaxQsize(_) => XFRMA_IPTFS_MAX_QSIZE,
-            IptfsPktSize(_) => XFRMA_IPTFS_PKT_SIZE,
+            IptfsMaxQueueSize(_) => XFRMA_IPTFS_MAX_QSIZE,
+            IptfsPacketSize(_) => XFRMA_IPTFS_PKT_SIZE,
             IptfsReorderWindow(_) => XFRMA_IPTFS_REORDER_WINDOW,
             KmAddress(_) => XFRMA_KMADDRESS,
             LastUsed(_) => XFRMA_LASTUSED,
@@ -307,7 +307,7 @@ impl Nla for XfrmAttribute {
             SaInfo(_) => XFRMA_SA,
             SaPcpu(_) => XFRMA_SA_PCPU,
             SecurityContext(_) => XFRMA_SEC_CTX,
-            SrcAddr(_) => XFRMA_SRCADDR,
+            SourceAddress(_) => XFRMA_SRCADDR,
             Template(_) => XFRMA_TMPL,
             TfcPadding(_) => XFRMA_TFCPAD,
 
@@ -332,7 +332,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 XfrmAlgAuth::parse(payload)
                     .context("invalid XFRMA_ALG_AUTH_TRUNC")?,
             ),
-            XFRMA_COADDR => CareOfAddr(
+            XFRMA_COADDR => CareOfAddress(
                 XfrmAddress::parse(payload).context("invalid XFRMA_COADDR")?,
             ),
             XFRMA_ALG_COMP => CompressionAlg(
@@ -378,10 +378,10 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
             XFRMA_IPTFS_INIT_DELAY => IptfsInitDelay(
                 parse_u32(payload).context("invalid XFRMA_IPTFS_INIT_DELAY")?,
             ),
-            XFRMA_IPTFS_MAX_QSIZE => IptfsMaxQsize(
+            XFRMA_IPTFS_MAX_QSIZE => IptfsMaxQueueSize(
                 parse_u32(payload).context("invalid XFRMA_IPTFS_MAX_QSIZE")?,
             ),
-            XFRMA_IPTFS_PKT_SIZE => IptfsPktSize(
+            XFRMA_IPTFS_PKT_SIZE => IptfsPacketSize(
                 parse_u32(payload).context("invalid XFRMA_IPTFS_PKT_SIZE")?,
             ),
             XFRMA_KMADDRESS => KmAddress(
@@ -455,7 +455,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 XfrmSecurityCtx::parse(payload)
                     .context("invalid XFRMA_SEC_CTX")?,
             ),
-            XFRMA_SRCADDR => SrcAddr(
+            XFRMA_SRCADDR => SourceAddress(
                 XfrmAddress::parse(payload).context("invalid XFRMA_SRCADDR")?,
             ),
             XFRMA_TMPL => {

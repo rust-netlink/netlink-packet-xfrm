@@ -333,7 +333,7 @@ fn test_xfrm_report() {
     assert_eq!(msg.report.selector.ifindex, 1);
     assert!(matches!(
         msg.attributes.as_slice(),
-        [XfrmAttribute::CareOfAddr(coaddr)]
+        [XfrmAttribute::CareOfAddress(coaddr)]
             if coaddr.to_ipv6()
                 == Ipv6Addr::from_str("2001:db8:23::1").unwrap()
     ));
