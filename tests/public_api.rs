@@ -373,8 +373,8 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::LifetimeValue(XfrmLifetime::default());
     let _ = XfrmAttribute::MappingTimeThreshold(0);
     let _ = XfrmAttribute::Mark(XfrmMark::default());
-    let _ = XfrmAttribute::MarkMask(0);
-    let _ = XfrmAttribute::MarkVal(0);
+    let _ = XfrmAttribute::SetMarkMask(0);
+    let _ = XfrmAttribute::SetMark(0);
     let _ = XfrmAttribute::Migrate(XfrmUserMigrate::default());
     let _ = XfrmAttribute::NatKeepaliveInterval(0);
     let _ = XfrmAttribute::OffloadDevice(XfrmUserOffloadDev::default());
@@ -385,7 +385,7 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::ReplayState(XfrmReplay::default());
     let _ = XfrmAttribute::ReplayStateEsn(XfrmReplayEsn::default());
     let _ = XfrmAttribute::ReplayThreshold(0);
-    let _ = XfrmAttribute::SaDir(XfrmSaDirection::Inbound);
+    let _ = XfrmAttribute::SaDirection(XfrmSaDirection::Inbound);
     let _ = XfrmAttribute::SaInfo(XfrmUserSaInfo::default());
     let _ = XfrmAttribute::SaPcpu(0);
     let _ = XfrmAttribute::SecurityContext(XfrmSecurityCtx::default());
