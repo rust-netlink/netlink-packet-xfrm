@@ -10,7 +10,7 @@ use netlink_packet_xfrm::{
     XfrmAlgName, XfrmAllocSpiMessage, XfrmAsyncEventFlags, XfrmAsyncEventId,
     XfrmAttribute, XfrmEncapTmpl, XfrmEncapType, XfrmExpireMessage,
     XfrmGetAsyncEventMessage, XfrmGetDumpMessage, XfrmGetSadInfoMessage,
-    XfrmGetSpdInfoMessage, XfrmId, XfrmIpProtocol, XfrmLifetime,
+    XfrmGetSpdInfoMessage, XfrmId, XfrmInfoFlags, XfrmIpProtocol, XfrmLifetime,
     XfrmLifetimeConfig, XfrmMappingMessage, XfrmMark, XfrmMessage,
     XfrmMessageType, XfrmMigrateMessage, XfrmMigrateStateFlags,
     XfrmMigrateStateMessage, XfrmMode, XfrmMulticastGroup,
@@ -586,8 +586,8 @@ fn new_constructors_are_public() {
     let _ = XfrmMigrateMessage::new(policy_id);
     let _ = XfrmMigrateStateMessage::new(migrate_state);
     let _ = XfrmNewAsyncEventMessage::new(async_id);
-    let _ = XfrmNewSadInfoMessage::new(0);
-    let _ = XfrmNewSpdInfoMessage::new(0);
+    let _ = XfrmNewSadInfoMessage::new(XfrmInfoFlags::empty());
+    let _ = XfrmNewSpdInfoMessage::new(XfrmInfoFlags::All);
     let _ = XfrmPolicyDelGetMessage::new(policy_id);
     let _ = XfrmPolicyExpireMessage::new(policy_expire);
     let _ = XfrmPolicyFlushMessage::new(Vec::new());

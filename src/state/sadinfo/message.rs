@@ -10,20 +10,21 @@ use netlink_packet_core::{
 use crate::{
     split_fixed_with_padding,
     state::sadinfo::{nlas::VecXfrmSadInfoAttribute, XfrmSadInfoAttribute},
+    XfrmInfoFlags,
 };
 /// An `XFRM_MSG_NEWSADINFO` SAD info response.
 #[derive(Debug, PartialEq, Eq, Clone, Default)]
 #[non_exhaustive]
 pub struct XfrmNewSadInfoMessage {
     /// SAD info flags.
-    pub flags: u32,
+    pub flags: XfrmInfoFlags,
     /// SAD info attributes.
     pub attributes: Vec<XfrmSadInfoAttribute>,
 }
 
 impl XfrmNewSadInfoMessage {
     /// Create a SAD info message from its flags.
-    pub fn new(flags: u32) -> Self {
+    pub fn new(flags: XfrmInfoFlags) -> Self {
         Self {
             flags,
             attributes: Vec::new(),
@@ -33,7 +34,7 @@ impl XfrmNewSadInfoMessage {
 
 impl Emitable for XfrmNewSadInfoMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
-        append_u32(out, self.flags);
+        append_u32(out, self.flags.bits());
         self.attributes.as_slice().emit_nested(out)?;
         Ok(())
     }
@@ -43,8 +44,10 @@ impl Parseable<[u8]> for XfrmNewSadInfoMessage {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let header_len = size_of::<u32>();
         let (header, tail) = split_fixed_with_padding(buf, header_len)?;
-        let flags = parse_u32(header)
-            .context("failed to parse state new SAD info message flags")?;
+        let flags = XfrmInfoFlags::from_bits_retain(
+            parse_u32(header)
+                .context("failed to parse state new SAD info message flags")?,
+        );
         Ok(Self {
             flags,
             attributes: VecXfrmSadInfoAttribute::parse(tail)
@@ -59,19 +62,19 @@ impl Parseable<[u8]> for XfrmNewSadInfoMessage {
 #[non_exhaustive]
 pub struct XfrmGetSadInfoMessage {
     /// SAD info flags.
-    pub flags: u32,
+    pub flags: XfrmInfoFlags,
 }
 
 impl XfrmGetSadInfoMessage {
     /// Create a SAD info query from its flags.
-    pub fn new(flags: u32) -> Self {
+    pub fn new(flags: XfrmInfoFlags) -> Self {
         Self { flags }
     }
 }
 
 impl Emitable for XfrmGetSadInfoMessage {
     fn emit_value(&self, out: &mut EmitWriter<'_>) -> Result<(), EncodeError> {
-        append_u32(out, self.flags);
+        append_u32(out, self.flags.bits());
         Ok(())
     }
 }
@@ -86,8 +89,11 @@ impl Parseable<[u8]> for XfrmGetSadInfoMessage {
             ));
         }
         Ok(Self {
-            flags: parse_u32(header)
-                .context("failed to parse state get SAD info message flags")?,
+            flags: XfrmInfoFlags::from_bits_retain(
+                parse_u32(header).context(
+                    "failed to parse state get SAD info message flags",
+                )?,
+            ),
         })
     }
 }

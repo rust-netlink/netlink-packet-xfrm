@@ -47,6 +47,7 @@ mod async_event_id;
 mod buffer;
 mod get_dump;
 mod id;
+mod info_flags;
 mod ip;
 mod lifetime;
 mod message;
@@ -85,6 +86,7 @@ pub use self::{
     async_event_id::{XfrmAsyncEventFlags, XfrmAsyncEventId},
     get_dump::XfrmGetDumpMessage,
     id::XfrmId,
+    info_flags::XfrmInfoFlags,
     ip::{
         IpProtocol, XfrmIpProtocol, XfrmStateFilterProtocol, XfrmStateProtocol,
     },

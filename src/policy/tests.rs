@@ -550,7 +550,8 @@ fn test_xfrm_policy_get_spd_info() {
 
     let expected = NetlinkMessage::new(
         header,
-        XfrmMessage::GetSpdInfo(XfrmGetSpdInfoMessage::new(0xffff_ffff)).into(),
+        XfrmMessage::GetSpdInfo(XfrmGetSpdInfoMessage::new(XfrmInfoFlags::All))
+            .into(),
     );
 
     assert_eq!(
@@ -586,7 +587,7 @@ fn test_xfrm_policy_new_spd_info() {
     let expected = NetlinkMessage::new(
         header,
         XfrmMessage::NewSpdInfo(XfrmNewSpdInfoMessage {
-            flags: 0xffff_ffff,
+            flags: XfrmInfoFlags::All,
             attributes: vec![
                 XfrmSpdInfoAttribute::SpdInfo(XfrmSpdInfo {
                     incnt: 0,
