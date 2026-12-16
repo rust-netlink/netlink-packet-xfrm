@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::mem::size_of;
+use std::{mem::size_of, net::IpAddr};
 
 use bitflags::bitflags;
 use netlink_packet_core::{
@@ -80,29 +80,59 @@ pub(crate) struct UserMigrateStateBuffer {
 }
 
 impl XfrmUserMigrateState {
-    /// Create migrate-state parameters from their fields.
-    #[allow(clippy::too_many_arguments)]
-    pub fn new(
-        id: XfrmUserSaId,
-        new_daddr: XfrmAddress,
-        new_saddr: XfrmAddress,
-        old_mark: XfrmMark,
-        new_selector: XfrmSelector,
-        new_reqid: u32,
-        flags: XfrmMigrateStateFlags,
-        new_family: XfrmAddressFamily,
-    ) -> Self {
+    /// Create migrate-state parameters for the state identified by `id`.
+    ///
+    /// Use the `with_*` builders to set the new addresses, selector, request
+    /// ID, mark and flags.
+    pub fn new(id: XfrmUserSaId) -> Self {
         Self {
             id,
-            new_daddr,
-            new_saddr,
-            old_mark,
-            new_selector,
-            new_reqid,
-            flags,
-            new_family,
             ..Self::default()
         }
+    }
+
+    /// Set the new source address and the new address family.
+    ///
+    /// The new source and destination addresses should use the same family.
+    pub fn with_new_source(mut self, addr: impl Into<IpAddr>) -> Self {
+        let addr = addr.into();
+        self.new_saddr = XfrmAddress::from(addr);
+        self.new_family = addr.into();
+        self
+    }
+
+    /// Set the new destination address and the new address family.
+    ///
+    /// The new source and destination addresses should use the same family.
+    pub fn with_new_destination(mut self, addr: impl Into<IpAddr>) -> Self {
+        let addr = addr.into();
+        self.new_daddr = XfrmAddress::from(addr);
+        self.new_family = addr.into();
+        self
+    }
+
+    /// Set the mark of the old state.
+    pub fn with_old_mark(mut self, mark: XfrmMark) -> Self {
+        self.old_mark = mark;
+        self
+    }
+
+    /// Set the new selector.
+    pub fn with_new_selector(mut self, selector: XfrmSelector) -> Self {
+        self.new_selector = selector;
+        self
+    }
+
+    /// Set the new request ID (`reqid`).
+    pub fn with_new_reqid(mut self, reqid: u32) -> Self {
+        self.new_reqid = reqid;
+        self
+    }
+
+    /// Set the flags controlling the migration.
+    pub fn with_flags(mut self, flags: XfrmMigrateStateFlags) -> Self {
+        self.flags = flags;
+        self
     }
 }
 

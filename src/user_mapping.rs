@@ -51,27 +51,6 @@ pub(crate) struct UserMappingBuffer {
     new_sport: u16,
 }
 
-impl XfrmUserMapping {
-    /// Create mapping information from its fields.
-    pub fn new(
-        id: XfrmUserSaId,
-        reqid: u32,
-        old_saddr: XfrmAddress,
-        new_saddr: XfrmAddress,
-        old_sport: u16,
-        new_sport: u16,
-    ) -> Self {
-        Self {
-            id,
-            reqid,
-            old_saddr,
-            new_saddr,
-            old_sport,
-            new_sport,
-        }
-    }
-}
-
 impl Parseable<[u8]> for XfrmUserMapping {
     /// Parse mapping information from its netlink payload.
     fn parse(payload: &[u8]) -> Result<Self, DecodeError> {

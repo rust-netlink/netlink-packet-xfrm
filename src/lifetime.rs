@@ -72,32 +72,49 @@ impl Default for XfrmLifetimeConfig {
 }
 
 impl XfrmLifetimeConfig {
-    /// Create a lifetime configuration from its fields.
-    #[allow(clippy::too_many_arguments)]
-    pub fn new(
-        soft_byte_limit: u64,
-        hard_byte_limit: u64,
-        soft_packet_limit: u64,
-        hard_packet_limit: u64,
-        soft_add_expires_seconds: u64,
-        hard_add_expires_seconds: u64,
-        soft_use_expires_seconds: u64,
-        hard_use_expires_seconds: u64,
-    ) -> Self {
-        Self {
-            soft_byte_limit,
-            hard_byte_limit,
-            soft_packet_limit,
-            hard_packet_limit,
-            soft_add_expires_seconds,
-            hard_add_expires_seconds,
-            soft_use_expires_seconds,
-            hard_use_expires_seconds,
-        }
-    }
-
     /// Infinite lifetime value (`XFRM_INF`).
     pub const INFINITE: u64 = u64::MAX;
+
+    /// Set the soft and hard byte limits.
+    ///
+    /// These are iproute2 `limit byte-soft` and `limit byte-hard`. The
+    /// default is [`Self::INFINITE`].
+    pub fn with_byte_limits(mut self, soft: u64, hard: u64) -> Self {
+        self.soft_byte_limit = soft;
+        self.hard_byte_limit = hard;
+        self
+    }
+
+    /// Set the soft and hard packet limits.
+    ///
+    /// These are iproute2 `limit packet-soft` and `limit packet-hard`. The
+    /// default is [`Self::INFINITE`].
+    pub fn with_packet_limits(mut self, soft: u64, hard: u64) -> Self {
+        self.soft_packet_limit = soft;
+        self.hard_packet_limit = hard;
+        self
+    }
+
+    /// Set the soft and hard lifetimes in seconds since the SA was added.
+    ///
+    /// These are iproute2 `limit time-soft` and `limit time-hard`. The
+    /// default `0` means no limit.
+    pub fn with_add_expires(mut self, soft: u64, hard: u64) -> Self {
+        self.soft_add_expires_seconds = soft;
+        self.hard_add_expires_seconds = hard;
+        self
+    }
+
+    /// Set the soft and hard lifetimes in seconds since the SA was last
+    /// used.
+    ///
+    /// These are iproute2 `limit time-use-soft` and `limit time-use-hard`.
+    /// The default `0` means no limit.
+    pub fn with_use_expires(mut self, soft: u64, hard: u64) -> Self {
+        self.soft_use_expires_seconds = soft;
+        self.hard_use_expires_seconds = hard;
+        self
+    }
 }
 
 impl Parseable<[u8]> for XfrmLifetimeConfig {

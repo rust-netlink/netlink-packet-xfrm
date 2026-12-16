@@ -45,27 +45,6 @@ pub(crate) struct SpdInfoBuffer {
     fwdscnt: u32,
 }
 
-impl XfrmSpdInfo {
-    /// Create SPD counters from their fields.
-    pub fn new(
-        incnt: u32,
-        outcnt: u32,
-        fwdcnt: u32,
-        inscnt: u32,
-        outscnt: u32,
-        fwdscnt: u32,
-    ) -> Self {
-        Self {
-            incnt,
-            outcnt,
-            fwdcnt,
-            inscnt,
-            outscnt,
-            fwdscnt,
-        }
-    }
-}
-
 impl Parseable<[u8]> for XfrmSpdInfo {
     /// Parse SPD counters from their netlink payload.
     fn parse(payload: &[u8]) -> Result<Self, DecodeError> {

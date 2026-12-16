@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::mem::size_of;
+use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
@@ -80,31 +80,62 @@ pub(crate) struct UserMigrateBuffer {
 }
 
 impl XfrmUserMigrate {
-    /// Create migration parameters from their fields.
-    #[allow(clippy::too_many_arguments)]
-    pub fn new(
-        old_daddr: XfrmAddress,
-        old_saddr: XfrmAddress,
-        new_daddr: XfrmAddress,
-        new_saddr: XfrmAddress,
-        protocol: XfrmStateProtocol,
-        mode: XfrmMode,
-        reqid: u32,
-        old_family: XfrmAddressFamily,
-        new_family: XfrmAddressFamily,
-    ) -> Self {
-        Self {
-            old_daddr,
-            old_saddr,
-            new_daddr,
-            new_saddr,
-            protocol,
-            mode,
-            reqid,
-            old_family,
-            new_family,
-            ..Self::default()
-        }
+    /// Set the old source address and the old address family.
+    ///
+    /// The old source and destination addresses should use the same family.
+    pub fn with_old_source(mut self, addr: impl Into<IpAddr>) -> Self {
+        let addr = addr.into();
+        self.old_saddr = XfrmAddress::from(addr);
+        self.old_family = addr.into();
+        self
+    }
+
+    /// Set the old destination address and the old address family.
+    ///
+    /// The old source and destination addresses should use the same family.
+    pub fn with_old_destination(mut self, addr: impl Into<IpAddr>) -> Self {
+        let addr = addr.into();
+        self.old_daddr = XfrmAddress::from(addr);
+        self.old_family = addr.into();
+        self
+    }
+
+    /// Set the new source address and the new address family.
+    ///
+    /// The new source and destination addresses should use the same family.
+    pub fn with_new_source(mut self, addr: impl Into<IpAddr>) -> Self {
+        let addr = addr.into();
+        self.new_saddr = XfrmAddress::from(addr);
+        self.new_family = addr.into();
+        self
+    }
+
+    /// Set the new destination address and the new address family.
+    ///
+    /// The new source and destination addresses should use the same family.
+    pub fn with_new_destination(mut self, addr: impl Into<IpAddr>) -> Self {
+        let addr = addr.into();
+        self.new_daddr = XfrmAddress::from(addr);
+        self.new_family = addr.into();
+        self
+    }
+
+    /// Set the transform protocol of the state being migrated.
+    pub fn with_protocol(mut self, protocol: XfrmStateProtocol) -> Self {
+        self.protocol = protocol;
+        self
+    }
+
+    /// Set the XFRM mode of the state being migrated.
+    pub fn with_mode(mut self, mode: XfrmMode) -> Self {
+        self.mode = mode;
+        self
+    }
+
+    /// Set the request ID (`reqid`) of the state being migrated.
+    pub fn with_reqid(mut self, reqid: u32) -> Self {
+        self.reqid = reqid;
+        self
     }
 }
 
