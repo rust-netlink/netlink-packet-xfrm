@@ -91,10 +91,7 @@ pub struct XfrmSecurityCtx {
     pub ctx_alg: XfrmSecurityCtxAlg,
     /// Security context DOI.
     pub ctx_doi: XfrmSecurityCtxDoi,
-    /// Security context string.
-    ///
-    /// The wire length fields are derived from this value when emitting.
-    pub ctx_str: Vec<u8>,
+    ctx_str: Vec<u8>,
 }
 
 #[derive(
@@ -213,6 +210,15 @@ impl Emitable for XfrmSecurityCtx {
 }
 
 impl XfrmSecurityCtx {
+    /// Return the security context string.
+    ///
+    /// Values built with [`XfrmSecurityCtx::new`] or
+    /// [`XfrmSecurityCtx::set_context`] include the NUL terminator. Parsed
+    /// values are returned as received.
+    pub fn ctx_str(&self) -> &[u8] {
+        &self.ctx_str
+    }
+
     /// Set the security context string.
     ///
     /// The context is stored with a NUL terminator. An existing trailing NUL
