@@ -65,12 +65,12 @@
    `XfrmEncapType::Unspec`.
  - Rename mutating setters to `set_*` and use consuming `with_*` builders for
    `XfrmUserTemplate`. Replace the older mutating template setters.
- - Make `XfrmSecurityCtx::set_context()` fallible and NUL-terminate stored
-   contexts. Hide derived length fields and `exttype`. Hide reserved fields
+ - Make `XfrmSecurityCtx::set_context()` return `Result<(), EncodeError>`
+   and NUL-terminate stored contexts. Hide derived length fields and `exttype`. Hide reserved fields
    on `XfrmUserPolicyType`, `XfrmUserKmAddress`, `XfrmUserMigrate` and
    `XfrmUserMigrateState` while preserving parsed values internally.
  - Change `XfrmReplayEsn::new()` to validate bitmap lengths and return
-   `Result<Self, DecodeError>`.
+   `Result<Self, EncodeError>`.
  - Mark public XFRM types `#[non_exhaustive]` and add constructors or
    builders for types that no longer support external struct literals.
  - Update to `netlink-packet-core` 1.0.0. `Emitable` and `Nla`
@@ -79,6 +79,12 @@
  - Make `XfrmUserSpiInfo::set_protocol()` and `set_spi_range()` return
    `Result<(), EncodeError>` and reject SPI ranges the kernel rejects
    instead of silently clamping them.
+ - Constructors and setters that validate caller input return
+   `EncodeError` instead of `DecodeError`: `XfrmSelector::new()`,
+   `XfrmUserSaInfo::new()`, `XfrmAlgName::new()` and its `FromStr`,
+   `XfrmAlg::new()`, `XfrmAlgAead::new()`, `XfrmAlgAuth::new()`,
+   `XfrmReplayEsn::new()`, `XfrmSecurityCtx::new()` and
+   `XfrmSecurityCtx::set_context()`.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its

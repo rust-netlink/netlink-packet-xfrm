@@ -449,7 +449,7 @@ fn test_security_context_builder_keeps_nul_terminator() {
 
     let mut ctx = XfrmSecurityCtx::default();
     let err = ctx.set_context(&[b'x'; 256]).unwrap_err();
-    assert_eq!(err.kind(), DecodeErrorKind::InvalidLength);
+    assert_eq!(err.kind(), EncodeErrorKind::TooLarge);
     assert_eq!(ctx.ctx_str, [0]);
 
     ctx.set_context(&[b'y'; 255]).unwrap();

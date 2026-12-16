@@ -3,8 +3,8 @@
 use std::{fmt, mem::size_of, str::FromStr};
 
 use netlink_packet_core::{
-    append_bytes, DecodeError, DecodeErrorKind, EmitWriter, Emitable,
-    EncodeError, EncodeErrorKind,
+    append_bytes, DecodeError, EmitWriter, Emitable, EncodeError,
+    EncodeErrorKind,
 };
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
@@ -29,7 +29,7 @@ impl XfrmAlgName {
     ///
     /// The name must fit in the kernel's fixed-size buffer together with its
     /// NUL terminator and must not contain an interior NUL byte.
-    pub fn new(name: &str) -> Result<Self, DecodeError> {
+    pub fn new(name: &str) -> Result<Self, EncodeError> {
         name.parse()
     }
 
@@ -68,24 +68,24 @@ impl fmt::Display for XfrmAlgName {
 }
 
 impl FromStr for XfrmAlgName {
-    type Err = DecodeError;
+    type Err = EncodeError;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
         if name.is_empty() {
-            return Err(DecodeError::new(
-                DecodeErrorKind::InvalidValue,
+            return Err(EncodeError::new(
+                EncodeErrorKind::InvalidValue,
                 "algorithm name must not be empty",
             ));
         }
         if name.as_bytes().contains(&0) {
-            return Err(DecodeError::new(
-                DecodeErrorKind::InvalidValue,
+            return Err(EncodeError::new(
+                EncodeErrorKind::InvalidValue,
                 "algorithm name contains an interior NUL byte",
             ));
         }
         if name.len() >= Self::LEN {
-            return Err(DecodeError::new(
-                DecodeErrorKind::InvalidLength,
+            return Err(EncodeError::new(
+                EncodeErrorKind::TooLarge,
                 format!(
                     "algorithm name is {} bytes long, maximum is {}",
                     name.len(),
@@ -148,7 +148,7 @@ impl XfrmAlg {
     ///
     /// The key length field is derived from `key`, so the result is always
     /// internally consistent.
-    pub fn new(name: &str, key: &[u8]) -> Result<Self, DecodeError> {
+    pub fn new(name: &str, key: &[u8]) -> Result<Self, EncodeError> {
         Ok(Self {
             alg_name: XfrmAlgName::new(name)?,
             alg_key_len: key_len_bits(key)?,
@@ -209,13 +209,12 @@ impl Emitable for XfrmAlg {
     }
 }
 
-pub(crate) fn key_len_bits(key: &[u8]) -> Result<u32, DecodeError> {
+pub(crate) fn key_len_bits(key: &[u8]) -> Result<u32, EncodeError> {
     key.len()
         .checked_mul(8)
         .and_then(|bits| u32::try_from(bits).ok())
         .ok_or_else(|| {
-            DecodeError::new(
-                DecodeErrorKind::InvalidLength,
+            EncodeError::too_large(
                 "algorithm key is too long to represent its length in bits",
             )
         })

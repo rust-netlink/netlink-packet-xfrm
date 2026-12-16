@@ -82,8 +82,10 @@ impl XfrmReplayEsn {
         seq_hi: u32,
         replay_window: u32,
         bmp: Vec<u32>,
-    ) -> Result<Self, DecodeError> {
-        validate_bmp(bmp_len, bmp.len()).map_err(DecodeError::from)?;
+    ) -> Result<Self, EncodeError> {
+        validate_bmp(bmp_len, bmp.len()).map_err(|msg| {
+            EncodeError::new(EncodeErrorKind::InvalidValue, msg)
+        })?;
         Ok(Self {
             bmp_len,
             oseq,
