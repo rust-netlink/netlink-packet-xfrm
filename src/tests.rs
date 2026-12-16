@@ -142,7 +142,7 @@ fn test_address_setters_accept_ip_types() {
 }
 
 #[test]
-fn test_multicast_group_try_from() {
+fn test_multicast_group_conversions() {
     let groups = [
         (1, XfrmMulticastGroup::Acquire),
         (2, XfrmMulticastGroup::Expire),
@@ -154,11 +154,16 @@ fn test_multicast_group_try_from() {
         (8, XfrmMulticastGroup::Mapping),
     ];
     for (value, expected) in groups {
-        assert_eq!(XfrmMulticastGroup::try_from(value).unwrap(), expected);
+        assert_eq!(XfrmMulticastGroup::from(value), expected);
         assert_eq!(u32::from(expected), value);
     }
-    assert!(XfrmMulticastGroup::try_from(0).is_err());
-    assert!(XfrmMulticastGroup::try_from(9).is_err());
+    for value in [0, 9, u32::MAX] {
+        assert_eq!(
+            XfrmMulticastGroup::from(value),
+            XfrmMulticastGroup::Other(value)
+        );
+        assert_eq!(u32::from(XfrmMulticastGroup::Other(value)), value);
+    }
 }
 
 #[test]
