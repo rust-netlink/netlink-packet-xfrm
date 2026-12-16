@@ -186,8 +186,8 @@ fn public_values_are_constructible() {
     assert_eq!(sa_id.family, XfrmAddressFamily::Inet);
 
     let mut spi_info = XfrmUserSpiInfo::default();
-    spi_info.set_protocol(XfrmStateProtocol::Comp);
-    spi_info.set_spi_range(0x100, 0xffff);
+    spi_info.set_protocol(XfrmStateProtocol::Comp).unwrap();
+    spi_info.set_spi_range(0x100, 0xffff).unwrap();
 
     let mut security_ctx = XfrmSecurityCtx::default();
     security_ctx
