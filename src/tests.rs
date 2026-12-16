@@ -637,21 +637,17 @@ fn test_algorithm_key_length_is_validated() {
 }
 
 #[test]
-fn test_pad_attribute_preserves_payload() {
-    let payload = vec![0xaa, 0xbb, 0xcc, 0xdd];
-    let nla_len = (4 + payload.len()) as u16;
-    let mut raw = vec![0u8; nla_len as usize];
-    raw[0..2].copy_from_slice(&nla_len.to_ne_bytes());
-    raw[2..4].copy_from_slice(&27u16.to_ne_bytes()); // XFRMA_PAD
-    raw[4..].copy_from_slice(&payload);
+fn test_pad_attribute_is_skipped() {
+    // XFRMA_PAD followed by XFRMA_LASTUSED, as emitted by nla_put_64bit().
+    let mut raw = Vec::new();
+    raw.extend_from_slice(&4u16.to_ne_bytes());
+    raw.extend_from_slice(&27u16.to_ne_bytes()); // XFRMA_PAD
+    raw.extend_from_slice(&12u16.to_ne_bytes());
+    raw.extend_from_slice(&15u16.to_ne_bytes()); // XFRMA_LASTUSED
+    raw.extend_from_slice(&1234u64.to_ne_bytes());
 
-    let nla = NlaBuffer::new(&raw).unwrap();
-    let attr = XfrmAttribute::parse(&nla).unwrap();
-    assert_eq!(attr, XfrmAttribute::Pad(payload));
-
-    let mut out = Vec::new();
-    attr.emit(&mut out).unwrap();
-    assert_eq!(out, raw);
+    let attributes = crate::nlas::VecXfrmAttribute::parse(&raw[..]).unwrap();
+    assert_eq!(attributes.0, vec![XfrmAttribute::LastUsed(1234)]);
 }
 
 #[test]

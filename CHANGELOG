@@ -33,8 +33,8 @@
    bytes.
    `XfrmGetSadInfoMessage` and `XfrmGetSpdInfoMessage` remain flags-only and
    reject trailing bytes. `XfrmMappingMessage` also rejects trailing bytes.
- - `XfrmAttribute::Pad` now stores the raw payload so non-empty PAD
-   attributes round-trip.
+ - Remove `XfrmAttribute::Pad`. `XFRMA_PAD` attributes are alignment
+   framing and are skipped when parsing attribute lists.
  - Change `alg_name` on `XfrmAlg`, `XfrmAlgAead` and `XfrmAlgAuth` to
    `XfrmAlgName`. Make `alg_key` and the derived key length private so they
    always match. Use `alg_key()`, `set_alg_key()` and `alg_key_len()`.

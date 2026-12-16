@@ -17,9 +17,9 @@ mod user_template;
 
 use bitflags::bitflags;
 use netlink_packet_core::{
-    append_bytes, append_u16, append_u32, append_u64, parse_u16, parse_u32,
-    parse_u64, parse_u8, DecodeError, DefaultNla, EmitWriter, Emitable,
-    EncodeError, ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
+    append_u16, append_u32, append_u64, parse_u16, parse_u32, parse_u64,
+    parse_u8, DecodeError, DefaultNla, EmitWriter, Emitable, EncodeError,
+    ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
 };
 
 use self::user_template::XFRM_USER_TEMPLATE_LEN;
@@ -110,6 +110,11 @@ impl Parseable<[u8]> for VecXfrmAttribute {
     fn parse(buf: &[u8]) -> Result<Self, DecodeError> {
         let mut nlas = vec![];
         for nla_buf in NlasIterator::new(buf)? {
+            // The kernel inserts XFRMA_PAD to align 64-bit attributes. It is
+            // wire framing, not message data.
+            if nla_buf.kind_bare() == XFRMA_PAD {
+                continue;
+            }
             nlas.push(XfrmAttribute::parse(&nla_buf)?);
         }
         Ok(Self(nlas))
@@ -173,8 +178,6 @@ pub enum XfrmAttribute {
     NatKeepaliveInterval(u32),
     /// `XFRMA_OFFLOAD_DEV`.
     OffloadDevice(XfrmUserOffloadDev),
-    /// `XFRMA_PAD` padding payload.
-    Pad(Vec<u8>),
     /// `XFRMA_POLICY`.
     PolicyInfo(XfrmUserPolicyInfo),
     /// `XFRMA_POLICY_TYPE`.
@@ -242,7 +245,6 @@ impl Nla for XfrmAttribute {
             Migrate(ref v) => v.emit_nested(out)?,
             NatKeepaliveInterval(ref v) => append_u32(out, *v),
             OffloadDevice(ref v) => v.emit_nested(out)?,
-            Pad(ref bytes) => append_bytes(out, bytes.as_slice()),
             PolicyInfo(ref v) => v.emit_nested(out)?,
             PolicyType(ref v) => v.emit_nested(out)?,
             Protocol(ref v) => out.push((*v).into()),
@@ -296,7 +298,6 @@ impl Nla for XfrmAttribute {
             Migrate(_) => XFRMA_MIGRATE,
             NatKeepaliveInterval(_) => XFRMA_NAT_KEEPALIVE_INTERVAL,
             OffloadDevice(_) => XFRMA_OFFLOAD_DEV,
-            Pad(_) => XFRMA_PAD,
             PolicyInfo(_) => XFRMA_POLICY,
             PolicyType(_) => XFRMA_POLICY_TYPE,
             Protocol(_) => XFRMA_PROTO,
@@ -419,7 +420,6 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 XfrmUserOffloadDev::parse(payload)
                     .context("invalid XFRMA_OFFLOAD_DEV")?,
             ),
-            XFRMA_PAD => Pad(payload.to_vec()),
             XFRMA_POLICY => PolicyInfo(
                 XfrmUserPolicyInfo::parse(payload)
                     .context("invalid XFRMA_POLICY")?,
