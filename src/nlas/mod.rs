@@ -146,8 +146,9 @@ pub enum XfrmAttribute {
     EncryptionAlg(XfrmAlg),
     /// `XFRMA_ALG_AEAD`.
     EncryptionAlgAead(XfrmAlgAead),
-    /// `XFRMA_ETIMER_THRESH` replay event timer threshold in milliseconds.
-    EventTimeThreshold(u32),
+    /// `XFRMA_ETIMER_THRESH` expiry timer threshold in milliseconds, used to
+    /// rate limit async events.
+    ExpiryTimerThreshold(u32),
     /// `XFRMA_SA_EXTRA_FLAGS`.
     SaExtraFlags(XfrmSaExtraFlags),
     /// `XFRMA_IF_ID`.
@@ -170,8 +171,9 @@ pub enum XfrmAttribute {
     LastUsed(u64),
     /// `XFRMA_LTIME_VAL` current lifetime counters.
     LifetimeValue(XfrmLifetime),
-    /// `XFRMA_MTIMER_THRESH`.
-    MappingTimeThreshold(u32),
+    /// `XFRMA_MTIMER_THRESH` mapping timer threshold in seconds, used to rate
+    /// limit `XFRM_MSG_MAPPING` notifications for input SAs.
+    MappingTimerThreshold(u32),
     /// `XFRMA_MARK`.
     Mark(mark::XfrmMark),
     /// `XFRMA_MIGRATE` states to migrate.
@@ -191,9 +193,9 @@ pub enum XfrmAttribute {
     /// `XFRMA_PROTO` state dump protocol filter.
     Protocol(XfrmStateFilterProtocol),
     /// `XFRMA_REPLAY_VAL` replay window sequence number state.
-    ReplayState(XfrmReplay),
+    ReplayValue(XfrmReplay),
     /// `XFRMA_REPLAY_ESN_VAL` extended replay window state.
-    ReplayStateEsn(XfrmReplayEsn),
+    ReplayEsnValue(XfrmReplayEsn),
     /// `XFRMA_REPLAY_THRESH` kernel replay event threshold.
     ReplayThreshold(u32),
     /// `XFRMA_SA_DIR`.
@@ -232,7 +234,7 @@ impl Nla for XfrmAttribute {
             EncapsulationTemplate(ref v) => v.emit_nested(out)?,
             EncryptionAlg(ref v) => v.emit_nested(out)?,
             EncryptionAlgAead(ref v) => v.emit_nested(out)?,
-            EventTimeThreshold(ref v) => append_u32(out, *v),
+            ExpiryTimerThreshold(ref v) => append_u32(out, *v),
             SaExtraFlags(ref v) => append_u32(out, v.bits()),
             IfId(ref v) => append_u32(out, *v),
             IptfsDontFrag => {}
@@ -244,7 +246,7 @@ impl Nla for XfrmAttribute {
             KmAddress(ref v) => v.emit_nested(out)?,
             LastUsed(ref v) => append_u64(out, *v),
             LifetimeValue(ref v) => v.emit_nested(out)?,
-            MappingTimeThreshold(ref v) => append_u32(out, *v),
+            MappingTimerThreshold(ref v) => append_u32(out, *v),
             Mark(ref v) => v.emit_nested(out)?,
             SetMarkMask(ref v) => append_u32(out, *v),
             SetMark(ref v) => append_u32(out, *v),
@@ -258,8 +260,8 @@ impl Nla for XfrmAttribute {
             PolicyInfo(ref v) => v.emit_nested(out)?,
             PolicyType(ref v) => v.emit_nested(out)?,
             Protocol(ref v) => out.push((*v).into()),
-            ReplayState(ref v) => v.emit_nested(out)?,
-            ReplayStateEsn(ref v) => v.emit_nested(out)?,
+            ReplayValue(ref v) => v.emit_nested(out)?,
+            ReplayEsnValue(ref v) => v.emit_nested(out)?,
             ReplayThreshold(ref v) => append_u32(out, *v),
             SaDirection(ref v) => out.push((*v).into()),
             SaInfo(ref v) => v.emit_nested(out)?,
@@ -289,7 +291,7 @@ impl Nla for XfrmAttribute {
             EncapsulationTemplate(_) => XFRMA_ENCAP,
             EncryptionAlg(_) => XFRMA_ALG_CRYPT,
             EncryptionAlgAead(_) => XFRMA_ALG_AEAD,
-            EventTimeThreshold(_) => XFRMA_ETIMER_THRESH,
+            ExpiryTimerThreshold(_) => XFRMA_ETIMER_THRESH,
             SaExtraFlags(_) => XFRMA_SA_EXTRA_FLAGS,
             IfId(_) => XFRMA_IF_ID,
             IptfsDontFrag => XFRMA_IPTFS_DONT_FRAG,
@@ -301,7 +303,7 @@ impl Nla for XfrmAttribute {
             KmAddress(_) => XFRMA_KMADDRESS,
             LastUsed(_) => XFRMA_LASTUSED,
             LifetimeValue(_) => XFRMA_LTIME_VAL,
-            MappingTimeThreshold(_) => XFRMA_MTIMER_THRESH,
+            MappingTimerThreshold(_) => XFRMA_MTIMER_THRESH,
             Mark(_) => XFRMA_MARK,
             SetMarkMask(_) => XFRMA_SET_MARK_MASK,
             SetMark(_) => XFRMA_SET_MARK,
@@ -311,8 +313,8 @@ impl Nla for XfrmAttribute {
             PolicyInfo(_) => XFRMA_POLICY,
             PolicyType(_) => XFRMA_POLICY_TYPE,
             Protocol(_) => XFRMA_PROTO,
-            ReplayState(_) => XFRMA_REPLAY_VAL,
-            ReplayStateEsn(_) => XFRMA_REPLAY_ESN_VAL,
+            ReplayValue(_) => XFRMA_REPLAY_VAL,
+            ReplayEsnValue(_) => XFRMA_REPLAY_ESN_VAL,
             ReplayThreshold(_) => XFRMA_REPLAY_THRESH,
             SaDirection(_) => XFRMA_SA_DIR,
             SaInfo(_) => XFRMA_SA,
@@ -359,7 +361,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 XfrmAlgAead::parse(payload)
                     .context("invalid XFRMA_ALG_AEAD")?,
             ),
-            XFRMA_ETIMER_THRESH => EventTimeThreshold(
+            XFRMA_ETIMER_THRESH => ExpiryTimerThreshold(
                 parse_u32(payload).context("invalid XFRMA_ETIMER_THRESH")?,
             ),
             XFRMA_SA_EXTRA_FLAGS => {
@@ -406,7 +408,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
                 XfrmLifetime::parse(payload)
                     .context("invalid XFRMA_LTIME_VAL")?,
             ),
-            XFRMA_MTIMER_THRESH => MappingTimeThreshold(
+            XFRMA_MTIMER_THRESH => MappingTimerThreshold(
                 parse_u32(payload).context("invalid XFRMA_MTIMER_THRESH")?,
             ),
             XFRMA_MARK => Mark(
@@ -454,11 +456,11 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
             XFRMA_PROTO => Protocol(XfrmStateFilterProtocol::from(
                 parse_u8(payload).context("invalid XFRMA_PROTO")?,
             )),
-            XFRMA_REPLAY_VAL => ReplayState(
+            XFRMA_REPLAY_VAL => ReplayValue(
                 XfrmReplay::parse(payload)
                     .context("invalid XFRMA_REPLAY_VAL")?,
             ),
-            XFRMA_REPLAY_ESN_VAL => ReplayStateEsn(
+            XFRMA_REPLAY_ESN_VAL => ReplayEsnValue(
                 XfrmReplayEsn::parse(payload)
                     .context("invalid XFRMA_REPLAY_ESN_VAL")?,
             ),

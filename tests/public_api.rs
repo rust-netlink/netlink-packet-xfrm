@@ -358,7 +358,7 @@ fn public_values_are_constructible() {
     let _ =
         XfrmAttribute::EncryptionAlg(XfrmAlg::new("cbc(aes)", &[]).unwrap());
     let _ = XfrmAttribute::EncryptionAlgAead(aead);
-    let _ = XfrmAttribute::EventTimeThreshold(0);
+    let _ = XfrmAttribute::ExpiryTimerThreshold(0);
     let _ = XfrmAttribute::SaExtraFlags(XfrmSaExtraFlags::DontEncapDscp);
     let _ = XfrmAttribute::IfId(0);
     let _ = XfrmAttribute::IptfsDontFrag;
@@ -370,7 +370,7 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::KmAddress(XfrmUserKmAddress::default());
     let _ = XfrmAttribute::LastUsed(0);
     let _ = XfrmAttribute::LifetimeValue(XfrmLifetime::default());
-    let _ = XfrmAttribute::MappingTimeThreshold(0);
+    let _ = XfrmAttribute::MappingTimerThreshold(0);
     let _ = XfrmAttribute::Mark(XfrmMark::default());
     let _ = XfrmAttribute::SetMarkMask(0);
     let _ = XfrmAttribute::SetMark(0);
@@ -380,8 +380,8 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::PolicyInfo(XfrmUserPolicyInfo::default());
     let _ = XfrmAttribute::PolicyType(XfrmUserPolicyType::default());
     let _ = XfrmAttribute::Protocol(XfrmStateFilterProtocol::IpsecAny);
-    let _ = XfrmAttribute::ReplayState(XfrmReplay::default());
-    let _ = XfrmAttribute::ReplayStateEsn(XfrmReplayEsn::default());
+    let _ = XfrmAttribute::ReplayValue(XfrmReplay::default());
+    let _ = XfrmAttribute::ReplayEsnValue(XfrmReplayEsn::default());
     let _ = XfrmAttribute::ReplayThreshold(0);
     let _ = XfrmAttribute::SaDirection(XfrmSaDirection::In);
     let _ = XfrmAttribute::SaInfo(XfrmUserSaInfo::default());
