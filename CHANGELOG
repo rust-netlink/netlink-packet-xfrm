@@ -43,9 +43,9 @@
    Use `XfrmAlgName::LEN`, `XfrmLifetimeConfig::INFINITE`, and the typed
    protocol enums instead.
  - Use context-specific protocol types: `XfrmIpProtocol` for selector
-   wildcards, `XfrmStateProtocol` for transform IDs, and
-   `XfrmStateFilterProtocol` for state filters and
-   `XfrmUserReport::protocol`.
+   wildcards, `XfrmStateProtocol` for transform IDs and
+   `XfrmUserReport::protocol`, and `XfrmStateFilterProtocol` for state
+   filters.
  - Replace raw address-family fields with `XfrmAddressFamily`. Unknown
    values round-trip as `XfrmAddressFamily::Other(u16)`.
  - Take `IpAddr`, `Ipv4Addr` and `Ipv6Addr` by value or through

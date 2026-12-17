@@ -17,11 +17,11 @@ attributes and unknown message types are preserved so messages can round-trip
 without losing data. Unknown messages use the shared
 `netlink_packet_core::DefaultMessage` type. Protocol fields use
 context-specific types: `XfrmIpProtocol` for selector wildcards,
-`XfrmStateProtocol` for exact transform IDs, and
-`XfrmStateFilterProtocol` for state filters. Reported packet protocols use
-`IpProtocol`. Bytes after a message's fixed header are parsed into the
-message's attribute list. Netlink message alignment padding is treated as
-wire framing and is never exposed as message data.
+`XfrmStateProtocol` for exact transform IDs and reports, and
+`XfrmStateFilterProtocol` for state filters. Bytes after a message's fixed
+header are parsed into the message's attribute list. Netlink message
+alignment padding is treated as wire framing and is never exposed as message
+data.
 
 All public message types are available directly from the crate root. The
 internal message-family modules are not part of the public API.

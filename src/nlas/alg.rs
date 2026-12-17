@@ -111,7 +111,8 @@ impl From<XfrmAlgName> for [u8; XfrmAlgName::LEN] {
     }
 }
 
-/// An authentication or compression algorithm attribute.
+/// An `XFRMA_ALG_AUTH`, `XFRMA_ALG_CRYPT` or `XFRMA_ALG_COMP` algorithm
+/// attribute.
 ///
 /// The key is private so that it always matches the key length in bits. Read it
 /// with [`XfrmAlg::alg_key`], change it with [`XfrmAlg::set_alg_key`] and read
