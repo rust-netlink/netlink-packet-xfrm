@@ -1372,19 +1372,15 @@ fn test_protocol_semantics_are_context_specific() {
 
 #[test]
 fn test_state_flush_wildcard() {
-    assert_eq!(
-        XfrmStateFlushMessage::WILDCARD,
-        XfrmStateFilterProtocol::Wildcard
-    );
     let message = XfrmStateFlushMessage::default();
-    assert_eq!(message.protocol, XfrmStateFlushMessage::WILDCARD);
+    assert_eq!(message.protocol, XfrmStateFilterProtocol::Wildcard);
 
     let mut raw = Vec::new();
     message.emit(&mut raw).unwrap();
     assert_eq!(raw[0], 0);
     assert_eq!(
         XfrmStateFlushMessage::parse(&raw).unwrap().protocol,
-        XfrmStateFlushMessage::WILDCARD
+        XfrmStateFilterProtocol::Wildcard
     );
 }
 

@@ -18,7 +18,8 @@ pub struct XfrmStateFlushMessage {
     /// IPsec protocol to flush.
     ///
     /// [`XfrmStateFilterProtocol::IpsecAny`] flushes AH, ESP and IPComp.
-    /// [`XfrmStateFlushMessage::WILDCARD`] flushes every protocol.
+    /// [`XfrmStateFilterProtocol::Wildcard`], the default, flushes every
+    /// protocol.
     pub protocol: XfrmStateFilterProtocol,
     /// Additional attributes.
     pub attributes: Vec<XfrmAttribute>,
@@ -29,17 +30,13 @@ impl Default for XfrmStateFlushMessage {
         Self {
             // Preserve the historical wire default of zero, which flushes
             // every protocol.
-            protocol: Self::WILDCARD,
+            protocol: XfrmStateFilterProtocol::Wildcard,
             attributes: Vec::new(),
         }
     }
 }
 
 impl XfrmStateFlushMessage {
-    /// Wildcard protocol that flushes every protocol.
-    pub const WILDCARD: XfrmStateFilterProtocol =
-        XfrmStateFilterProtocol::Wildcard;
-
     /// Create a state flush request for a protocol.
     pub fn new(protocol: XfrmStateFilterProtocol) -> Self {
         Self {
