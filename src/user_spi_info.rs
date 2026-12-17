@@ -58,9 +58,17 @@ impl Default for XfrmUserSpiInfo {
 }
 
 impl XfrmUserSpiInfo {
-    /// Create SPI allocation parameters from their fields.
-    pub fn new(info: XfrmUserSaInfo, min: u32, max: u32) -> Self {
-        Self { info, min, max }
+    /// Create SPI allocation parameters for the SPI range `min..=max`.
+    ///
+    /// The range is rejected when `min` is greater than `max` or, for
+    /// [`XfrmStateProtocol::Comp`], when `max` exceeds `0xffff`.
+    pub fn new(
+        info: XfrmUserSaInfo,
+        min: u32,
+        max: u32,
+    ) -> Result<Self, EncodeError> {
+        validate_spi_range(info.id.protocol, min, max)?;
+        Ok(Self { info, min, max })
     }
 }
 

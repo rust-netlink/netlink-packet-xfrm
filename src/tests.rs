@@ -531,6 +531,15 @@ fn test_spi_range_is_validated() {
     let err = spi_info.set_protocol(XfrmStateProtocol::Comp).unwrap_err();
     assert_eq!(err.kind, EncodeErrorKind::InvalidValue);
     assert_eq!(spi_info.info.id.protocol, XfrmStateProtocol::Esp);
+
+    let comp = XfrmUserSaInfo::default().with_protocol(XfrmStateProtocol::Comp);
+    let spi_info = XfrmUserSpiInfo::new(comp, 0x100, 0xffff).unwrap();
+    assert_eq!((spi_info.min, spi_info.max), (0x100, 0xffff));
+    let err = XfrmUserSpiInfo::new(comp, 0x100, 0x10000).unwrap_err();
+    assert_eq!(err.kind, EncodeErrorKind::InvalidValue);
+    let err = XfrmUserSpiInfo::new(XfrmUserSaInfo::default(), 0x200, 0x100)
+        .unwrap_err();
+    assert_eq!(err.kind, EncodeErrorKind::InvalidValue);
 }
 
 #[test]
