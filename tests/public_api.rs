@@ -468,11 +468,11 @@ fn core_reexports_are_public() {
 #[test]
 fn new_constructors_are_public() {
     let ipv4 = Ipv4Addr::new(192, 0, 2, 1);
-    let addr = XfrmAddress::default();
     let selector = XfrmSelector::default();
     let policy = XfrmUserPolicyInfo::new(selector);
     let sa_info = XfrmUserSaInfo::default();
-    let id = XfrmId::new(addr, 0x100, XfrmStateProtocol::Esp);
+    let id = XfrmId::new(ipv4, 0x100, XfrmStateProtocol::Esp);
+    assert_eq!(id.daddr, XfrmAddress::from(ipv4));
     let sa_id = XfrmUserSaId::new(ipv4, 0x100, XfrmStateProtocol::Esp);
     let mark = XfrmMark::new(1, 0xffff);
     let policy_id =
@@ -501,7 +501,7 @@ fn new_constructors_are_public() {
     let spi_info = XfrmUserSpiInfo::new(sa_info, 0x100, 0xffff);
     let async_id = XfrmAsyncEventId::new(
         sa_id,
-        addr,
+        ipv4,
         XfrmAsyncEventFlags::ReplayThreshold,
         1,
     );
@@ -527,7 +527,7 @@ fn new_constructors_are_public() {
         .with_source(ipv4)
         .with_destination(ipv4);
     let _ = XfrmAddressFilter::new(ipv4, 24, ipv4, 24).unwrap();
-    let _ = XfrmEncapTmpl::new(XfrmEncapType::EspInUdp, 4500, 4501, addr);
+    let _ = XfrmEncapTmpl::new(XfrmEncapType::EspInUdp, 4500, 4501, ipv4);
     let _ = XfrmLifetimeConfig::default()
         .with_byte_limits(1, 2)
         .with_packet_limits(3, 4)

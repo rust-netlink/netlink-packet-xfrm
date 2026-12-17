@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::mem::size_of;
+use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
@@ -90,18 +90,21 @@ impl From<XfrmEncapType> for u16 {
 }
 
 impl XfrmEncapTmpl {
-    /// Create encapsulation parameters from their fields.
+    /// Create encapsulation parameters.
+    ///
+    /// The arguments follow iproute2 `encap ENCAP-TYPE SPORT DPORT OADDR`.
+    /// Ports are in host byte order.
     pub fn new(
         encap_type: XfrmEncapType,
         encap_sport: u16,
         encap_dport: u16,
-        encap_oa: XfrmAddress,
+        encap_oa: impl Into<IpAddr>,
     ) -> Self {
         Self {
             encap_type,
             encap_sport,
             encap_dport,
-            encap_oa,
+            encap_oa: XfrmAddress::from(encap_oa.into()),
         }
     }
 }
