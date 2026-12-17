@@ -354,7 +354,7 @@ fn test_xfrm_state_add_all_supported_attrs() {
             ));
             assert!(msg.attributes.iter().any(|nla| matches!(
                 nla,
-                XfrmAttribute::ReplayStateEsn(XfrmReplayEsn {
+                XfrmAttribute::ReplayEsnValue(XfrmReplayEsn {
                     bmp_len: 1,
                     replay_window: 32,
                     ..

@@ -59,6 +59,14 @@
    `XFRMA_SET_MARK` and `XFRMA_SET_MARK_MASK`, and rename
    `XfrmSpdInfoAttrs` and `XfrmSadInfoAttrs` to `XfrmSpdInfoAttribute` and
    `XfrmSadInfoAttribute`.
+ - Rename `XfrmAttribute::ReplayState`, `XfrmAttribute::ReplayStateEsn`,
+   `XfrmAttribute::EventTimeThreshold` and
+   `XfrmAttribute::MappingTimeThreshold` to `XfrmAttribute::ReplayValue`,
+   `XfrmAttribute::ReplayEsnValue`, `XfrmAttribute::ExpiryTimerThreshold`
+   and `XfrmAttribute::MappingTimerThreshold`, matching
+   `XfrmAsyncEventFlags` and the kernel `XFRMA_REPLAY_VAL`,
+   `XFRMA_REPLAY_ESN_VAL`, `XFRMA_ETIMER_THRESH` and `XFRMA_MTIMER_THRESH`
+   names.
  - Normalize public field and variant names, including
    `XfrmUserPolicyExpire::policy`, `XfrmUserMigrateState::new_selector`,
    `XfrmAddressFilter::prefixlen_s`, `XfrmAddressFilter::prefixlen_d`,
