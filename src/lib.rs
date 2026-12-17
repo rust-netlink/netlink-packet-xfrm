@@ -27,6 +27,17 @@
 //! is treated as wire framing and is never exposed as message data. State and
 //! policy dump requests share [`XfrmGetDumpMessage`].
 //!
+//! # Supported targets
+//!
+//! Fixed-size structures use the layout of 64-bit kernels, which 32-bit ABIs
+//! that align `u64` to 8 bytes, such as ARM EABI, share. 32-bit x86 (i686) is
+//! not supported. Its ABI aligns `u64` to 4 bytes, so `xfrm_usersa_info`,
+//! `xfrm_userpolicy_info` and the structures that embed them are shorter, both
+//! with a 32-bit x86 kernel and through the 32-bit compat layer
+//! (`CONFIG_XFRM_USER_COMPAT`) of an x86-64 kernel. The crate still builds for
+//! i686, but messages containing these structures are encoded and decoded
+//! with the wrong layout.
+//!
 //! # Example
 //!
 //! ```
