@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::mem::size_of;
+use std::{mem::size_of, net::IpAddr};
 
 use bitflags::bitflags;
 use netlink_packet_core::{
@@ -73,16 +73,18 @@ bitflags! {
 }
 
 impl XfrmAsyncEventId {
-    /// Create an async event identity from its fields.
+    /// Create an async event identity for the security association `sa_id`.
+    ///
+    /// `saddr` is the source address of the security association.
     pub fn new(
         sa_id: XfrmUserSaId,
-        saddr: XfrmAddress,
+        saddr: impl Into<IpAddr>,
         flags: XfrmAsyncEventFlags,
         reqid: u32,
     ) -> Self {
         Self {
             sa_id,
-            saddr,
+            saddr: XfrmAddress::from(saddr.into()),
             flags,
             reqid,
         }

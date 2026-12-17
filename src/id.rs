@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::mem::size_of;
+use std::{mem::size_of, net::IpAddr};
 
 use netlink_packet_core::{
     append_bytes, DecodeError, EmitWriter, Emitable, EncodeError, ErrorContext,
@@ -53,14 +53,17 @@ pub(crate) struct IdBuffer {
 }
 
 impl XfrmId {
-    /// Create an XFRM state identifier from its fields.
+    /// Create an XFRM state identifier.
+    ///
+    /// `XfrmId` does not store an address family. The structure that
+    /// contains it carries the family.
     pub fn new(
-        daddr: XfrmAddress,
+        daddr: impl Into<IpAddr>,
         spi: u32,
         protocol: XfrmStateProtocol,
     ) -> Self {
         Self {
-            daddr,
+            daddr: XfrmAddress::from(daddr.into()),
             spi,
             protocol,
         }
