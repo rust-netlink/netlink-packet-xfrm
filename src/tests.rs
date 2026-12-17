@@ -414,7 +414,7 @@ fn test_security_context_length_is_validated() {
     ];
 
     let ctx = XfrmSecurityCtx::parse(&payload).unwrap();
-    assert_eq!(ctx.ctx_str(), b"system_u:object_r:ipsec_spd_t:s0\0");
+    assert_eq!(ctx.context(), b"system_u:object_r:ipsec_spd_t:s0");
 
     let mut out = Vec::new();
     ctx.emit(&mut out).unwrap();
@@ -424,7 +424,7 @@ fn test_security_context_length_is_validated() {
     built
         .set_context(b"system_u:object_r:ipsec_spd_t:s0")
         .unwrap();
-    assert_eq!(built.ctx_str(), b"system_u:object_r:ipsec_spd_t:s0\0");
+    assert_eq!(built.context(), b"system_u:object_r:ipsec_spd_t:s0");
     let mut out = Vec::new();
     built.emit(&mut out).unwrap();
     assert_eq!(out, payload);
@@ -432,7 +432,10 @@ fn test_security_context_length_is_validated() {
     built
         .set_context(b"system_u:object_r:ipsec_spd_t:s0\0")
         .unwrap();
-    assert_eq!(built.ctx_str(), b"system_u:object_r:ipsec_spd_t:s0\0");
+    assert_eq!(built.context(), b"system_u:object_r:ipsec_spd_t:s0");
+    let mut out = Vec::new();
+    built.emit(&mut out).unwrap();
+    assert_eq!(out, payload);
 
     // Parsing accepts packets that omit the terminator, as the kernel does,
     // but emitting such a value must fail rather than preserve malformed
@@ -441,7 +444,7 @@ fn test_security_context_length_is_validated() {
     no_nul_payload[0..2].copy_from_slice(&40u16.to_ne_bytes());
     no_nul_payload[6..8].copy_from_slice(&32u16.to_ne_bytes());
     let ctx = XfrmSecurityCtx::parse(&no_nul_payload).unwrap();
-    assert_eq!(ctx.ctx_str(), b"system_u:object_r:ipsec_spd_t:s0");
+    assert_eq!(ctx.context(), b"system_u:object_r:ipsec_spd_t:s0");
     let mut out = Vec::new();
     assert!(ctx.emit(&mut out).is_err());
     assert!(out.is_empty());
@@ -463,28 +466,25 @@ fn test_security_context_builder_keeps_nul_terminator() {
         b"ctx",
     )
     .unwrap();
-    assert_eq!(ctx.ctx_str(), b"ctx\0");
+    assert_eq!(ctx.context(), b"ctx");
 
     let mut ctx = XfrmSecurityCtx::default();
     let err = ctx.set_context(&[b'x'; 256]).unwrap_err();
     assert_eq!(err.kind(), EncodeErrorKind::TooLarge);
-    assert_eq!(ctx.ctx_str(), [0]);
+    assert!(ctx.context().is_empty());
 
     ctx.set_context(&[b'y'; 255]).unwrap();
-    assert_eq!(ctx.ctx_str().len(), 256);
-    assert_eq!(&ctx.ctx_str()[..255], &[b'y'; 255]);
-    assert_eq!(ctx.ctx_str()[255], 0);
+    assert_eq!(ctx.context(), [b'y'; 255]);
     let mut out = Vec::new();
     ctx.emit(&mut out).unwrap();
     assert_eq!(u16::from_ne_bytes([out[0], out[1]]), 264);
     assert_eq!(u16::from_ne_bytes([out[6], out[7]]), 256);
+    assert_eq!(out[263], 0);
 
     let mut terminated = vec![b'z'; 255];
     terminated.push(0);
     ctx.set_context(&terminated).unwrap();
-    assert_eq!(ctx.ctx_str().len(), 256);
-    assert_eq!(&ctx.ctx_str()[..255], &[b'z'; 255]);
-    assert_eq!(ctx.ctx_str()[255], 0);
+    assert_eq!(ctx.context(), [b'z'; 255]);
 
     // Parsed contexts above the emit limit are preserved but not emitted.
     let mut oversized = Vec::new();
@@ -495,7 +495,7 @@ fn test_security_context_builder_keeps_nul_terminator() {
     oversized.extend_from_slice(&[b'w'; 256]);
     oversized.push(0);
     let ctx = XfrmSecurityCtx::parse(&oversized).unwrap();
-    assert_eq!(ctx.ctx_str().len(), 257);
+    assert_eq!(ctx.context(), [b'w'; 256]);
     let mut out = Vec::new();
     let err = ctx.emit(&mut out).unwrap_err();
     assert_eq!(err.kind(), EncodeErrorKind::TooLarge);
