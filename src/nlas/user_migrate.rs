@@ -12,7 +12,7 @@ use crate::{
     AddressBuffer, XfrmAddress, XfrmAddressFamily, XfrmMode, XfrmStateProtocol,
     XFRM_ADDRESS_LEN,
 };
-/// An `XFRMA_MIGRATE` migration attribute.
+/// One state migration entry of an `XFRMA_MIGRATE` attribute.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 #[non_exhaustive]
 pub struct XfrmUserMigrate {
@@ -53,6 +53,8 @@ impl Default for XfrmUserMigrate {
         }
     }
 }
+
+pub(crate) const XFRM_USER_MIGRATE_LEN: usize = 76;
 
 #[derive(
     Debug,

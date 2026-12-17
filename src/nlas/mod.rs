@@ -22,7 +22,6 @@ use netlink_packet_core::{
     ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable,
 };
 
-use self::user_template::XFRM_USER_TEMPLATE_LEN;
 pub use self::{
     address_filter::XfrmAddressFilter,
     alg::{XfrmAlg, XfrmAlgName},
@@ -37,6 +36,9 @@ pub use self::{
     user_migrate::XfrmUserMigrate,
     user_offload::{XfrmOffloadFlags, XfrmUserOffloadDev},
     user_template::XfrmUserTemplate,
+};
+use self::{
+    user_migrate::XFRM_USER_MIGRATE_LEN, user_template::XFRM_USER_TEMPLATE_LEN,
 };
 use crate::{
     XfrmAddress, XfrmLifetime, XfrmSaDirection, XfrmStateFilterProtocol,
@@ -172,8 +174,12 @@ pub enum XfrmAttribute {
     MappingTimeThreshold(u32),
     /// `XFRMA_MARK`.
     Mark(mark::XfrmMark),
-    /// `XFRMA_MIGRATE`.
-    Migrate(XfrmUserMigrate),
+    /// `XFRMA_MIGRATE` states to migrate.
+    ///
+    /// A migrate request carries every entry in a single attribute, and the
+    /// kernel accepts one to six entries. Kernel migrate notifications carry
+    /// one entry per attribute.
+    Migrate(Vec<XfrmUserMigrate>),
     /// `XFRMA_NAT_KEEPALIVE_INTERVAL`.
     NatKeepaliveInterval(u32),
     /// `XFRMA_OFFLOAD_DEV`.
@@ -242,7 +248,11 @@ impl Nla for XfrmAttribute {
             Mark(ref v) => v.emit_nested(out)?,
             SetMarkMask(ref v) => append_u32(out, *v),
             SetMark(ref v) => append_u32(out, *v),
-            Migrate(ref v) => v.emit_nested(out)?,
+            Migrate(ref v) => {
+                for migrate in v {
+                    migrate.emit_nested(out)?;
+                }
+            }
             NatKeepaliveInterval(ref v) => append_u32(out, *v),
             OffloadDevice(ref v) => v.emit_nested(out)?,
             PolicyInfo(ref v) => v.emit_nested(out)?,
@@ -408,10 +418,23 @@ impl<'a> Parseable<NlaBuffer<'a>> for XfrmAttribute {
             XFRMA_SET_MARK => {
                 SetMark(parse_u32(payload).context("invalid XFRMA_SET_MARK")?)
             }
-            XFRMA_MIGRATE => Migrate(
-                XfrmUserMigrate::parse(payload)
-                    .context("invalid XFRMA_MIGRATE")?,
-            ),
+            XFRMA_MIGRATE => {
+                let (chunks, remainder) =
+                    payload.as_chunks::<XFRM_USER_MIGRATE_LEN>();
+                if !remainder.is_empty() {
+                    return Err(DecodeError::from(
+                        "XFRMA_MIGRATE payload is not a multiple of the \
+                         migrate entry size",
+                    ));
+                }
+                let mut migrates = Vec::with_capacity(chunks.len());
+                for m in chunks {
+                    let migrate = XfrmUserMigrate::parse(m)
+                        .context("invalid XFRMA_MIGRATE")?;
+                    migrates.push(migrate);
+                }
+                Migrate(migrates)
+            }
             XFRMA_NAT_KEEPALIVE_INTERVAL => NatKeepaliveInterval(
                 parse_u32(payload)
                     .context("invalid XFRMA_NAT_KEEPALIVE_INTERVAL")?,
