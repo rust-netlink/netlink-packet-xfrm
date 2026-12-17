@@ -696,6 +696,33 @@ fn test_xfrm_template_payload_length_is_validated() {
 }
 
 #[test]
+fn test_migrate_attribute_carries_all_entries() {
+    let first = XfrmUserMigrate::default()
+        .with_old_source(Ipv4Addr::new(10, 23, 0, 1))
+        .with_old_destination(Ipv4Addr::new(10, 23, 0, 2))
+        .with_new_source(Ipv4Addr::new(10, 23, 0, 3))
+        .with_new_destination(Ipv4Addr::new(10, 23, 0, 4))
+        .with_protocol(XfrmStateProtocol::Esp)
+        .with_reqid(1);
+    let second = first.with_protocol(XfrmStateProtocol::Ah).with_reqid(2);
+    let attr = XfrmAttribute::Migrate(vec![first, second]);
+
+    // The kernel reads every entry of a request from one XFRMA_MIGRATE.
+    let mut raw = Vec::new();
+    attr.emit(&mut raw).unwrap();
+    assert_eq!(raw.len(), 4 + 2 * 76);
+    assert_eq!(u16::from_ne_bytes([raw[0], raw[1]]) as usize, raw.len());
+    let nla = NlaBuffer::new(&raw).unwrap();
+    assert_eq!(XfrmAttribute::parse(&nla).unwrap(), attr);
+
+    let mut partial = raw[..raw.len() - 4].to_vec();
+    let partial_len = partial.len() as u16;
+    partial[0..2].copy_from_slice(&partial_len.to_ne_bytes());
+    let nla = NlaBuffer::new(&partial).unwrap();
+    assert!(XfrmAttribute::parse(&nla).is_err());
+}
+
+#[test]
 fn test_user_template_builders() {
     let addr = IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1));
     let template = XfrmUserTemplate::default()

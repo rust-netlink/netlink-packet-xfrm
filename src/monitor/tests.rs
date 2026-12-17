@@ -437,22 +437,26 @@ fn test_xfrm_migrate() {
         msg.user_policy_id.selector.daddr.to_ipv4(),
         Ipv4Addr::new(10, 23, 0, 2)
     );
-    assert!(msg.attributes.iter().any(|nla| matches!(
-        nla,
-        XfrmAttribute::Migrate(migrate)
-            if migrate.old_saddr.to_ipv4() == Ipv4Addr::new(10, 23, 0, 1)
-                && migrate.old_daddr.to_ipv4()
-                    == Ipv4Addr::new(10, 23, 0, 2)
-                && migrate.new_saddr.to_ipv4()
-                    == Ipv4Addr::new(10, 23, 0, 3)
-                && migrate.new_daddr.to_ipv4()
-                    == Ipv4Addr::new(10, 23, 0, 4)
-                && migrate.protocol == XfrmStateProtocol::Esp
-                && migrate.mode == XfrmMode::Transport
-                && migrate.reqid == 1
-                && migrate.old_family == AF_INET
-                && migrate.new_family == AF_INET
-    )));
+    let migrates = msg
+        .attributes
+        .iter()
+        .find_map(|nla| match nla {
+            XfrmAttribute::Migrate(migrates) => Some(migrates.as_slice()),
+            _ => None,
+        })
+        .expect("missing XFRMA_MIGRATE");
+    let [migrate] = migrates else {
+        panic!("expected one XFRMA_MIGRATE entry");
+    };
+    assert_eq!(migrate.old_saddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 1));
+    assert_eq!(migrate.old_daddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 2));
+    assert_eq!(migrate.new_saddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 3));
+    assert_eq!(migrate.new_daddr.to_ipv4(), Ipv4Addr::new(10, 23, 0, 4));
+    assert_eq!(migrate.protocol, XfrmStateProtocol::Esp);
+    assert_eq!(migrate.mode, XfrmMode::Transport);
+    assert_eq!(migrate.reqid, 1);
+    assert_eq!(migrate.old_family, AF_INET);
+    assert_eq!(migrate.new_family, AF_INET);
     assert!(msg.attributes.iter().any(|nla| matches!(
         nla,
         XfrmAttribute::KmAddress(km)

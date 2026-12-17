@@ -374,7 +374,7 @@ fn public_values_are_constructible() {
     let _ = XfrmAttribute::Mark(XfrmMark::default());
     let _ = XfrmAttribute::SetMarkMask(0);
     let _ = XfrmAttribute::SetMark(0);
-    let _ = XfrmAttribute::Migrate(XfrmUserMigrate::default());
+    let _ = XfrmAttribute::Migrate(vec![XfrmUserMigrate::default()]);
     let _ = XfrmAttribute::NatKeepaliveInterval(0);
     let _ = XfrmAttribute::OffloadDevice(XfrmUserOffloadDev::default());
     let _ = XfrmAttribute::PolicyInfo(XfrmUserPolicyInfo::default());

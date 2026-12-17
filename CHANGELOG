@@ -104,6 +104,9 @@
  - Remove `XfrmAddress::from_ipv4()`, `from_ipv6()` and `from_ip()`. Use
    the `From<Ipv4Addr>`, `From<Ipv6Addr>` and `From<IpAddr>` impls (or
    `.into()`) instead.
+ - Change `XfrmAttribute::Migrate` to hold `Vec<XfrmUserMigrate>`. A single
+   `XFRMA_MIGRATE` attribute carries every state to migrate, so all entries
+   are now parsed and emitted instead of only the first.
 
 ### New features
  - Parse and emit `XFRM_MSG_MIGRATE_STATE` and its
