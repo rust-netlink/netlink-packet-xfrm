@@ -210,13 +210,13 @@ impl Emitable for XfrmSecurityCtx {
 }
 
 impl XfrmSecurityCtx {
-    /// Return the security context string.
+    /// Return the security context string without its NUL terminator.
     ///
-    /// Values built with [`XfrmSecurityCtx::new`] or
-    /// [`XfrmSecurityCtx::set_context`] include the NUL terminator. Parsed
-    /// values are returned as received.
-    pub fn ctx_str(&self) -> &[u8] {
-        &self.ctx_str
+    /// One trailing NUL is removed, if present. For a context set with
+    /// [`XfrmSecurityCtx::new`] or [`XfrmSecurityCtx::set_context`], this
+    /// returns the given context without its optional NUL terminator.
+    pub fn context(&self) -> &[u8] {
+        self.ctx_str.strip_suffix(&[0]).unwrap_or(&self.ctx_str)
     }
 
     /// Set the security context string.
