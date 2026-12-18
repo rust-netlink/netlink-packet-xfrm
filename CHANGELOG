@@ -1,5 +1,5 @@
 # Changelog
-## [Unreleased]
+## [1.0.0-rc1] - 2026-12-18
 ### Breaking changes
  - Declare the minimum supported Rust version as 1.88.
  - Make all implementation modules private and re-export the public API from
@@ -8,9 +8,14 @@
  - Rename the public message `nlas` fields to `attributes`, matching
    `XfrmAttribute` and the other netlink packet crates.
  - Rename `XfrmAttrs` to `XfrmAttribute`.
- - Replace public `XFRM_MSG_*`, `XFRMA_*`, `XFRMNLGRP_*` and flag constants
-   with typed enums and bitflags. Unknown wire values are preserved where
-   applicable.
+ - Replace public `XFRM_MSG_*`, `XFRMA_*`, `XFRMNLGRP_*`, value and flag
+   constants with typed enums and bitflags. Unknown wire values are
+   preserved where applicable. Fields that held these values now use
+   `XfrmMode`, `XfrmPolicyShare`, `XfrmPolicyDirection`,
+   `XfrmPolicyAction`, `XfrmPolicyType`, `XfrmPolicyDefaultAction`,
+   `XfrmSecurityCtxAlg`, `XfrmSecurityCtxDoi`, `XfrmEncapType`,
+   `XfrmStateFlags`, `XfrmPolicyFlags`, `XfrmSaExtraFlags`,
+   `XfrmOffloadFlags` and `XfrmAsyncEventFlags`.
  - Rename `XfrmMessage` variants `AddPolicy`, `DeletePolicy`, `AddSa` and
    `DeleteSa` to `NewPolicy`, `DelPolicy`, `NewSa` and `DelSa`.
  - Rename the policy and state payload types to `XfrmPolicyDelGetMessage`,
@@ -35,6 +40,9 @@
    reject trailing bytes. `XfrmMappingMessage` also rejects trailing bytes.
  - Remove `XfrmAttribute::Pad`. `XFRMA_PAD` attributes are alignment
    framing and are skipped when parsing attribute lists.
+ - Remove the `Unspec` variants of `XfrmAttribute`, `XfrmSadInfoAttribute`
+   and `XfrmSpdInfoAttribute`. Type-zero attributes are preserved as
+   `Other(DefaultNla)`.
  - Change `alg_name` on `XfrmAlg`, `XfrmAlgAead` and `XfrmAlgAuth` to
    `XfrmAlgName`. Make `alg_key` and the derived key length private so they
    always match. Use `alg_key()`, `set_alg_key()` and `alg_key_len()`.
@@ -45,7 +53,9 @@
  - Use context-specific protocol types: `XfrmIpProtocol` for selector
    wildcards, `XfrmStateProtocol` for transform IDs and
    `XfrmUserReport::protocol`, and `XfrmStateFilterProtocol` for state
-   filters.
+   filters. Rename the `proto` field of `XfrmId`, `XfrmSelector`,
+   `XfrmUserSaId`, `XfrmUserReport` and `XfrmUserMigrate` to `protocol`,
+   and `XfrmAttribute::Proto` to `XfrmAttribute::Protocol`.
  - Replace raw address-family fields with `XfrmAddressFamily`. Unknown
    values round-trip as `XfrmAddressFamily::Other(u16)`.
  - Take `IpAddr`, `Ipv4Addr` and `Ipv6Addr` by value or through
@@ -71,17 +81,18 @@
    `XfrmUserPolicyExpire::policy`, `XfrmUserMigrateState::new_selector`,
    `XfrmAddressFilter::prefixlen_s`, `XfrmAddressFilter::prefixlen_d`,
    `XfrmUserPolicyType::policy_type`, `XfrmAttribute::SaExtraFlags`,
-   `XfrmMigrateStateFlags::UpdateH2hSelector` and
-   `XfrmEncapType::Unspec`.
+   `XfrmMigrateStateFlags::UpdateH2hSelector`, `XfrmEncapType::Unspec` and
+   `XfrmMappingMessage::mapping`.
  - Replace the older mutating setters with consuming `with_*` builders,
    including `with_source()`, `with_destination()`, `with_source_prefix()`
    and `with_destination_prefix()` on `XfrmUserSaInfo`, `XfrmUserSaId`,
    `XfrmUserTemplate`, `XfrmSelector` and `XfrmAddressFilter`. Only
    validating setters that return `Result` keep the `set_*` name.
  - Make `XfrmSecurityCtx::set_context()` return `Result<(), EncodeError>`
-   and NUL-terminate stored contexts. Hide derived length fields and `exttype`. Hide reserved fields
-   on `XfrmUserPolicyType`, `XfrmUserKmAddress`, `XfrmUserMigrate` and
-   `XfrmUserMigrateState` while preserving parsed values internally.
+   and NUL-terminate stored contexts. Hide derived length fields and
+   `exttype`. Hide reserved fields on `XfrmUserPolicyType`,
+   `XfrmUserKmAddress`, `XfrmUserMigrate` and `XfrmUserMigrateState` while
+   preserving parsed values internally.
  - Mark public XFRM types `#[non_exhaustive]`. Build them with their
    constructors and `with_*` builders, or from `Default` and their public
    fields, instead of struct literals.
